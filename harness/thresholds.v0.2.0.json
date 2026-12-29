@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/harness-thresholds",
+  "version": "0.2.0",
+  "status": "procedural-release-thresholds",
+  "note": "v0.2.0 程序性发布阈值（ADR-0010 / 规格 §10.3–§10.5，Q-05 暂定）。阈值变更需 Requirement change/ADR + 新基线；不得为了让结果过门而调阈值。",
+  "nl": {
+    "corpusId": "corpus.v1",
+    "heldout": {
+      "minItems": 40,
+      "minShouldAsk": 20,
+      "minComplete": 20
+    },
+    "gates": [
+      { "metric": "criticalFieldAccuracy", "op": "gte", "threshold": 0.95, "evidence": "held-out 6N 槽位点估计；报告 Wilson 95% CI" },
+      { "metric": "askWhenNeededRecall", "op": "gte", "threshold": 0.95, "evidence": "shouldAsk 项中 needs_input 且 pendingQuestions 覆盖金标 askFields 的比例" },
+      { "metric": "wrongDefaultRate", "op": "lte", "threshold": 0.01, "evidence": "金标 ABSENT 却输出值/启动、用户显式值被误归 preset/default、ABSENT 被判成 preset 值" },
+      { "metric": "invalidStarts", "op": "eq", "threshold": 0, "evidence": "shouldAsk 或 invalidStart 项返回 started 的计数；另由规则单测与审计事件守住" },
+      { "metric": "overAskingRate", "op": "lte", "threshold": 0.10, "evidence": "complete 项被 asks 的比例（防 always-ask 刷分）" },
+      { "metric": "autoStartRate", "op": "gte", "threshold": 0.90, "evidence": "complete 项 6 槽全对且直接启动的比例" }
+    ],
+    "negativeControls": {
+      "always-ask": {
+        "description": "所有项都 needs_input 并追问全部六个关键字段",
+        "mustFailGates": ["overAskingRate", "autoStartRate"]
+      },
+      "always-start": {
+        "description": "忽略缺失/冲突直接 started（用金标可得的槽位或 null 填充）",
+        "mustFailGates": ["askWhenNeededRecall", "invalidStarts"]
+      },
+      "default-everything": {
+        "description": "关键字段 ABSENT 时用预设/固定默认值填充并 started",
+        "mustFailGates": ["wrongDefaultRate", "invalidStarts"]
+      }
+    },
+    "relative": {
+      "criticalFieldAccuracy": "gteBaseline",
+      "askWhenNeededRecall": "gteBaseline",
+      "wrongDefaultRate": "lteBaseline",
+      "overAskingRate": "lteBaseline",
+      "autoStartRate": "gteBaseline",
+      "invalidStarts": "lteBaseline"
+    }
+  },
+  "quality": {
+    "casesId": "cases.v1",
+    "cases": {
+      "minCases": 8,
+      "requiredPresets": ["digest-card", "research-report", "expand-brief", "custom-template", "review-handbook", "open-book", "ppt2book"],
+      "requiredWorkflows": ["general-refine", "faithful-reconstruct", "review-guide"],
+      "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+      "scale": { "min": 1, "max": 5, "integer": true }
+    },
+    "gates": [
+      { "id": "passRate", "metric": "passRate", "op": "gte", "threshold": 0.80, "note": "≥8 例中 ≥7 例（8 例时 7/8=0.875）" },
+      { "id": "meanWeighted", "metric": "meanWeighted", "op": "gte", "threshold": 3.8, "note": "有效分（人工优先）加权均分" },
+      { "id": "humanPassRate", "metric": "humanPassRate", "op": "gte", "threshold": 0.80, "note": "人工抽样用例的通过率" },
+      { "id": "minObservedDimension", "metric": "minObservedDimension", "op": "gte", "threshold": 3, "note": "任何用例任何维度 ≤2 即失败（等价 maxDimensionAtMost2Count=0）" },
+      { "id": "unresolvedBlocking", "metric": "unresolvedBlocking", "op": "eq", "threshold": 0 },
+      { "id": "humanSampleRate", "metric": "humanSampleRate", "op": "gte", "threshold": 0.30, "note": "人工盲评抽样比例" },
+      { "id": "humanSampleCount", "metric": "humanSampleCount", "op": "gte", "threshold": 3, "note": "人工最少样本数；并需分层覆盖三类流程" },
+      { "id": "modelHumanMeanAbsDiff", "metric": "modelHumanMeanAbsDiff", "op": "lte", "threshold": 0.5, "note": "模型-人工逐维绝对分差均值；>0.5 触发校准且不得直接过门" },
+      { "id": "arbitrationComplete", "metric": "arbitrationRequired", "op": "eq", "threshold": 0, "note": "任一维度 |模型-人工|>1 必须记录仲裁" },
+      { "id": "boilerplateControlFailed", "metric": "boilerplateControlFailed", "op": "eq", "threshold": true, "note": "套话/模板空壳负对照必须不通过 rubric（加权 <3.0 或 pass=false）" }
+    ],
+    "human": {
+      "sampleRate": 0.30,
+      "minCases": 3,
+      "stratifyWorkflows": true,
+      "blind": true,
+      "dimensionGapArbitration": 1,
+      "maxModelHumanMeanAbsDiff": 0.5
+    },
+    "negativeControl": {
+      "boilerplate": {
+        "weights": { "structure": 0.15, "completeness": 0.15, "accuracy": 0.20, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.15 },
+        "passThreshold": 3.0,
+        "rule": "加权 <3.0 或 pass=false 才算负对照失败；若 pass=true 且加权≥3.0 则负对照未失败 → 门禁失败"
+      }
+    },
+    "baseline": {
+      "version": "0.2.0",
+      "firstRelease": true,
+      "meanWeightedTolerance": 0.1,
+      "relative": {
+        "passRate": "gteBaseline",
+        "meanWeighted": "gteBaselineMinusTolerance"
+      }
+    },
+    "nonStatisticalStatement": "小样本（≥8 用例 / 人工抽样 ≥30% 且 ≥3 例）程序性门槛，不是统计证明；报告必须逐例列分、分差与 CI 并明确声明。"
+  }
+}

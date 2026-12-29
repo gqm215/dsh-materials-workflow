@@ -1,0 +1,40 @@
+{
+  "_template": true,
+  "_note": "TEMPLATE ONLY — 不是真实模型输出/录制。复制到 candidates/corpus.v1/<modelId>/<itemId>.json，删除 _template 与 _note，填入真实模型/录制元数据；见 README.md。",
+  "schemaVersion": 1,
+  "kind": "materials-workflow/nl-candidate",
+  "corpusId": "corpus.v1",
+  "modelId": "<modelId>",
+  "itemId": "<itemId>",
+  "source": "live",
+  "synthetic": false,
+  "evidenceClass": "live-model",
+  "commandPath": false,
+  "candidate": {
+    "preset": "<preset>",
+    "mode": "<faithful|synthesize|expand>",
+    "operations": ["<op>"],
+    "format": "<md|docx|pdf|html>",
+    "structure": ["<章节>"],
+    "sources": ["<dir>"],
+    "acceptance": ["<验收标准>"]
+  },
+  "provenance": {
+    "mode": { "source": "nl", "evidence": { "quote": "<权威话语原文子串>" } }
+  },
+  "answers": [],
+  "model": { "id": "<model-id>", "provider": "<provider>", "version": "<version>" },
+  "prompt": { "id": "extract-prompt.v1", "sha256": "<sha256 of extract-prompt.v1.md>" },
+  "live": {
+    "method": "live-call",
+    "provider": "<provider>",
+    "model": "<model-id>",
+    "modelVersion": "<version>",
+    "params": { "temperature": 0, "seed": 0 },
+    "sessionId": "<session>",
+    "recordedAt": "<ISO-8601>",
+    "recordedBy": "<operator-id-or-session>",
+    "promptSha256": "<sha256>",
+    "transcriptSha256": "<sha256 of raw model response transcript>"
+  }
+}

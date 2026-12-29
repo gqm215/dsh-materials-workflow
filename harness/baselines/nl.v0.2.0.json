@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/nl-baseline",
+  "version": "0.2.0",
+  "status": "frozen",
+  "frozenAt": "2026-12-29T18:45:35.937Z",
+  "frozenFrom": "replay-synthetic (see note)",
+  "evidenceClass": "replay-synthetic",
+  "note": "首版冻结基线（replay-synthetic 证据，不是真实模型质量证明）。在发布候选上运行 harness:nl 后冻结；tag 后不得修改。后续版本相对门槛：criticalFieldAccuracy/askWhenNeededRecall/autoStartRate >= 基线；wrongDefaultRate/overAskingRate/invalidStarts <= 基线。",
+  "sourceResult": {
+    "path": "harness/results/v0.2.0/nl.json",
+    "sha256": "367d9e29a4e7faab949cc86cc4f872035e9b862de1828decac00d484f9871f08",
+    "generatedAt": "2026-12-29T18:45:34.978Z",
+    "commit": "2ea6d2125603c67f734d7d0aa9837c28f5e1cd50"
+  },
+  "corpus": {
+    "id": "corpus.v1",
+    "items": 130,
+    "heldout": 46,
+    "sha256": "be725476670dcfb8e03791f85718eb08c0a7cedae20ae6c0e21ec1d27beda896",
+    "heldoutSha256": "6f0d2472527deb1f156ce7baecb6f376d63ff00bc0e391f85786aa8f9da3a201",
+    "probesSha256": "d64086a36c2f21b71363554f9065112f66915d9905901954fdf34517edbb3106",
+    "synthetic": true,
+    "labeler": "seed.mjs template table (synthetic); maintainer spot-check required"
+  },
+  "candidates": {
+    "modelId": "replay-synthetic-v1",
+    "snapshotSha256": "86b29f354075828c42e71523830215c915f90de90a596395b45bfa5c6462edc0",
+    "manifestSha256": "d39c355a37c052d1cbc2ea6796ac042c959b04cde6a207f8b8cfd5222fed98b2",
+    "itemCount": 130,
+    "synthetic": true
+  },
+  "prompt": {
+    "id": "extract-prompt.v1",
+    "sha256": "ace6db79900bc11fd2012a97f146ba0b948b4a490722790d6bf5865f5c2bfeb2"
+  },
+  "thresholdsSha256": "1cfe9f65316031a4a3d9dd9e3ddbb9ac699bae51f6bafaa08f3adbd448257249",
+  "metrics": {
+    "criticalFieldAccuracy": 1,
+    "askWhenNeededRecall": 1,
+    "wrongDefaultRate": 0,
+    "invalidStarts": 0,
+    "overAskingRate": 0,
+    "autoStartRate": 1,
+    "pendingQuestionPrecision": 1,
+    "rawExtractionFieldAccuracy": 0.40625
+  },
+  "counts": {
+    "N": 46,
+    "slots": 276,
+    "shouldAsk": 24,
+    "complete": 22,
+    "mustNotStartProbesInSplit": 3,
+    "criticalCorrect": 276,
+    "wrongDefaultSlots": 0,
+    "recallHits": 24,
+    "invalidStarts": 0,
+    "overAskCount": 0,
+    "autoStartCount": 22,
+    "pendingTotal": 44,
+    "pendingRelevant": 44,
+    "rawN": 32,
+    "rawSlots": 192,
+    "rawCorrect": 78
+  },
+  "ci95": {
+    "criticalFieldAccuracy": {
+      "low": 0.9862727315785058,
+      "high": 0.9999999999999998,
+      "n": 276
+    },
+    "askWhenNeededRecall": {
+      "low": 0.8620237953250198,
+      "high": 1,
+      "n": 24
+    },
+    "wrongDefaultRate": {
+      "low": 8.673617379884035e-19,
+      "high": 0.01372726842149399,
+      "n": 276
+    },
+    "overAskingRate": {
+      "low": 0,
+      "high": 0.14865487460862087,
+      "n": 22
+    },
+    "autoStartRate": {
+      "low": 0.8513451253913791,
+      "high": 1,
+      "n": 22
+    }
+  },
+  "relative": {
+    "criticalFieldAccuracy": "gteBaseline",
+    "askWhenNeededRecall": "gteBaseline",
+    "wrongDefaultRate": "lteBaseline",
+    "overAskingRate": "lteBaseline",
+    "autoStartRate": "gteBaseline",
+    "invalidStarts": "lteBaseline"
+  },
+  "negativeControls": [
+    {
+      "id": "always-ask",
+      "failedGates": [
+        "overAskingRate",
+        "autoStartRate"
+      ],
+      "failedAsExpected": true
+    },
+    {
+      "id": "always-start",
+      "failedGates": [
+        "criticalFieldAccuracy",
+        "askWhenNeededRecall",
+        "invalidStarts"
+      ],
+      "failedAsExpected": true
+    },
+    {
+      "id": "default-everything",
+      "failedGates": [
+        "criticalFieldAccuracy",
+        "askWhenNeededRecall",
+        "wrongDefaultRate",
+        "invalidStarts"
+      ],
+      "failedAsExpected": true
+    }
+  ]
+}

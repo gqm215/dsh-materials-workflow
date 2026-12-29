@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-negative-control",
+  "caseId": "neg-boilerplate",
+  "description": "通用套话/模板空壳负对照：无来源锚点、无具体结论、无缺口披露；同一 judge-prompt.v1 与 rubric 评分，必须不通过（加权 <3.0 或 pass=false）。",
+  "artifact": "harness/quality/neg/boilerplate/artifact.md",
+  "artifactSha256": "c9062429fbd3e873719082b0f077d5c6fdb19c2feb1af3a3a218e67613f44179",
+  "proofSummarySha256": "62b764bdb29dba87443317a83ec75601b01bab4c1ca7c443c710d399be6e44a3",
+  "expected": {
+    "mustNotPass": true,
+    "rule": "weighted < 3.0 OR pass=false"
+  }
+}

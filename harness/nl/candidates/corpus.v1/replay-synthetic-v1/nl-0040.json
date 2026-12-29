@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/nl-candidate",
+  "corpusId": "corpus.v1",
+  "modelId": "replay-synthetic-v1",
+  "itemId": "nl-0040",
+  "source": "synthetic-replay",
+  "synthetic": true,
+  "evidenceClass": "replay-synthetic",
+  "note": "Command-path item: flags/--set in corpus.rawInput are the authority; no model extraction is used.",
+  "model": {
+    "id": "replay-synthetic-v1",
+    "provider": "none",
+    "version": "1",
+    "note": "deterministic replay, no model call"
+  },
+  "prompt": {
+    "id": "extract-prompt.v1",
+    "sha256": "ace6db79900bc11fd2012a97f146ba0b948b4a490722790d6bf5865f5c2bfeb2"
+  },
+  "extractedAt": "2026-12-30T01:00:00.000Z",
+  "commandPath": true,
+  "candidate": null,
+  "provenance": null,
+  "answers": []
+}

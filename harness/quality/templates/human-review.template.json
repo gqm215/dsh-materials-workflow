@@ -1,0 +1,29 @@
+{
+  "_template": true,
+  "_note": "TEMPLATE ONLY — NOT A RESULT. 人工盲评表/抽样记录模板。评审者先独立盲评（不看模型分），再记录分差；任一维度 |模型-人工|>1 必须写入 arbitration；抽样 ≥30% 且 ≥3 例，分层覆盖三类流程（general-refine / faithful-reconstruct / review-guide）；signoff 必须由真人填写。不得伪造签名或分数。",
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-human-review",
+  "reviewers": [
+    { "id": "rev-1", "name": "<真实姓名/维护者标识>", "role": "maintainer", "signedAt": null }
+  ],
+  "samples": [
+    {
+      "caseId": "<caseId，需覆盖三类流程且 ≥max(3, ceil(30%×用例数))>",
+      "reviewer": "rev-1",
+      "blind": true,
+      "scoredAt": null,
+      "scores": { "structure": null, "completeness": null, "accuracy": null, "language": null, "accessibility": null, "clarity": null, "lookup": null },
+      "blockingFindings": [],
+      "notes": null
+    }
+  ],
+  "arbitration": [
+    { "caseId": "<caseId>", "dimension": "<dim 或 all>", "reason": "<为何分差>", "resolvedBy": "<第三方/维护者>", "resolvedAt": null, "resolution": "<最终裁决说明>" }
+  ],
+  "calibration": { "note": "若模型-人工均分差 >0.5 触发校准；校准备注写这里，且本次不得直接过门" },
+  "signoff": {
+    "signedBy": null,
+    "signedAt": null,
+    "statement": "本人已盲评抽样交付物并核对分数与分差；评审记录真实。"
+  }
+}

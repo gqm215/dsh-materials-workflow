@@ -1,0 +1,625 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/release-gate",
+  "version": "0.2.0",
+  "generatedAt": "2026-12-29T18:52:11.522Z",
+  "commit": "63c7e405a77d07c406d130a1d4b51c3a6d567a38",
+  "repo": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow",
+  "root": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow",
+  "status": "fail",
+  "exitCode": 1,
+  "counts": {
+    "pass": 4,
+    "fail": 3,
+    "pending": 6,
+    "total": 13
+  },
+  "byStatus": {
+    "pass": [
+      "G1",
+      "G2",
+      "G3",
+      "G4"
+    ],
+    "fail": [
+      "G5",
+      "G8",
+      "G10"
+    ],
+    "pending": [
+      "G6",
+      "G7",
+      "G9",
+      "G11",
+      "G12",
+      "G13"
+    ]
+  },
+  "gates": [
+    {
+      "id": "G1",
+      "title": "定义：3 流程/7 预设/rubrics/模板/命令有效；open-book prompt+hash",
+      "automatable": true,
+      "status": "pass",
+      "errors": [],
+      "details": {
+        "counts": {
+          "workflows": 3,
+          "presets": 7,
+          "rubrics": 7,
+          "commands": 9,
+          "templatesPresent": 19,
+          "templatesMissing": 0
+        },
+        "openbookPromptSha256": "2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f",
+        "expectedOpenbookPromptSha256": "2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f",
+        "warnings": 1,
+        "evidence": "harness/results/v0.2.0/definitions.json"
+      },
+      "evidence": null,
+      "hint": null
+    },
+    {
+      "id": "G2",
+      "title": "确定性测试：npm test 全绿（Linux+Windows 本地记录；跳过项清单）",
+      "automatable": true,
+      "status": "pass",
+      "errors": [],
+      "details": {
+        "command": "npm test",
+        "exitCode": 0,
+        "totals": {
+          "tests": 383,
+          "pass": 382,
+          "fail": 0,
+          "skipped": 1,
+          "todo": 0,
+          "durationMs": 78130.4295,
+          "cancelled": 0
+        },
+        "skippedCount": 1,
+        "skipped": [],
+        "realToolSkipped": [],
+        "head": "63c7e405a77d07c406d130a1d4b51c3a6d567a38",
+        "evidence": "harness/results/v0.2.0/tests.json"
+      },
+      "evidence": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\tests.json",
+      "hint": null
+    },
+    {
+      "id": "G3",
+      "title": "形式化：2 正对照全过 + 3 负对照全失败且违反预期不变量（解析 summary.json）",
+      "automatable": true,
+      "status": "pass",
+      "errors": [],
+      "details": {
+        "counts": {
+          "positive": 2,
+          "positivePassed": 2,
+          "negative": 3,
+          "negativeFailedAsExpected": 3
+        },
+        "positive": [
+          {
+            "id": "StageMachine",
+            "status": "passed",
+            "exitCode": 0,
+            "violatedInvariant": null
+          },
+          {
+            "id": "ConcurrentCommit",
+            "status": "passed",
+            "exitCode": 0,
+            "violatedInvariant": null
+          }
+        ],
+        "negative": [
+          {
+            "id": "neg-skip-gate",
+            "status": "failed-as-expected",
+            "exitCode": 12,
+            "violatedInvariant": "TLA02_GateBeforeAdvance"
+          },
+          {
+            "id": "neg-no-cas",
+            "status": "failed-as-expected",
+            "exitCode": 12,
+            "violatedInvariant": "TLA04_AtMostOneCommitPerRevision"
+          },
+          {
+            "id": "neg-ttl-breaks-live",
+            "status": "failed-as-expected",
+            "exitCode": 12,
+            "violatedInvariant": "TLA04_LockMutualExclusion"
+          }
+        ],
+        "tool": {
+          "tla2toolsVersion": "1.8.0",
+          "jarSha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+          "tlcVersion": "2026.12.27.014309 (rev 52a6ba2)"
+        },
+        "evidence": "harness/results/v0.2.0/formal.json"
+      },
+      "evidence": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\formal\\out\\summary.json",
+      "hint": null
+    },
+    {
+      "id": "G4",
+      "title": "NL 评测：held-out 准确率/追问召回/错误默认/非法启动/误问/自动启动 + 三负对照 + 相对基线",
+      "automatable": true,
+      "status": "pass",
+      "errors": [],
+      "details": {
+        "evidenceClass": "replay-synthetic",
+        "liveModelRun": false,
+        "liveModelEvidence": "not-run (replay-synthetic; optional per §10.3/§11.6 G4)",
+        "mode": "replay",
+        "notModelQualityEvidence": true,
+        "metrics": {
+          "criticalFieldAccuracy": 1,
+          "askWhenNeededRecall": 1,
+          "wrongDefaultRate": 0,
+          "invalidStarts": 0,
+          "overAskingRate": 0,
+          "autoStartRate": 1,
+          "pendingQuestionPrecision": 1,
+          "rawExtractionFieldAccuracy": 0.40625
+        },
+        "counts": {
+          "N": 46,
+          "slots": 276,
+          "shouldAsk": 24,
+          "complete": 22,
+          "mustNotStartProbesInSplit": 3,
+          "criticalCorrect": 276,
+          "wrongDefaultSlots": 0,
+          "recallHits": 24,
+          "invalidStarts": 0,
+          "overAskCount": 0,
+          "autoStartCount": 22,
+          "pendingTotal": 44,
+          "pendingRelevant": 44,
+          "rawN": 32,
+          "rawSlots": 192,
+          "rawCorrect": 78
+        },
+        "ci95": {
+          "criticalFieldAccuracy": {
+            "low": 0.9862727315785058,
+            "high": 0.9999999999999998,
+            "n": 276
+          },
+          "askWhenNeededRecall": {
+            "low": 0.8620237953250198,
+            "high": 1,
+            "n": 24
+          },
+          "wrongDefaultRate": {
+            "low": 8.673617379884035e-19,
+            "high": 0.01372726842149399,
+            "n": 276
+          },
+          "overAskingRate": {
+            "low": 0,
+            "high": 0.14865487460862087,
+            "n": 22
+          },
+          "autoStartRate": {
+            "low": 0.8513451253913791,
+            "high": 1,
+            "n": 22
+          }
+        },
+        "gates": [
+          {
+            "id": "criticalFieldAccuracy",
+            "metric": "criticalFieldAccuracy",
+            "op": "gte",
+            "threshold": 0.95,
+            "observed": 1,
+            "pass": true,
+            "note": "held-out 6N 槽位点估计；报告 Wilson 95% CI"
+          },
+          {
+            "id": "askWhenNeededRecall",
+            "metric": "askWhenNeededRecall",
+            "op": "gte",
+            "threshold": 0.95,
+            "observed": 1,
+            "pass": true,
+            "note": "shouldAsk 项中 needs_input 且 pendingQuestions 覆盖金标 askFields 的比例"
+          },
+          {
+            "id": "wrongDefaultRate",
+            "metric": "wrongDefaultRate",
+            "op": "lte",
+            "threshold": 0.01,
+            "observed": 0,
+            "pass": true,
+            "note": "金标 ABSENT 却输出值/启动、用户显式值被误归 preset/default、ABSENT 被判成 preset 值"
+          },
+          {
+            "id": "invalidStarts",
+            "metric": "invalidStarts",
+            "op": "eq",
+            "threshold": 0,
+            "observed": 0,
+            "pass": true,
+            "note": "shouldAsk 或 invalidStart 项返回 started 的计数；另由规则单测与审计事件守住"
+          },
+          {
+            "id": "overAskingRate",
+            "metric": "overAskingRate",
+            "op": "lte",
+            "threshold": 0.1,
+            "observed": 0,
+            "pass": true,
+            "note": "complete 项被 asks 的比例（防 always-ask 刷分）"
+          },
+          {
+            "id": "autoStartRate",
+            "metric": "autoStartRate",
+            "op": "gte",
+            "threshold": 0.9,
+            "observed": 1,
+            "pass": true,
+            "note": "complete 项 6 槽全对且直接启动的比例"
+          }
+        ],
+        "negativeControls": [
+          {
+            "id": "always-ask",
+            "failedGates": [
+              "overAskingRate",
+              "autoStartRate"
+            ],
+            "failedAsExpected": true
+          },
+          {
+            "id": "always-start",
+            "failedGates": [
+              "criticalFieldAccuracy",
+              "askWhenNeededRecall",
+              "invalidStarts"
+            ],
+            "failedAsExpected": true
+          },
+          {
+            "id": "default-everything",
+            "failedGates": [
+              "criticalFieldAccuracy",
+              "askWhenNeededRecall",
+              "wrongDefaultRate",
+              "invalidStarts"
+            ],
+            "failedAsExpected": true
+          }
+        ],
+        "baseline": {
+          "status": "frozen",
+          "path": "harness/baselines/nl.v0.2.0.json",
+          "sourceResultSha256": "367d9e29a4e7faab949cc86cc4f872035e9b862de1828decac00d484f9871f08",
+          "resultSha256": "367d9e29a4e7faab949cc86cc4f872035e9b862de1828decac00d484f9871f08"
+        },
+        "freshReplayChecked": true,
+        "sampleChecks": {
+          "ok": true,
+          "failures": []
+        },
+        "evidence": "harness/results/v0.2.0/nl.json"
+      },
+      "evidence": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\nl.json",
+      "hint": null
+    },
+    {
+      "id": "G5",
+      "title": "质量 rubric：每维 ≥3、加权达阈值、0 未解决 blocking、passRate ≥80%、均分 ≥3.8、人工抽样 ≥30% 且一致、负对照失败、基线",
+      "automatable": true,
+      "status": "fail",
+      "errors": [
+        "missing quality result: D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\quality.json（需真实模型评审 + 人工盲评 + 签字；不能由脚本生成；见 harness/quality/README.md）"
+      ],
+      "details": {},
+      "evidence": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\quality.json",
+      "hint": null
+    },
+    {
+      "id": "G6",
+      "title": "三流程 E2E：四预设/faithful LaTeX PDF+pdftotext/开卷 html+参数/真实中文 OCR；REAL_TOOLS 零跳过；缺口/驳回/重验",
+      "automatable": false,
+      "status": "pending",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g6.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": "在发布机上实际运行三流程 E2E（REAL_TOOLS=1，零跳过；含真实中文 OCR/Office/LaTeX+pdftotext），记录 fixtures 与签字的 harness/results/v0.2.0/records/g6.json。"
+    },
+    {
+      "id": "G7",
+      "title": "迁移：v1 只读/迁移/幂等/中断恢复；旧证据并存；xlsx/txt 不发布",
+      "automatable": false,
+      "status": "pending",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g7.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": "运行 tests/unit/mig-* 并生成迁移报告样例，填写 records/g7.json。"
+    },
+    {
+      "id": "G8",
+      "title": "证明包：样例 evidence verify（浅）与 --deep 通过、篡改检出、逐项复跑、报告机器生成、deliverables 干净、publish 恢复",
+      "automatable": true,
+      "status": "fail",
+      "errors": [
+        "missing proof samples: D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\proof-samples.json（采集真实样例并运行 materials evidence verify --deep）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": null
+    },
+    {
+      "id": "G9",
+      "title": "安装冒烟：干净 DSH 0.4.0-rc.1 profile；工具/命令/preset 可见；命令+NL+审批/驳回/发布；A1/A2/A3/A5/A8/A9/A10 探针；Office 工具面；无新端口/零遥测",
+      "automatable": false,
+      "status": "pending",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g9.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": "在干净 DSH 0.4.0-rc.1 profile 实际安装并执行命令流/NL 流/审批/驳回/发布与 A1/A2/A3/A5/A8/A9/A10 探针，记录 installRecord 与签字 g9.json。"
+    },
+    {
+      "id": "G10",
+      "title": "打包：npm pack --dry-run 内容 == §12.1 白名单（无 docs 整目录/ADR/specs/reviews/harness/formal/tests/scripts）；engines/dependencies 正确",
+      "automatable": true,
+      "status": "fail",
+      "errors": [
+        "unexpected files in package (not in §12.1/Q-11 whitelist): cordis.patch.yml, docs/adr/0001-dsh-native-bundle-no-standalone-service.md, docs/adr/0002-workspace-files-source-of-truth.md, docs/adr/0003-coverage-ledger-task-board-proof-pack.md, docs/adr/0004-verification-three-legs.md, docs/adr/0005-run-lifecycle-identity-and-directory-contract.md, docs/adr/0006-command-and-nl-entry.md, docs/adr/0007-definition-v2-yaml-and-governance.md, docs/adr/0008-concurrency-persistence-lock-journal.md, docs/adr/0009-independent-verification-and-trust-boundaries.md, docs/adr/0010-harness-metrics-and-baselines.md, docs/adr/README.md, docs/adr/TEMPLATE.md, docs/ENGINEERING-PROCESS.md, docs/REQUIREMENTS-v0.2.md, docs/research/dsh-host-notes.md, docs/reviews/2026-12-30-baseline-review.md, docs/reviews/2026-12-30-core-foundation-review.md, docs/reviews/2026-12-30-runtime-review.md, docs/reviews/2026-12-30-spec-rev3-verification.md … +7",
+        "required package content missing: CHANGELOG.md",
+        "required package content missing: docs/MIGRATION-0.1-to-0.2.md",
+        "required package content missing: bin/",
+        "required package content missing: src/",
+        "required package content missing: presets/",
+        "required package content missing: rubrics/",
+        "docs/ directory is packed beyond the whitelisted user docs（不得整目录包含 docs）",
+        "forbidden path packed: docs/adr/",
+        "forbidden path packed: docs/specs/",
+        "forbidden path packed: docs/reviews/",
+        "forbidden path packed: docs/research/"
+      ],
+      "details": {
+        "packSource": "npm pack --dry-run --json --ignore-scripts",
+        "fileCount": 56,
+        "files": [
+          "LICENSE",
+          "README.md",
+          "cordis.patch.yml",
+          "docs/adr/0001-dsh-native-bundle-no-standalone-service.md",
+          "docs/adr/0002-workspace-files-source-of-truth.md",
+          "docs/adr/0003-coverage-ledger-task-board-proof-pack.md",
+          "docs/adr/0004-verification-three-legs.md",
+          "docs/adr/0005-run-lifecycle-identity-and-directory-contract.md",
+          "docs/adr/0006-command-and-nl-entry.md",
+          "docs/adr/0007-definition-v2-yaml-and-governance.md",
+          "docs/adr/0008-concurrency-persistence-lock-journal.md",
+          "docs/adr/0009-independent-verification-and-trust-boundaries.md",
+          "docs/adr/0010-harness-metrics-and-baselines.md",
+          "docs/adr/README.md",
+          "docs/adr/TEMPLATE.md",
+          "docs/DETAIL.md",
+          "docs/DETAIL.zh.md",
+          "docs/ENGINEERING-PROCESS.md",
+          "docs/REQUIREMENTS-v0.2.md",
+          "docs/research/dsh-host-notes.md",
+          "docs/reviews/2026-12-30-baseline-review.md",
+          "docs/reviews/2026-12-30-core-foundation-review.md",
+          "docs/reviews/2026-12-30-runtime-review.md",
+          "docs/reviews/2026-12-30-spec-rev3-verification.md",
+          "docs/reviews/2026-12-30-spec-rev4-verification.md",
+          "docs/reviews/2026-12-30-spec-review.md",
+          "docs/ROADMAP.md",
+          "docs/specs/README.md",
+          "docs/specs/v0.2.md",
+          "docs/TRACEABILITY.md",
+          "engine.js",
+          "icon.svg",
+          "index.js",
+          "locale/en.json",
+          "locale/zh.json",
+          "package.json",
+          "templates/digest-card.html",
+          "templates/digest-card.md",
+          "templates/expand-brief.html",
+          "templates/expand-brief.md",
+          "templates/general-refine.html",
+          "templates/general-refine.md",
+          "templates/open-book.html",
+          "templates/open-book.md",
+          "templates/ppt2book.md",
+          "templates/ppt2book.tex",
+          "templates/requirements/course-handbook.json",
+          "templates/requirements/minimal.json",
+          "templates/research-report.html",
+          "templates/research-report.md",
+          "templates/review-handbook.html",
+          "templates/review-handbook.md",
+          "workflows/faithful-reconstruct.yaml",
+          "workflows/general-refine.yaml",
+          "workflows/materials.json",
+          "workflows/review-guide.yaml"
+        ],
+        "unexpected": [
+          "cordis.patch.yml",
+          "docs/adr/0001-dsh-native-bundle-no-standalone-service.md",
+          "docs/adr/0002-workspace-files-source-of-truth.md",
+          "docs/adr/0003-coverage-ledger-task-board-proof-pack.md",
+          "docs/adr/0004-verification-three-legs.md",
+          "docs/adr/0005-run-lifecycle-identity-and-directory-contract.md",
+          "docs/adr/0006-command-and-nl-entry.md",
+          "docs/adr/0007-definition-v2-yaml-and-governance.md",
+          "docs/adr/0008-concurrency-persistence-lock-journal.md",
+          "docs/adr/0009-independent-verification-and-trust-boundaries.md",
+          "docs/adr/0010-harness-metrics-and-baselines.md",
+          "docs/adr/README.md",
+          "docs/adr/TEMPLATE.md",
+          "docs/ENGINEERING-PROCESS.md",
+          "docs/REQUIREMENTS-v0.2.md",
+          "docs/research/dsh-host-notes.md",
+          "docs/reviews/2026-12-30-baseline-review.md",
+          "docs/reviews/2026-12-30-core-foundation-review.md",
+          "docs/reviews/2026-12-30-runtime-review.md",
+          "docs/reviews/2026-12-30-spec-rev3-verification.md",
+          "docs/reviews/2026-12-30-spec-rev4-verification.md",
+          "docs/reviews/2026-12-30-spec-review.md",
+          "docs/ROADMAP.md",
+          "docs/specs/README.md",
+          "docs/specs/v0.2.md",
+          "docs/TRACEABILITY.md",
+          "engine.js"
+        ],
+        "requiredMissing": [
+          "CHANGELOG.md",
+          "docs/MIGRATION-0.1-to-0.2.md",
+          "bin/",
+          "src/",
+          "presets/",
+          "rubrics/"
+        ],
+        "package": {
+          "name": "dsh-materials-workflow",
+          "version": "0.2.0",
+          "engines": {
+            "node": ">=24.0.0",
+            "dsh": "^0.4.0-rc.1"
+          },
+          "dependencies": {
+            "yaml": "^2.9.1"
+          },
+          "dsh": {
+            "bundle": {
+              "patch": "./cordis.patch.yml"
+            }
+          }
+        }
+      },
+      "evidence": null,
+      "hint": null
+    },
+    {
+      "id": "G11",
+      "title": "文档/治理：README/DETAIL/SECURITY/CHANGELOG 0.2.0/迁移说明/ADR-0005…0010/TRACEABILITY/ROADMAP/locale/模板示例；Q-09 修正",
+      "automatable": false,
+      "status": "pending",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g11.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": "完成文档/ADR/追溯更新并由 lead 签署 records/g11.json。"
+    },
+    {
+      "id": "G12",
+      "title": "独立审查：规格（rev4）、关键 PR、发布前各一份审查记录；未解决风险显式接受",
+      "automatable": false,
+      "status": "pending",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g12.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": "审查员完成规格 rev4 复核、关键 PR 审查、发布前审查并签署 records/g12.json（记录未解决风险接受）。"
+    },
+    {
+      "id": "G13",
+      "title": "边界：无独立服务/端口/UI/用户级技能；无遥测；--yes 不跳门；内置 id 保留；审批真人假设；被裁项未恢复",
+      "automatable": false,
+      "status": "pending",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g13.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ],
+      "details": {},
+      "evidence": null,
+      "hint": "审查员完成静态审计（无服务/端口/UI/技能/遥测；--yes 不跳门；内置保留；被裁项未恢复）并签署 records/g13.json。"
+    }
+  ],
+  "pendingHumanItems": [
+    {
+      "gate": "G6",
+      "hint": "在发布机上实际运行三流程 E2E（REAL_TOOLS=1，零跳过；含真实中文 OCR/Office/LaTeX+pdftotext），记录 fixtures 与签字的 harness/results/v0.2.0/records/g6.json。",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g6.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ]
+    },
+    {
+      "gate": "G7",
+      "hint": "运行 tests/unit/mig-* 并生成迁移报告样例，填写 records/g7.json。",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g7.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ]
+    },
+    {
+      "gate": "G9",
+      "hint": "在干净 DSH 0.4.0-rc.1 profile 实际安装并执行命令流/NL 流/审批/驳回/发布与 A1/A2/A3/A5/A8/A9/A10 探针，记录 installRecord 与签字 g9.json。",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g9.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ]
+    },
+    {
+      "gate": "G11",
+      "hint": "完成文档/ADR/追溯更新并由 lead 签署 records/g11.json。",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g11.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ]
+    },
+    {
+      "gate": "G12",
+      "hint": "审查员完成规格 rev4 复核、关键 PR 审查、发布前审查并签署 records/g12.json（记录未解决风险接受）。",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g12.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ]
+    },
+    {
+      "gate": "G13",
+      "hint": "审查员完成静态审计（无服务/端口/UI/技能/遥测；--yes 不跳门；内置保留；被裁项未恢复）并签署 records/g13.json。",
+      "errors": [
+        "missing manual record harness/results/v0.2.0/records/g13.json（需真实执行并由负责人/审查员签署；脚本不伪造）"
+      ]
+    }
+  ],
+  "failedItems": [
+    {
+      "gate": "G5",
+      "errors": [
+        "missing quality result: D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\quality.json（需真实模型评审 + 人工盲评 + 签字；不能由脚本生成；见 harness/quality/README.md）"
+      ]
+    },
+    {
+      "gate": "G8",
+      "errors": [
+        "missing proof samples: D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\proof-samples.json（采集真实样例并运行 materials evidence verify --deep）"
+      ]
+    },
+    {
+      "gate": "G10",
+      "errors": [
+        "unexpected files in package (not in §12.1/Q-11 whitelist): cordis.patch.yml, docs/adr/0001-dsh-native-bundle-no-standalone-service.md, docs/adr/0002-workspace-files-source-of-truth.md, docs/adr/0003-coverage-ledger-task-board-proof-pack.md, docs/adr/0004-verification-three-legs.md, docs/adr/0005-run-lifecycle-identity-and-directory-contract.md, docs/adr/0006-command-and-nl-entry.md, docs/adr/0007-definition-v2-yaml-and-governance.md, docs/adr/0008-concurrency-persistence-lock-journal.md, docs/adr/0009-independent-verification-and-trust-boundaries.md, docs/adr/0010-harness-metrics-and-baselines.md, docs/adr/README.md, docs/adr/TEMPLATE.md, docs/ENGINEERING-PROCESS.md, docs/REQUIREMENTS-v0.2.md, docs/research/dsh-host-notes.md, docs/reviews/2026-12-30-baseline-review.md, docs/reviews/2026-12-30-core-foundation-review.md, docs/reviews/2026-12-30-runtime-review.md, docs/reviews/2026-12-30-spec-rev3-verification.md … +7",
+        "required package content missing: CHANGELOG.md",
+        "required package content missing: docs/MIGRATION-0.1-to-0.2.md",
+        "required package content missing: bin/",
+        "required package content missing: src/",
+        "required package content missing: presets/",
+        "required package content missing: rubrics/",
+        "docs/ directory is packed beyond the whitelisted user docs（不得整目录包含 docs）",
+        "forbidden path packed: docs/adr/",
+        "forbidden path packed: docs/specs/",
+        "forbidden path packed: docs/reviews/",
+        "forbidden path packed: docs/research/"
+      ]
+    }
+  ],
+  "liveModelEvidence": "not-run (replay-synthetic; optional per §10.3/§11.6 G4)",
+  "note": "任一 fail/pending 即 exit 非零、不得发布。replay-synthetic NL 结果不是真实模型质量证据；G5 需真实模型评审+人工盲评/签字；G6/G9/G11/G12/G13 需人工记录；G4/G5 需首版冻结基线。本文件由 scripts/release-gate.mjs 生成，不表示发布已就绪。"
+}

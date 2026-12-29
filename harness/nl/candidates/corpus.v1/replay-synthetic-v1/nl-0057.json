@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/nl-candidate",
+  "corpusId": "corpus.v1",
+  "modelId": "replay-synthetic-v1",
+  "itemId": "nl-0057",
+  "source": "synthetic-replay",
+  "synthetic": true,
+  "evidenceClass": "replay-synthetic",
+  "note": "SYNTHETIC REPLAY SNAPSHOT — generated deterministically by harness/nl/seed.mjs from the item blueprint. NOT a real model output. For input to the intake rules only.",
+  "model": {
+    "id": "replay-synthetic-v1",
+    "provider": "none",
+    "version": "1",
+    "note": "deterministic replay, no model call"
+  },
+  "prompt": {
+    "id": "extract-prompt.v1",
+    "sha256": "ace6db79900bc11fd2012a97f146ba0b948b4a490722790d6bf5865f5c2bfeb2"
+  },
+  "extractedAt": "2026-12-30T01:00:00.000Z",
+  "commandPath": false,
+  "candidate": {
+    "preset": "custom-template",
+    "mode": "faithful",
+    "operations": [
+      "understand",
+      "organize",
+      "refine"
+    ],
+    "format": "md",
+    "structure": [
+      "第一节 背景",
+      "第二节 方法",
+      "第三节 结论"
+    ],
+    "acceptance": [
+      "术语前后一致"
+    ]
+  },
+  "provenance": {
+    "mode": {
+      "source": "nl",
+      "evidence": {
+        "quote": "忠实"
+      }
+    },
+    "operations": {
+      "source": "nl",
+      "evidence": {
+        "quote": "理解、整理并完善"
+      }
+    },
+    "format": {
+      "source": "nl",
+      "evidence": {
+        "quote": "md"
+      }
+    },
+    "structure": {
+      "source": "nl",
+      "evidence": {
+        "quote": "结构：第一节 背景、第二节 方法、第三节 结论"
+      }
+    },
+    "acceptance": {
+      "source": "nl",
+      "evidence": {
+        "quote": "验收标准：术语前后一致"
+      }
+    }
+  },
+  "answers": [],
+  "index": 57
+}

@@ -1,0 +1,23 @@
+{
+  "_template": true,
+  "_note": "TEMPLATE ONLY — NOT A RESULT. 由 harness/quality/run.mjs 从真实 judge+human 输入组装的占位模板；verdict=incomplete 且不包含任何分数。不要把它放进 harness/results/ 或作为发布证据；verify.mjs 会拒绝。",
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-result",
+  "version": "0.2.0",
+  "verdict": "incomplete",
+  "generatedAt": null,
+  "commit": null,
+  "casesId": "cases.v1",
+  "casesSha256": null,
+  "thresholdsSha256": null,
+  "judge": null,
+  "artifacts": {},
+  "human": null,
+  "negControls": {},
+  "aggregate": null,
+  "caseResults": [],
+  "gates": [],
+  "failures": ["template only — run harness/quality/run.mjs with real judge and human inputs"],
+  "reportAnnotations": { "smallSample": true, "nonStatistical": true, "proceduralThreshold": true, "text": "小样本/程序性门槛/非统计证明" },
+  "limitations": ["TEMPLATE ONLY", "not a result", "no scores recorded"]
+}
