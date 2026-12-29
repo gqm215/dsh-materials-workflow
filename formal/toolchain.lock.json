@@ -21,6 +21,11 @@
     "metadir": "temporary directory outside the repository (default: ~/.cache/tla2tools/meta/<cfg>-<pid>)"
   },
   "cacheOverrideEnv": ["TLA_CACHE_DIR", "TLA2TOOLS_JAR", "TLA2TOOLS_URL"],
+  "modelConstants": {
+    "StageMachine": { "N": 7, "MaxRev": 12 },
+    "ConcurrentCommit": { "Writers": 3, "Stages": 2, "MaxRev": 6, "NumReqs": 1 },
+    "note": "Bounded model-checking limits; see formal/README.md section 4 and section 7. Writers=3 is needed so the BL-2 stale-observation window (dead holder A, new holder N, slow stale waiter C) is reachable."
+  },
   "wsl": {
     "distroEnv": "TLA_WSL_DISTRO",
     "default": "default WSL distribution (no -d flag); verified with Ubuntu-26.04",

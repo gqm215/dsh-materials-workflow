@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Expected TLC outcomes for formal/StageMachine.tla and formal/ConcurrentCommit.tla (docs/specs/v0.2.md section 7.6, ADR-0008). scripts/formal.mjs and release-gate read this file. A negative control is only accepted when TLC exits non-zero AND its log names a violated invariant from the expected list.",
+  "description": "Expected TLC outcomes for formal/StageMachine.tla and formal/ConcurrentCommit.tla (docs/specs/v0.2.md section 7.6, ADR-0008, and src/lock.js BL-2 takeover-claim/stale-observation protocol). scripts/formal.mjs and release-gate read this file. A negative control is only accepted when TLC exits non-zero AND its log names a violated invariant from the expected list.",
   "positive": [
     {
       "id": "StageMachine",
@@ -14,7 +14,8 @@
       "tla": "ConcurrentCommit.tla",
       "cfg": "ConcurrentCommit.cfg",
       "outcome": "pass",
-      "covers": ["TLA-04", "TLA-05"]
+      "covers": ["TLA-04", "TLA-05"],
+      "notes": "Phase 1 includes the BL-2 takeover claim (single claimHolder), under-claim re-read of the current owner (TakeoverCommit) and stale-observation abandonment, never-auto-broken stale claims, and observable lease loss; 3 writers make the stale-observation window reachable."
     }
   ],
   "negative": [
@@ -46,7 +47,7 @@
       "tlaId": "TLA-04",
       "outcome": "fail",
       "invariants": ["TLA04_LockMutualExclusion", "TLA04_InCSOwnsLock", "TLA04_InCSAliveValid"],
-      "rationale": "Old TTL/heartbeat stealing breaks a live holder's lock (or a half-written owner record); the old holder stays in / enters its critical section, so two writers hold the lock at once."
+      "rationale": "Old unsafe takeover restored: a waiter acts on its (possibly stale) dead-owner observation and blindly renames/steals the CURRENT lock directory without holding the takeover claim and without re-reading the current owner under the claim. It can move a new, live holder N's lock (or a half-written one); N stays in its critical section and the unsafe waiter also enters it, so two writers are in the critical section at once. This is the BL-2 stale-observation TOCTOU sequence."
     }
   ]
 }
