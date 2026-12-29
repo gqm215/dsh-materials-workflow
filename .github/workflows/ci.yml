@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-linux:
+    name: test (linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run engine tests
+        run: npm test
+
+  test-windows:
+    name: test (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run engine tests
+        run: npm test
+
+  manifest:
+    name: manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax and manifest validation
+        run: |
+          node --check index.js
+          node --check engine.js
+          node --check tests/engine.test.mjs
+          node -e "const fs=require('node:fs');const files=['package.json','workflows/materials.json','templates/requirements/minimal.json','templates/requirements/course-handbook.json','locale/en.json','locale/zh.json'];for(const f of files){JSON.parse(fs.readFileSync(f,'utf8'))}console.log('JSON OK:',files.length)"

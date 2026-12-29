@@ -1,0 +1,37 @@
+name: Feature request
+description: Propose a scoped change backed by a requirement or a concrete use case.
+title: "feat: "
+labels: ["type/feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / user need
+      description: What are you trying to accomplish, and what blocks it today?
+    validations:
+      required: true
+  - type: textarea
+    id: requirement
+    attributes:
+      label: Requirement traceability
+      description: Which section of docs/REQUIREMENTS-v0.2.md does this serve, or what new requirement should be recorded first?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed approach
+      description: Interface, behavior, alternatives considered. Keep it a proposal, not a full spec.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable, testable conditions for done.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks / out of scope
+      description: Failure modes, unclear boundaries, or what this explicitly will not cover.
