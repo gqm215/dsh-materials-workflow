@@ -1,0 +1,50 @@
+% ppt2book 模板（faithful-reconstruct / LaTeX 参考骨架）
+% 说明：
+%   - 本文件是 agent 编写 50_final/build/textbook.tex 的参考骨架，引擎不会自动替换变量。
+%   - 约束：成稿正文不得出现内部标记（[[mw:...]]）、旧式锚点、状态/标签/claim id 等内部语法（clean 会扫描 .tex 与侧车）。
+%   - 图片资产由引擎复制到 50_final/build/assets/，使用 \includegraphics{文件名} 引用；
+%     默认 imageMode=original，保留原图对照，不得伪造转绘件。
+%   - 成稿语言、标题、受众、日期、深度/细度由 agent 按需求单与预设写入正文。
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{assets/}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+
+\title{教材标题（请替换为实际标题）}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% 章节骨架（示例；请按 15_outline/outline.json 的章节与幻灯片映射重建）：
+% \section{第一章 章节标题}
+% 正文段落。忠实重建原文，不添加源外事实。
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=0.8\linewidth]{图片文件名.png}
+%   \caption{图注（对应原幻灯片）}
+% \end{figure}
+% \begin{table}[htbp]
+%   \centering
+%   \begin{tabular}{ll}
+%     \toprule
+%     列一 & 列二 \\
+%     \midrule
+%     内容 & 内容 \\
+%     \bottomrule
+%   \end{tabular}
+%   \caption{表格标题}
+% \end{table}
+
+\end{document}
