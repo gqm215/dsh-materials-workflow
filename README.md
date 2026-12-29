@@ -1,5 +1,8 @@
 # dsh-materials-workflow
 
+[![CI](https://github.com/gqm215/dsh-materials-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/gqm215/dsh-materials-workflow/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 DSH 插件 bundle：**资料工坊**。把收集来的粗素材整理成按需求定制的成果文档，阶段推进、产物校验和证据留痕由 Host 插件代码强制执行，而不是依赖一段 Skill 提示词。
 
 ## 组成
@@ -46,3 +49,13 @@ node --test tests/engine.test.mjs
 ```
 
 改动插件文件后，可按 DSH 文档调用 `plugin_manager.set_plugin`（enabled: true）触发重载，并在新会话验证。
+
+## 工程治理
+
+- [贡献与流程](CONTRIBUTING.md)
+- [工程过程与系统工程约定](docs/ENGINEERING-PROCESS.md)
+- [v0.2 需求基线（已确认）](docs/REQUIREMENTS-v0.2.md)
+- [Roadmap](docs/ROADMAP.md)
+- [架构决策记录（ADR）](docs/adr/README.md)
+- [需求追溯表](docs/TRACEABILITY.md)
+- [Changelog](CHANGELOG.md)

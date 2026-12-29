@@ -1,0 +1,48 @@
+name: Requirement change
+description: Propose a controlled change to an already-confirmed requirement baseline.
+title: "change: "
+labels: ["type/change"]
+body:
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID / section
+      description: Exact section or row in docs/REQUIREMENTS-v0.2.md.
+      placeholder: "e.g. §9.2 最终产物保持干净"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current baseline
+      description: Quote the current decision.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed change
+      description: What should change, and why now?
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact analysis
+      description: Affected workflows, tests, TLA+ specs, Harness baselines, docs, migration, release.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How will the change be verified?
+      description: New or updated tests, evidence, and acceptance criteria.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Change control
+      options:
+        - label: I understand the baseline changes only after the requirement document is updated and reviewed.
+          required: true
