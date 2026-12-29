@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "tool": "tla2tools",
+  "version": "1.8.0",
+  "codename": "The Clarke",
+  "jar": {
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+    "sha256": "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8",
+    "sizeBytes": 4515185,
+    "cacheFile": "tla2tools-v1.8.0.jar",
+    "defaultCacheDir": "~/.cache/tla2tools"
+  },
+  "java": {
+    "minimumMajor": 11,
+    "verifiedWith": "OpenJDK 25.0.5.1 (WSL Ubuntu-26.04, default distro)",
+    "note": "Windows PATH JRE 1.8.0_511 cannot run TLA+ 1.8.0; use WSL or TLA_JAVA_HOME with Java 11+."
+  },
+  "tlc": {
+    "command": "java -cp <jar> tlc2.TLC",
+    "arguments": ["-workers", "2", "-noGenerateSpecTE", "-cleanup"],
+    "metadir": "temporary directory outside the repository (default: ~/.cache/tla2tools/meta/<cfg>-<pid>)"
+  },
+  "cacheOverrideEnv": ["TLA_CACHE_DIR", "TLA2TOOLS_JAR", "TLA2TOOLS_URL"],
+  "wsl": {
+    "distroEnv": "TLA_WSL_DISTRO",
+    "default": "default WSL distribution (no -d flag); verified with Ubuntu-26.04",
+    "note": "Do not hardcode Ubuntu; distro list is checked with `wsl -l -q`."
+  },
+  "artifactPolicy": {
+    "jarCommitted": false,
+    "outDir": "formal/out",
+    "outCommitted": false,
+    "summary": "formal/out/summary.json",
+    "logs": "formal/out/*.log"
+  }
+}

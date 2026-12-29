@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "description": "Expected TLC outcomes for formal/StageMachine.tla and formal/ConcurrentCommit.tla (docs/specs/v0.2.md section 7.6, ADR-0008). scripts/formal.mjs and release-gate read this file. A negative control is only accepted when TLC exits non-zero AND its log names a violated invariant from the expected list.",
+  "positive": [
+    {
+      "id": "StageMachine",
+      "tla": "StageMachine.tla",
+      "cfg": "StageMachine.cfg",
+      "outcome": "pass",
+      "covers": ["TLA-01", "TLA-02", "TLA-03", "TLA-06", "TLA-07"]
+    },
+    {
+      "id": "ConcurrentCommit",
+      "tla": "ConcurrentCommit.tla",
+      "cfg": "ConcurrentCommit.cfg",
+      "outcome": "pass",
+      "covers": ["TLA-04", "TLA-05"]
+    }
+  ],
+  "negative": [
+    {
+      "id": "neg-skip-gate",
+      "tla": "StageMachine.tla",
+      "cfg": "neg/neg-skip-gate.cfg",
+      "bug": "skip-gate",
+      "tlaId": "TLA-02",
+      "outcome": "fail",
+      "invariants": ["TLA02_GateBeforeAdvance", "TLA02_DoneWorkStagesPassedGate"],
+      "rationale": "Submit drops the gate check and advances a work/render/verify stage without its deterministic gate having passed."
+    },
+    {
+      "id": "neg-no-cas",
+      "tla": "ConcurrentCommit.tla",
+      "cfg": "neg/neg-no-cas.cfg",
+      "bug": "no-cas",
+      "tlaId": "TLA-04",
+      "outcome": "fail",
+      "invariants": ["TLA04_AtMostOneCommitPerRevision", "TLA04_NoDoubleAdvance"],
+      "rationale": "Commit drops the revision condition and writes the stale-snapshot newState; two commits from the same base revision become effective (lost update / double advance)."
+    },
+    {
+      "id": "neg-ttl-breaks-live",
+      "tla": "ConcurrentCommit.tla",
+      "cfg": "neg/neg-ttl-breaks-live.cfg",
+      "bug": "ttl-breaks-live",
+      "tlaId": "TLA-04",
+      "outcome": "fail",
+      "invariants": ["TLA04_LockMutualExclusion", "TLA04_InCSOwnsLock", "TLA04_InCSAliveValid"],
+      "rationale": "Old TTL/heartbeat stealing breaks a live holder's lock (or a half-written owner record); the old holder stays in / enters its critical section, so two writers hold the lock at once."
+    }
+  ]
+}
