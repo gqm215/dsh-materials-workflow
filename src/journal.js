@@ -32,7 +32,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { cp, mkdir, readFile, rm, stat } from 'node:fs/promises';
+import { appendFile, cp, mkdir, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import {
   DEFAULT_JOURNAL_KIND,
@@ -54,12 +54,14 @@ import {
   appendJsonl,
   cleanupTempFiles,
   fault as rawFault,
+  faultMatches,
   hashFile,
   jsonText,
   listFiles,
+  parseJsonlTolerantText,
   pathExists,
   readJsonIfExists,
-  readJsonl,
+  readJsonlTolerant,
   renameWithRetry,
   safeResolve,
   toPosix,
@@ -306,19 +308,110 @@ export async function writeState(runDir, newState, options = {}) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Events (audit, txId-idempotent)                                            */
+/* Events (audit, txId-idempotent, recoverable tail — BL-3)                   */
 /* -------------------------------------------------------------------------- */
 
-/** Read events.jsonl (missing => []). Malformed lines throw INVALID_JSON. */
-export function readEvents(runDir) {
-  return readJsonl(eventsFile(runDir), { allowMissing: true });
+/** Prefix/suffix of quarantined corrupt events tails (`.workflow/events.corrupt-<ts>.log`). */
+export const EVENTS_CORRUPT_PREFIX = 'events.corrupt-';
+export const EVENTS_CORRUPT_SUFFIX = '.log';
+
+function eventsCorruptStamp(clock) {
+  // 2026-12-30T02:00:00.000Z -> 20261230T020000000Z (sortable, collision handled below)
+  return nowIso(clock).replace(/[-:]/g, '').replace('.', '');
+}
+
+/**
+ * Read events.jsonl for audit/diagnostics without modifying it. Tolerates
+ * only a corrupt/partial TAIL (see `parseJsonlTolerantText`): the valid
+ * complete prefix is returned. Corruption in the middle still throws
+ * INVALID_JSON (fail-closed). Missing file => [].
+ */
+export async function readEvents(runDir) {
+  const parsed = await readJsonlTolerant(eventsFile(runDir), { allowMissing: true });
+  return parsed.events;
+}
+
+/**
+ * Repair a crash-damaged events.jsonl tail (BL-3). Only the tail is ever
+ * quarantined:
+ *   - unterminated final fragment (crash mid-append), or
+ *   - the final non-empty line when the file ends with a newline.
+ * Middle corruption throws INVALID_JSON and leaves the file untouched.
+ *
+ * Order: (1) copy the exact raw tail bytes to
+ * `.workflow/events.corrupt-<stamp>.log` (auditable, never overwritten —
+ * a numeric suffix is added on collision), then (2) atomically truncate
+ * events.jsonl to the last complete valid line. Returns
+ * `{repaired, events, backupPath, backupFile, tailText, tailReason, truncatedBytes, file}`.
+ * The caller records the returned finding (see `eventsRepairFinding`).
+ */
+export async function repairEventsTail(runDir, { clock, fsync = true } = {}) {
+  const runDirAbs = path.resolve(runDir);
+  const file = eventsFile(runDirAbs);
+  let text;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (err) {
+    if (err && err.code === 'ENOENT') {
+      return { repaired: false, events: [], backupPath: null, backupFile: null, tailText: null, tailReason: null, truncatedBytes: 0, file };
+    }
+    throw err;
+  }
+  const parsed = parseJsonlTolerantText(text, file);
+  if (!parsed.tailReason) {
+    return { repaired: false, events: parsed.events, backupPath: null, backupFile: null, tailText: null, tailReason: null, truncatedBytes: 0, file };
+  }
+  const metaDir = workflowDir(runDirAbs);
+  await mkdir(metaDir, { recursive: true });
+  const stamp = eventsCorruptStamp(clock);
+  let backupFile = `${EVENTS_CORRUPT_PREFIX}${stamp}${EVENTS_CORRUPT_SUFFIX}`;
+  let backupPath = join(metaDir, backupFile);
+  let n = 1;
+  while (await pathExists(backupPath)) {
+    backupFile = `${EVENTS_CORRUPT_PREFIX}${stamp}-${n}${EVENTS_CORRUPT_SUFFIX}`;
+    backupPath = join(metaDir, backupFile);
+    n += 1;
+  }
+  // 1) Preserve raw tail bytes first (fsync), 2) then truncate to the valid prefix.
+  await writeFileAtomic(backupPath, parsed.tailText, { fsync: true });
+  await writeFileAtomic(file, parsed.validText, { fsync });
+  return {
+    repaired: true,
+    events: parsed.events,
+    backupPath,
+    backupFile,
+    tailText: parsed.tailText,
+    tailReason: parsed.tailReason,
+    truncatedBytes: parsed.tailBytes,
+    file,
+  };
+}
+
+/** Finding string recorded in recovery results / `run/recovered` events for a tail repair. */
+export function eventsRepairFinding(repair) {
+  if (!repair || repair.repaired !== true) return null;
+  return `events-tail-repaired:${repair.backupFile}:${repair.tailReason}`;
+}
+
+function noteRepair(findings, repair) {
+  const finding = eventsRepairFinding(repair);
+  if (finding && !findings.includes(finding)) findings.push(finding);
 }
 
 /**
  * Append audit events at most once per txId (spec §4.4 step 3 / §4.4.2).
  * Every event gets `txId` and `at` (if absent). If any existing event already
- * carries this txId, nothing is appended (`skipped:true`). A malformed
- * events.jsonl throws (never silently rewrites audit history).
+ * carries this txId, nothing is appended (`skipped:true`).
+ *
+ * BL-3: before appending, a crash-damaged tail (half line / corrupt final
+ * line) is backed up to `.workflow/events.corrupt-<ts>.log` and truncated;
+ * the returned `eventsRepair` carries that repair for the caller to record.
+ * Corruption in the MIDDLE of the file still throws INVALID_JSON (fail-closed,
+ * file untouched).
+ *
+ * Fault injection `after-events-partial`: after the journal/state commit,
+ * half of the next event line is appended (no newline) and the process exits
+ * 137, simulating a crash mid-append so recovery exercises the tail repair.
  */
 export async function appendEventsIdempotent(runDir, events, options = {}) {
   const { txId, clock, fsync = false } = options;
@@ -333,13 +426,23 @@ export async function appendEventsIdempotent(runDir, events, options = {}) {
     return { at: event.at ?? nowIso(clock), ...event, txId };
   });
   if (list.length === 0) return { appended: 0, skipped: false, txId };
-  const file = eventsFile(runDir);
-  const existing = await readJsonl(file, { allowMissing: true });
+  const runDirAbs = path.resolve(runDir);
+  const file = eventsFile(runDirAbs);
+  const repair = await repairEventsTail(runDirAbs, { clock, fsync });
+  const existing = repair.events;
+  const repairField = repair.repaired ? { eventsRepair: repair } : {};
   if (existing.some((event) => event && event.txId === txId)) {
-    return { appended: 0, skipped: true, txId };
+    return { appended: 0, skipped: true, txId, ...repairField };
+  }
+  // Fault injection: leave a half-written event line on disk, then die.
+  if (faultMatches('after-events-partial', { target: txId })) {
+    const fullText = list.map((event) => `${JSON.stringify(event)}\n`).join('');
+    const partial = fullText.slice(0, Math.max(1, Math.floor(fullText.length / 2)));
+    await appendFile(file, partial, 'utf8');
+    rawFault('after-events-partial', { target: txId }); // exits 137 when matched
   }
   const result = await appendJsonl(file, list, { fsync });
-  return { appended: result.appended, skipped: false, txId };
+  return { appended: result.appended, skipped: false, txId, ...repairField };
 }
 
 /**
@@ -606,6 +709,12 @@ export async function movePublishFailed(runDir, journal) {
  *   - `onPublishRollback(journal, ctx)`, `onPublishFailed(journal, ctx)`,
  *     `onDrift(journal, ctx)`: diagnostics hooks.
  *
+ * BL-3: before any branch, a crash-damaged `events.jsonl` tail (half line /
+ * corrupt final line) is quarantined to `.workflow/events.corrupt-<ts>.log`
+ * and truncated; a finding `events-tail-repaired:<backup>:<reason>` is added
+ * to `findings` (and surfaced in the caller's `run/recovered` event). Middle
+ * corruption still throws INVALID_JSON and leaves the journal in place.
+ *
  * Returns `{action, kind, txId, targetRevision, journal, state, findings}`
  * where action is one of:
  *   'none' | 'roll-forward' | 'roll-back' | 'failed-isolated' | 'drift-detected'.
@@ -618,6 +727,13 @@ export async function recover(runDir, handlers = {}) {
 
   const journal = await readJournal(runDirAbs);
   const state = await readState(runDirAbs);
+
+  // BL-3: repair a crash-damaged events tail before any roll-forward appends
+  // events (and even on the no-journal path, so a half-written audit line
+  // never blocks recovery). Middle corruption throws (fail-closed) before
+  // anything is modified; the journal stays in place for diagnosis.
+  const eventsRepair0 = await repairEventsTail(runDirAbs, { clock, fsync });
+  noteRepair(findings, eventsRepair0);
 
   if (!journal) {
     let extra = null;
@@ -662,7 +778,8 @@ export async function recover(runDir, handlers = {}) {
         finalState = journal.newState;
         findings.push('publish-state-written');
       }
-      await appendEventsIdempotent(runDirAbs, journal.events, { txId, clock });
+      const evRes = await appendEventsIdempotent(runDirAbs, journal.events, { txId, clock });
+      noteRepair(findings, evRes.eventsRepair);
       if (typeof handlers.upsertIdempotency === 'function') {
         await handlers.upsertIdempotency(finalState, journal);
       }
@@ -678,11 +795,12 @@ export async function recover(runDir, handlers = {}) {
     // move files and never mark the completed run failed; record the event.
     if (state && state.status === 'completed' && state.revision >= targetRevision) {
       const detail = { dest: journal.publish.dest, verdict: verdict ?? null };
-      await appendEventsIdempotent(
+      const driftEv = await appendEventsIdempotent(
         runDirAbs,
         [{ type: STORAGE_EVENTS.publishDriftDetected, runId: state.runId ?? null, revision: state.revision, details: detail }],
         { txId: `${txId}:drift`, clock },
       );
+      noteRepair(findings, driftEv.eventsRepair);
       if (typeof handlers.onDrift === 'function') {
         await handlers.onDrift(journal, { runDir: runDirAbs, state, verdict });
       }
@@ -725,7 +843,7 @@ export async function recover(runDir, handlers = {}) {
       } catch {
         /* tmp is normally gone (renamed to dest); cleanup is best-effort */
       }
-      await appendEventsIdempotent(
+      const failedEv = await appendEventsIdempotent(
         runDirAbs,
         [{
           type: STORAGE_EVENTS.publishFailed,
@@ -735,6 +853,7 @@ export async function recover(runDir, handlers = {}) {
         }],
         { txId: `${txId}:failed`, clock },
       );
+      noteRepair(findings, failedEv.eventsRepair);
       if (typeof handlers.onPublishFailed === 'function') {
         await handlers.onPublishFailed(journal, { runDir: runDirAbs, state, verdict, move, moveError });
       }
@@ -763,7 +882,8 @@ export async function recover(runDir, handlers = {}) {
     // journal target, rebuild evidence for the current state revision.
     const authoritativeState = state.revision > targetRevision ? state : journal.newState;
     if (state.revision > targetRevision) findings.push('journal-target-behind-state');
-    await appendEventsIdempotent(runDirAbs, journal.events, { txId, clock });
+    const evRes = await appendEventsIdempotent(runDirAbs, journal.events, { txId, clock });
+    noteRepair(findings, evRes.eventsRepair);
     if (typeof handlers.rebuildEvidence === 'function') {
       fault('before-evidence');
       await handlers.rebuildEvidence(authoritativeState, journal);

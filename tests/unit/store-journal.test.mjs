@@ -21,12 +21,14 @@ import {
   beginJournal,
   cleanupWorkflowTemps,
   commit,
+  eventsRepairFinding,
   eventsFile,
   journalFile,
   readEvents,
   readJournal,
   readState,
   recover,
+  repairEventsTail,
   removeJournal,
   stateFile,
   verifyPublishFiles,
@@ -941,7 +943,7 @@ test('TEST-STORE-03 beginJournal 单 journal 不变量与规范化；合法 publ
 /* Events idempotency, audit events, cleanup (TEST-STORE-06 storage part)     */
 /* -------------------------------------------------------------------------- */
 
-test('TEST-STORE-06 appendEventsIdempotent 按 txId 幂等、events 损坏不吞错；run/recovered 事件；清理只删 tmp/未提交 journal，不删已提交数据', async (t) => {
+test('TEST-STORE-06 appendEventsIdempotent 按 txId 幂等、events 中间损坏 fail-closed/尾部损坏可恢复（BL-3）；run/recovered 事件；清理只删 tmp/未提交 journal，不删已提交数据', async (t) => {
   const dir = await makeTempDir(t);
   const runDir = join(dir, 'runs', RUN_ID);
   const state = await seedState(runDir, { revision: 2, payload: 1 });
@@ -961,15 +963,53 @@ test('TEST-STORE-06 appendEventsIdempotent 按 txId 幂等、events 损坏不吞
   await assert.rejects(() => appendEventsIdempotent(runDir, [{ type: 'x' }], { txId: '' }), (err) => err.code === 'INVALID_ARGUMENT');
   await assert.rejects(() => appendEventsIdempotent(runDir, [{ type: 'x', txId: 'other' }], { txId: 'tx-3' }), (err) => err.code === 'INVALID_ARGUMENT');
 
-  // Corrupt events file: append refuses (does not silently rewrite audit history).
-  const corruptRun = join(dir, 'runs', 'corrupt-events');
+  // (a) MIDDLE corruption is fail-closed: append refuses, does not rewrite or
+  // truncate audit history, and creates no backup (BL-3).
+  const corruptRun = join(dir, 'runs', 'corrupt-middle');
   await mkdir(workflowDir(corruptRun), { recursive: true });
-  await writeFile(join(workflowDir(corruptRun), 'events.jsonl'), '{"ok":1}\nnot-json\n');
+  const middleCorrupt = '{"ok":1}\nnot-json\n{"ok":2}\n';
+  await writeFile(join(workflowDir(corruptRun), 'events.jsonl'), middleCorrupt);
   await assert.rejects(
     () => appendEventsIdempotent(corruptRun, [{ type: 'x' }], { txId: 'tx-x' }),
-    (err) => err.code === 'INVALID_JSON' && err.details.line === 2,
+    (err) => err.code === 'INVALID_JSON' && err.details.line === 2 && err.details.reason === 'corrupt-middle-line',
   );
-  assert.equal(await readFile(join(workflowDir(corruptRun), 'events.jsonl'), 'utf8'), '{"ok":1}\nnot-json\n');
+  assert.equal(await readFile(join(workflowDir(corruptRun), 'events.jsonl'), 'utf8'), middleCorrupt);
+  assert.deepEqual(
+    (await readdir(workflowDir(corruptRun))).filter((n) => n.startsWith('events.corrupt-')),
+    [],
+    'middle corruption never produces a backup (fail-closed, untouched)',
+  );
+  await assert.rejects(() => readEvents(corruptRun), (err) => err.code === 'INVALID_JSON' && err.details.line === 2);
+
+  // (b) A CORRUPT FINAL line is a recoverable tail: readEvents keeps the valid
+  // prefix without modifying the file; append backs up the tail verbatim,
+  // truncates to the last complete valid line, then appends (BL-3).
+  const tailRun = join(dir, 'runs', 'corrupt-tail');
+  const tailMeta = workflowDir(tailRun);
+  await mkdir(tailMeta, { recursive: true });
+  const corruptTail = '{"ok":1}\nnot-json\n';
+  await writeFile(join(tailMeta, 'events.jsonl'), corruptTail);
+  assert.deepEqual(await readEvents(tailRun), [{ ok: 1 }], 'tolerant read keeps the last complete valid line');
+  assert.equal(await readFile(join(tailMeta, 'events.jsonl'), 'utf8'), corruptTail, 'readEvents never modifies the file');
+  const tailClock = () => new Date('2026-12-30T05:00:00.000Z');
+  const repaired = await appendEventsIdempotent(tailRun, [{ type: 'after-repair' }], { txId: 'tx-after', clock: tailClock });
+  assert.equal(repaired.appended, 1);
+  assert.equal(repaired.skipped, false);
+  assert.equal(repaired.eventsRepair.repaired, true);
+  assert.equal(repaired.eventsRepair.tailReason, 'corrupt-last-line');
+  assert.equal(repaired.eventsRepair.tailText, 'not-json\n');
+  assert.equal(repaired.eventsRepair.backupFile, 'events.corrupt-20261230T050000000Z.log');
+  assert.equal(await readFile(repaired.eventsRepair.backupPath, 'utf8'), 'not-json\n', 'corrupt tail preserved verbatim');
+  const repairedEvents = await readEvents(tailRun);
+  assert.equal(repairedEvents.length, 2);
+  assert.deepEqual(repairedEvents[0], { ok: 1 });
+  assert.equal(repairedEvents[1].type, 'after-repair');
+  assert.equal(repairedEvents[1].txId, 'tx-after');
+  assert.equal(await readFile(join(tailMeta, 'events.jsonl'), 'utf8'), `{"ok":1}\n${JSON.stringify(repairedEvents[1])}\n`);
+  assert.deepEqual(
+    (await readdir(tailMeta)).filter((n) => n.startsWith('events.corrupt-')),
+    [repaired.eventsRepair.backupFile],
+  );
 
   // run/recovered event with findings; idempotent when txId is reused.
   const rec = await appendRecoveredEvent(runDir, {
@@ -1020,6 +1060,243 @@ test('TEST-STORE-06 appendEventsIdempotent 按 txId 幂等、events 损坏不吞
   assert.equal(await readFile(join(meta, 'evidence.json'), 'utf8'), before.evidence);
   assert.equal(await pathExists(join(runDir, '00_intake', 'manifest.jsonl')), true);
   assert.deepEqual(await pathExists(join(runDir, 'deliverables')), false);
+});
+
+/* -------------------------------------------------------------------------- */
+/* BL-3: events.jsonl tail tolerance (half line / corrupt final line)          */
+/* -------------------------------------------------------------------------- */
+
+test('TEST-STORE-03/06 BL-3 after-events-partial：尾部半行 → roll-forward 恢复、原样备份尾行、事件不重复；坏尾行+before-journal-remove 可恢复；无 journal 也修复', async (t) => {
+  const dir = await makeTempDir(t);
+
+  // (a) after-events-partial: journal + state committed, events half-written.
+  const runDir = join(dir, 'runs', RUN_ID);
+  await seedState(runDir);
+  const evidenceCalls0 = [];
+  const st2 = { ...baseState(), revision: 2, payload: 1 };
+  await commit(runDir, {
+    newState: st2,
+    kind: 'stage',
+    txId: 'tx-before-partial',
+    events: [{ type: 'stage/completed', stageId: 'draft', revision: 2 }],
+    rebuildEvidence: makeEvidenceHook(runDir, evidenceCalls0),
+  });
+  const eventsBefore = await readFile(eventsFile(runDir), 'utf8');
+  assert.equal(eventsBefore.endsWith('\n'), true);
+  assert.equal((await readEvents(runDir)).length, 1);
+
+  // Child commit rev 3 dies mid-append after the state commit point: events
+  // gets half a line (no trailing newline).
+  const crash = await spawnCrash(runDir, 'commit', { fault: 'after-events-partial' });
+  assert.equal(crash.done.code, 137, crash.done.stderr);
+  const journal = await readJournal(runDir);
+  assert.ok(journal, 'journal survived the crash');
+  assert.equal(journal.targetRevision, 3);
+  assert.equal((await readState(runDir)).revision, 3, 'state commit point already happened');
+  const rawAfterCrash = await readFile(eventsFile(runDir), 'utf8');
+  assert.ok(rawAfterCrash.startsWith(eventsBefore), 'previous complete events remain');
+  const partialTail = rawAfterCrash.slice(eventsBefore.length);
+  assert.ok(partialTail.length > 0, 'a partial event fragment was written');
+  assert.equal(partialTail.endsWith('\n'), false, 'crash left an unterminated half-line');
+  assert.match(partialTail, /^\{"at":/);
+  // Tolerant read returns only complete events and does not modify the file.
+  assert.equal((await readEvents(runDir)).length, 1, 'half line is not an event');
+  assert.equal(await readFile(eventsFile(runDir), 'utf8'), rawAfterCrash);
+  assert.deepEqual(
+    (await readdir(workflowDir(runDir))).filter((n) => n.startsWith('events.corrupt-')),
+    [],
+    'no backup exists before recovery',
+  );
+
+  // Recovery: tail backed up verbatim, events truncated, tx re-appended once,
+  // evidence rebuilt, journal removed, finding recorded.
+  const evidenceCalls = [];
+  const idemCalls = [];
+  const recovered = await recover(runDir, {
+    rebuildEvidence: makeEvidenceHook(runDir, evidenceCalls, { recovered: true }),
+    upsertIdempotency: makeIdemHook(runDir, idemCalls),
+    clock: () => new Date('2026-12-30T06:00:00.000Z'),
+  });
+  assert.equal(recovered.action, 'roll-forward');
+  assert.equal(recovered.txId, journal.txId);
+  const repairFinding = recovered.findings.find((f) => f.startsWith('events-tail-repaired:'));
+  assert.ok(repairFinding, `expected events-tail-repaired finding, got ${JSON.stringify(recovered.findings)}`);
+  assert.equal(repairFinding, 'events-tail-repaired:events.corrupt-20261230T060000000Z.log:unterminated-tail');
+  const backupFiles = (await readdir(workflowDir(runDir))).filter((n) => n.startsWith('events.corrupt-'));
+  assert.deepEqual(backupFiles, ['events.corrupt-20261230T060000000Z.log']);
+  assert.equal(
+    await readFile(join(workflowDir(runDir), backupFiles[0]), 'utf8'),
+    partialTail,
+    'partial tail preserved verbatim in the backup',
+  );
+  assert.equal(await readJournal(runDir), null, 'journal removed after roll-forward');
+  assert.equal((await readState(runDir)).revision, 3);
+
+  // Events: old event + recovered tx event exactly once; no partial bytes left.
+  const eventsAfter = await readEvents(runDir);
+  assert.equal(eventsAfter.length, 2);
+  assert.equal(eventsAfter[0].txId, 'tx-before-partial');
+  assert.equal(eventsAfter[1].txId, journal.txId);
+  assert.equal(eventsAfter[1].type, 'stage/completed');
+  assert.equal(eventsAfter[1].revision, 3);
+  const eventsRaw = await readFile(eventsFile(runDir), 'utf8');
+  assert.equal(eventsRaw.endsWith('\n'), true);
+  assert.equal(eventsRaw.split('\n').filter(Boolean).length, 2);
+  assert.equal(eventsRaw.split(journal.txId).length - 1, 1, 'recovered tx event written exactly once');
+  // The bytes after the old prefix are exactly one complete JSON line (the
+  // truncated fragment was replaced, not left in front of the full event).
+  const appended = eventsRaw.slice(eventsBefore.length);
+  assert.equal(appended.startsWith('{'), true);
+  assert.equal(appended.trimEnd().includes('\n'), false, 'exactly one event line appended');
+  assert.deepEqual(JSON.parse(appended), eventsAfter[1]);
+
+  // Evidence/idempotency rolled forward at the final revision.
+  assert.deepEqual(evidenceCalls.map((c) => c.revision), [3]);
+  assert.equal((await readJsonIfExists(join(workflowDir(runDir), 'evidence.json'))).generatedFromRevision, 3);
+  assert.equal((await readJsonIfExists(join(workflowDir(runDir), 'evidence.json'))).recovered, true);
+  assert.equal(idemCalls.length, 1);
+  assert.equal(idemCalls[0].revision, 3);
+  assert.equal(idemCalls[0].requestId, 'req-child');
+
+  // Recovery again is a no-op: no new backup, no duplicated events.
+  const again = await recover(runDir, {
+    rebuildEvidence: makeEvidenceHook(runDir, evidenceCalls),
+    upsertIdempotency: makeIdemHook(runDir, idemCalls),
+  });
+  assert.equal(again.action, 'none');
+  assert.equal((await readEvents(runDir)).length, 2);
+  assert.deepEqual(
+    (await readdir(workflowDir(runDir))).filter((n) => n.startsWith('events.corrupt-')),
+    backupFiles,
+    'repeated recovery creates no extra backup',
+  );
+  assert.equal(evidenceCalls.length, 1);
+  assert.equal(idemCalls.length, 1);
+
+  // (b) before-journal-remove crash + CORRUPT FINAL LINE in events: recovery
+  // still rolls forward, quarantines the corrupt last line, does not duplicate events.
+  const runDir2 = join(dir, 'runs', 'tail2');
+  await seedState(runDir2);
+  const crash2 = await spawnCrash(runDir2, 'commit', { fault: 'before-journal-remove' });
+  assert.equal(crash2.done.code, 137, crash2.done.stderr);
+  const journal2 = await readJournal(runDir2);
+  assert.ok(journal2);
+  assert.equal((await readEvents(runDir2)).length, 1);
+  const rawEvents2 = await readFile(eventsFile(runDir2), 'utf8');
+  const corruptLine = '{"truncated-event":\n';
+  await writeFile(eventsFile(runDir2), `${rawEvents2}${corruptLine}`);
+  assert.equal((await readEvents(runDir2)).length, 1, 'tolerant read keeps the valid prefix');
+
+  const evidenceCalls2 = [];
+  const recovered2 = await recover(runDir2, {
+    rebuildEvidence: makeEvidenceHook(runDir2, evidenceCalls2),
+    clock: () => new Date('2026-12-30T06:30:00.000Z'),
+  });
+  assert.equal(recovered2.action, 'roll-forward');
+  assert.ok(
+    recovered2.findings.includes('events-tail-repaired:events.corrupt-20261230T063000000Z.log:corrupt-last-line'),
+    JSON.stringify(recovered2.findings),
+  );
+  assert.equal(
+    await readFile(join(workflowDir(runDir2), 'events.corrupt-20261230T063000000Z.log'), 'utf8'),
+    corruptLine,
+    'corrupt final line backed up verbatim',
+  );
+  const eventsAfter2 = await readEvents(runDir2);
+  assert.equal(eventsAfter2.length, 1, 'tx events already present are not duplicated');
+  assert.equal(eventsAfter2[0].txId, journal2.txId);
+  assert.equal(await readFile(eventsFile(runDir2), 'utf8'), rawEvents2, 'events.jsonl restored to the last complete valid line');
+  assert.equal(await readJournal(runDir2), null);
+
+  // (c) No-journal path: a half-written tail is repaired and reported too.
+  const runDir3 = join(dir, 'runs', 'tail3');
+  await seedState(runDir3, { revision: 2, payload: 1 });
+  const meta3 = workflowDir(runDir3);
+  await writeFile(eventsFile(runDir3), '{"type":"old","txId":"tx-old"}\n{"type":"half');
+  const noJournalSeen = [];
+  const recovered3 = await recover(runDir3, {
+    clock: () => new Date('2026-12-30T07:00:00.000Z'),
+    onNoJournal: async (ctx) => {
+      noJournalSeen.push(ctx.state.revision);
+      return { ok: true };
+    },
+  });
+  assert.equal(recovered3.action, 'none');
+  assert.equal(noJournalSeen.length, 1);
+  assert.equal(
+    recovered3.findings.find((f) => f.startsWith('events-tail-repaired:')),
+    'events-tail-repaired:events.corrupt-20261230T070000000Z.log:unterminated-tail',
+  );
+  assert.equal(await readFile(join(meta3, 'events.corrupt-20261230T070000000Z.log'), 'utf8'), '{"type":"half');
+  assert.deepEqual(await readEvents(runDir3), [{ type: 'old', txId: 'tx-old' }]);
+  assert.equal(await readFile(eventsFile(runDir3), 'utf8'), '{"type":"old","txId":"tx-old"}\n');
+  assert.equal((await readState(runDir3)).revision, 2);
+
+  // (d) Backup naming is collision-safe: same clock + another corrupt tail => -1 suffix, both preserved.
+  const raw3 = await readFile(eventsFile(runDir3), 'utf8');
+  await writeFile(eventsFile(runDir3), `${raw3}bad\n`);
+  const repairAgain = await repairEventsTail(runDir3, { clock: () => new Date('2026-12-30T07:00:00.000Z') });
+  assert.equal(repairAgain.repaired, true);
+  assert.equal(repairAgain.tailReason, 'corrupt-last-line');
+  assert.equal(repairAgain.backupFile, 'events.corrupt-20261230T070000000Z-1.log');
+  assert.equal(await readFile(join(meta3, repairAgain.backupFile), 'utf8'), 'bad\n');
+  assert.equal(await readFile(join(meta3, 'events.corrupt-20261230T070000000Z.log'), 'utf8'), '{"type":"half');
+  assert.deepEqual(await readEvents(runDir3), [{ type: 'old', txId: 'tx-old' }]);
+  assert.equal(eventsRepairFinding({ repaired: false }), null);
+  assert.equal(
+    eventsRepairFinding({ repaired: true, backupFile: 'x.log', tailReason: 'unterminated-tail' }),
+    'events-tail-repaired:x.log:unterminated-tail',
+  );
+});
+
+test('TEST-STORE-03 BL-3 中间行损坏 fail-closed：recover 抛 INVALID_JSON、保留 journal、不写证据/不备份；修复 events 后可继续恢复', async (t) => {
+  const dir = await makeTempDir(t);
+  const runDir = join(dir, 'runs', RUN_ID);
+  await seedState(runDir);
+  const crash = await spawnCrash(runDir, 'commit', { fault: 'after-state-write:state.json' });
+  assert.equal(crash.done.code, 137, crash.done.stderr);
+  const journal = await readJournal(runDir);
+  assert.ok(journal);
+  assert.equal((await readState(runDir)).revision, 2);
+  const middleCorrupt = '{"type":"ok"}\nnot-json\n{"type":"also-ok"}\n';
+  await writeFile(eventsFile(runDir), middleCorrupt);
+  const evidenceCalls = [];
+  await assert.rejects(
+    () => recover(runDir, { rebuildEvidence: makeEvidenceHook(runDir, evidenceCalls) }),
+    (err) => err.code === 'INVALID_JSON' && err.details.line === 2 && err.details.reason === 'corrupt-middle-line',
+  );
+  // Fail-closed: journal kept for a later attempt, events untouched, no backup, no evidence rebuild.
+  assert.ok(await readJournal(runDir), 'journal remains after a fail-closed recovery');
+  assert.equal(await readFile(eventsFile(runDir), 'utf8'), middleCorrupt);
+  assert.deepEqual(
+    (await readdir(workflowDir(runDir))).filter((n) => n.startsWith('events.corrupt-')),
+    [],
+    'middle corruption must not be quarantined/truncated',
+  );
+  assert.equal(evidenceCalls.length, 0);
+  assert.equal((await readState(runDir)).revision, 2);
+  // A second attempt still fails closed (the journal is not silently dropped).
+  await assert.rejects(
+    () => recover(runDir, { rebuildEvidence: makeEvidenceHook(runDir, evidenceCalls) }),
+    (err) => err.code === 'INVALID_JSON' && err.details.line === 2,
+  );
+  assert.ok(await readJournal(runDir));
+  assert.equal((await readState(runDir)).revision, 2);
+
+  // Operator repairs the middle line; recovery then succeeds (roll-forward) and removes the journal.
+  await writeFile(eventsFile(runDir), '{"type":"ok"}\n');
+  const recovered = await recover(runDir, {
+    rebuildEvidence: makeEvidenceHook(runDir, evidenceCalls),
+    upsertIdempotency: makeIdemHook(runDir, []),
+  });
+  assert.equal(recovered.action, 'roll-forward');
+  assert.equal(recovered.txId, journal.txId);
+  assert.equal(await readJournal(runDir), null);
+  const evs = await readEvents(runDir);
+  assert.deepEqual(evs.map((e) => e.type), ['ok', 'stage/completed']);
+  assert.equal(evs.filter((e) => e.txId === journal.txId).length, 1);
+  assert.deepEqual(evidenceCalls.map((c) => c.revision), [2]);
+  assert.equal((await readState(runDir)).revision, 2);
 });
 
 // keep helpers referenced for lint/parity

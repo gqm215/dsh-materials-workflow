@@ -9,6 +9,7 @@ import { mkdir, readFile, readdir, symlink, writeFile } from 'node:fs/promises';
 import {
   appendJsonl,
   cleanupTempFiles,
+  faultMatches,
   fsyncDir,
   hashBytes,
   hashFile,
@@ -19,10 +20,12 @@ import {
   jsonText,
   listFiles,
   listTempFiles,
+  parseJsonlTolerantText,
   pathExists,
   readJson,
   readJsonIfExists,
   readJsonl,
+  readJsonlTolerant,
   removeDir,
   removeFile,
   renameWithRetry,
@@ -557,6 +560,114 @@ test('TEST-STORE-05 fault 注入仅在 NODE_ENV=test 且 MATERIALS_TEST_FAULT �
   });
   const notPointResult = await notPoint.done;
   assert.equal(notPointResult.code, 0, `stderr=${notPointResult.stderr}`);
+});
+
+/* -------------------------------------------------------------------------- */
+/* Tolerant JSONL tail parsing (BL-3)                                         */
+/* -------------------------------------------------------------------------- */
+
+test('TEST-STORE-06 parseJsonlTolerantText/readJsonlTolerant：仅容忍尾部无换行或最后一行损坏；中间行 fail-closed', async (t) => {
+  // clean file: no tail
+  assert.deepEqual(parseJsonlTolerantText('{"a":1}\n{"b":2}\n'), {
+    events: [{ a: 1 }, { b: 2 }],
+    validText: '{"a":1}\n{"b":2}\n',
+    tailText: '',
+    tailReason: null,
+    tailBytes: 0,
+  });
+  assert.deepEqual(parseJsonlTolerantText(''), { events: [], validText: '', tailText: '', tailReason: null, tailBytes: 0 });
+  assert.deepEqual(parseJsonlTolerantText('\n\n'), {
+    events: [],
+    validText: '\n\n',
+    tailText: '',
+    tailReason: null,
+    tailBytes: 0,
+  });
+  // blank lines between events are skipped (same as readJsonl)
+  assert.deepEqual(parseJsonlTolerantText('{"a":1}\n\n{"b":2}\n').events, [{ a: 1 }, { b: 2 }]);
+
+  // (1) unterminated final fragment (crash mid-append): last complete line kept; fragment is the tail.
+  const half = parseJsonlTolerantText('{"a":1}\n{"b":2}\n{"c":');
+  assert.deepEqual(half.events, [{ a: 1 }, { b: 2 }]);
+  assert.equal(half.validText, '{"a":1}\n{"b":2}\n');
+  assert.equal(half.tailText, '{"c":');
+  assert.equal(half.tailReason, 'unterminated-tail');
+  assert.equal(half.tailBytes, 5);
+
+  // a VALID JSON fragment without a trailing newline is still an incomplete tail
+  const noNewline = parseJsonlTolerantText('{"a":1}\n{"b":2}');
+  assert.deepEqual(noNewline.events, [{ a: 1 }]);
+  assert.equal(noNewline.validText, '{"a":1}\n');
+  assert.equal(noNewline.tailText, '{"b":2}');
+  assert.equal(noNewline.tailReason, 'unterminated-tail');
+
+  // (2) corrupt FINAL line (file ends with newline): tail includes the bad line + newline, valid prefix kept.
+  const badLast = parseJsonlTolerantText('{"a":1}\nnot-json\n');
+  assert.deepEqual(badLast.events, [{ a: 1 }]);
+  assert.equal(badLast.validText, '{"a":1}\n');
+  assert.equal(badLast.tailText, 'not-json\n');
+  assert.equal(badLast.tailReason, 'corrupt-last-line');
+  // only line is corrupt => empty valid prefix, whole line is the tail
+  const onlyBad = parseJsonlTolerantText('garbage\n');
+  assert.deepEqual(onlyBad.events, []);
+  assert.equal(onlyBad.validText, '');
+  assert.equal(onlyBad.tailText, 'garbage\n');
+  assert.equal(onlyBad.tailReason, 'corrupt-last-line');
+  // trailing blank lines after the corrupt last non-empty line belong to the tail
+  const trailingBlanks = parseJsonlTolerantText('{"a":1}\nbad\n\n');
+  assert.deepEqual(trailingBlanks.events, [{ a: 1 }]);
+  assert.equal(trailingBlanks.validText, '{"a":1}\n');
+  assert.equal(trailingBlanks.tailText, 'bad\n\n');
+  assert.equal(trailingBlanks.tailReason, 'corrupt-last-line');
+  // CRLF complete lines are parsed like readJsonl
+  assert.deepEqual(parseJsonlTolerantText('{"a":1}\r\n{"b":2}\r\n').events, [{ a: 1 }, { b: 2 }]);
+
+  // (3) MIDDLE corruption: fail-closed with INVALID_JSON and the physical line number.
+  const badMiddle = '{"a":1}\nnot-json\n{"c":3}\n';
+  assert.throws(
+    () => parseJsonlTolerantText(badMiddle, 'x.jsonl'),
+    (err) => err.code === 'INVALID_JSON' && err.details.path === 'x.jsonl' && err.details.line === 2 && err.details.reason === 'corrupt-middle-line',
+  );
+  // corrupt before an unterminated tail is not the last line => fail-closed
+  assert.throws(
+    () => parseJsonlTolerantText('bad\n{"half'),
+    (err) => err.code === 'INVALID_JSON' && err.details.line === 1 && err.details.reason === 'corrupt-middle-line',
+  );
+  // two corrupt trailing lines: only the last one could be tolerated; the earlier one is middle => fail-closed
+  assert.throws(
+    () => parseJsonlTolerantText('{"a":1}\nbad1\nbad2\n'),
+    (err) => err.code === 'INVALID_JSON' && err.details.line === 2 && err.details.reason === 'corrupt-middle-line',
+  );
+
+  // readJsonlTolerant: missing => empty result (no throw); middle corruption fails closed; file untouched.
+  const dir = await makeTempDir(t);
+  const missing = await readJsonlTolerant(join(dir, 'missing.jsonl'));
+  assert.deepEqual(missing, { events: [], validText: '', tailText: '', tailReason: null, tailBytes: 0, exists: false });
+  const file = join(dir, 'events.jsonl');
+  await writeFile(file, '{"a":1}\n{"half');
+  const tolerant = await readJsonlTolerant(file);
+  assert.equal(tolerant.exists, true);
+  assert.deepEqual(tolerant.events, [{ a: 1 }]);
+  assert.equal(tolerant.tailText, '{"half');
+  assert.equal(await readFile(file, 'utf8'), '{"a":1}\n{"half', 'tolerant read never modifies the file');
+  await writeFile(file, badMiddle);
+  await assert.rejects(() => readJsonlTolerant(file), (err) => err.code === 'INVALID_JSON' && err.details.line === 2);
+  assert.equal(await readFile(file, 'utf8'), badMiddle);
+  // strict readJsonl is unchanged (still rejects any bad line, including a tail)
+  await assert.rejects(() => readJsonl(file), (err) => err.code === 'INVALID_JSON' && err.details.line === 2);
+});
+
+test('TEST-STORE-05 faultMatches 仅测试模式匹配 point/target（不退出进程）', () => {
+  const env = { NODE_ENV: 'test', MATERIALS_TEST_FAULT: 'after-events-partial, before-rename:state.json' };
+  assert.equal(faultMatches('after-events-partial', { env }), true);
+  assert.equal(faultMatches('after-events-partial', { target: 'tx-1', env }), true, 'target-less item matches any target');
+  assert.equal(faultMatches('before-rename', { target: 'state.json', env }), true);
+  assert.equal(faultMatches('before-rename', { target: 'journal.json', env }), false);
+  assert.equal(faultMatches('after-state-write', { env }), false);
+  assert.equal(faultMatches('after-events-partial', { env: { NODE_ENV: 'production', MATERIALS_TEST_FAULT: 'after-events-partial' } }), false);
+  assert.equal(faultMatches('after-events-partial', { env: { NODE_ENV: 'test' } }), false);
+  assert.equal(faultMatches('anything', { env: { NODE_ENV: 'test', MATERIALS_TEST_FAULT: '*' } }), false);
+  assert.equal(faultMatches('after-events-partial', { target: 'tx-9', env: { NODE_ENV: 'test', MATERIALS_TEST_FAULT: '*' } }), false);
 });
 
 // keep killChild imported for parity with sibling suites (no child left behind here)

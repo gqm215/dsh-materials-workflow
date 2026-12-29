@@ -10,18 +10,55 @@
  *      `graceMs` (default 2000ms, polling ~50ms). After grace it still does
  *      NOT break the lock: an unreadable owner cannot prove the PID is dead;
  *      the waiter continues until `LOCK_TIMEOUT` with manual-recovery hints.
- *   4. Takeover is allowed ONLY when the observed owner has the same
- *      hostname AND `process.kill(pid, 0)` throws ESRCH (provably absent).
- *      EPERM means alive; different hostname or unknown liveness never
- *      triggers takeover. Heartbeat age / TTL is NEVER used to break a lock.
- *   5. Takeover and release both compete via `rename(lockDir, unique
- *      quarantine)`; only one process can move the directory. The quarantine
- *      owner.json token is re-read and compared before deleting/claiming.
+ *   4. Takeover is serialized by an atomic TAKEOVER CLAIM directory (BL-2):
+ *      `<lockDir>.takeover`, created with non-recursive `mkdir` (EEXIST =
+ *      another contender is taking over). The winner writes
+ *      `claim.json {schemaVersion:1, pid, hostname, token, createdAt}` and
+ *      ONLY THEN re-reads the CURRENT `lockDir/owner.json`. It may rename the
+ *      lock directory to a unique quarantine ONLY if the current owner is
+ *      still (a) a valid record, (b) the SAME token it originally observed
+ *      dead, (c) same hostname, and (d) provably dead (`kill(pid,0)` throws
+ *      ESRCH). If the current owner is alive, changed, missing, half-written
+ *      or on another host, the winner ABANDONS (no rename), releases the
+ *      claim, and the normal acquire loop continues. This closes the
+ *      stale-observation TOCTOU: a new owner N that acquired the lock after
+ *      the dead owner was cleared can never be moved by a slow waiter C,
+ *      because C must hold the claim and its re-read sees N alive/changed.
+ *      A stale/empty `claim` directory is NEVER auto-broken (not even when
+ *      its PID is ESRCH): contenders wait until `LOCK_TIMEOUT`; the hint
+ *      tells the operator to delete both the lock dir and the claim dir after
+ *      confirming no process is running. This avoids a recursive takeover
+ *      race. EPERM means alive; heartbeat age / TTL is NEVER a break criterion.
+ *   5. Takeover (under the claim) and release still use `rename(lockDir,
+ *      unique quarantine)` + token re-read; the quarantine owner token is
+ *      compared before deleting. Windows "phantom success" (concurrent rename
+ *      of the same directory reports success without moving it) is guarded by
+ *      re-checking that the quarantine directory actually exists.
  *   6. Release first verifies the current owner token; a mismatch throws
- *      LOCK_LOST and leaves the lock directory untouched. On a match it
- *      renames to `lockDir.release.<token>`, re-verifies the token there and
- *      only then deletes the quarantine. It NEVER unlinks the original path
- *      after a token check (which would race a new holder).
+ *      LOCK_LOST, sets `lease.lost=true`, and leaves the lock directory
+ *      untouched. On a match it renames to `lockDir.release.<token>`,
+ *      re-verifies the token there and only then deletes the quarantine. It
+ *      NEVER unlinks the original path after a token check (which would race
+ *      a new holder).
+ *   7. Lease loss is observable: the diagnostic heartbeat timer checks the
+ *      current owner on every tick; a token mismatch / vanished lock sets
+ *      `lease.lost=true`, records `lostReason`/`lostOwner`, emits a
+ *      `lease-lost` diagnostic, and (in `withLock`) makes the call reject
+ *      with LOCK_LOST. Holders MUST call `await lease.assertOwned()` (or
+ *      check `lease.lost`) before committing/writing in a critical section:
+ *      the timer can only notice loss after the fact, and `withLock` cannot
+ *      roll back writes already done inside the callback. Runtime callers
+ *      (state/ledger/board commits) should assert ownership immediately
+ *      before the commit point; `withLock` additionally checks `lease.lost`
+ *      before returning success.
+ *
+ * Takeover-claim boundary: claims are only taken/removed by cooperating
+ * contenders; no process other than the creator removes a claim. If the
+ * claim holder crashes, takeover is blocked (safety over availability)
+ * until an operator removes `<lockDir>.takeover`; normal acquisition of a
+ * free lock still works because normal acquirers do not need the claim.
+ * Two contenders can never both rename the lock directory because only the
+ * claim holder renames.
  *
  * Boundary (MF-3, stated honestly): this is a COOPERATIVE mutex only for
  * "same host, same PID namespace, same hostname, normal cooperating writers".
@@ -65,11 +102,17 @@ import {
   lockTimeout,
 } from './errors.js';
 import {
+  jsonText,
   renameWithRetry,
   tryReadJson,
   writeFileAtomic,
 } from './fsx.js';
 import { nowIso, sleep as defaultSleep } from './time.js';
+
+/** Sibling directory used to serialize takeover attempts (BL-2). */
+const LOCK_TAKEOVER_INFIX = '.takeover';
+const TAKEOVER_CLAIM_FILE = 'claim.json';
+const TAKEOVER_CLAIM_SCHEMA_VERSION = 1;
 
 /* -------------------------------------------------------------------------- */
 /* Paths                                                                      */
@@ -189,15 +232,22 @@ async function writeHeartbeatFile(lockDir, clock) {
  * `lockDir/heartbeat`. Token mismatch throws LOCK_LOST and writes nothing.
  */
 export async function heartbeat(leaseOrLockDir, options = {}) {
+  const isLease = typeof leaseOrLockDir === 'object' && leaseOrLockDir !== null;
   const lockDir = normalizeLockPath(leaseOrLockDir);
-  const token = typeof leaseOrLockDir === 'object' && leaseOrLockDir !== null
-    ? leaseOrLockDir.token
-    : options.token;
+  const token = isLease ? leaseOrLockDir.token : options.token;
   if (typeof token !== 'string' || token.length === 0) {
     throw invalidArgument('heartbeat 需要 lease.token 或 options.token');
   }
   const owner = await tryReadOwner(lockDir);
   if (!owner || owner.token !== token) {
+    if (isLease) {
+      markLeaseLost(leaseOrLockDir, {
+        reason: 'heartbeat-token-mismatch',
+        actualOwner: owner ?? null,
+        onDiagnostic: options.onDiagnostic,
+        source: 'heartbeat',
+      });
+    }
     throw lockLost({
       lockPath: lockDir,
       expectedToken: token,
@@ -208,6 +258,77 @@ export async function heartbeat(leaseOrLockDir, options = {}) {
   const at = nowIso(options.clock);
   await writeHeartbeatFile(lockDir, options.clock);
   return { at, hbAgeMs: 0, lockPath: lockDir };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Takeover claim (BL-2)                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** `<lockDir>.takeover` — sibling directory that serializes takeover attempts. */
+export function takeoverClaimDir(lockDir) {
+  return `${normalizeLockPath(lockDir)}${LOCK_TAKEOVER_INFIX}`;
+}
+
+/** Shape check for claim.json (token + pid + hostname; schemaVersion optional/1). */
+export function isValidTakeoverClaim(claim) {
+  if (!claim || typeof claim !== 'object' || Array.isArray(claim)) return false;
+  if (claim.schemaVersion !== undefined && claim.schemaVersion !== TAKEOVER_CLAIM_SCHEMA_VERSION) return false;
+  if (typeof claim.token !== 'string' || claim.token.length === 0) return false;
+  if (!Number.isInteger(claim.pid) || claim.pid <= 0 || claim.pid > 0x7fffffff) return false;
+  if (typeof claim.hostname !== 'string' || claim.hostname.length === 0) return false;
+  return true;
+}
+
+/**
+ * Inspect a takeover claim without modifying it. Never treats a claim as
+ * stale/breakable: `pidAlive`/`ageMs` are diagnostic only. `claimState` is
+ * `'absent' | 'ok' | 'missing' | 'invalid'` (a claim dir with a missing or
+ * half-written claim.json is still an existing claim that blocks takeover).
+ */
+export async function inspectTakeoverClaim(lockDir, { now = Date.now(), kill } = {}) {
+  const claimDir = takeoverClaimDir(lockDir);
+  const claimPath = path.join(claimDir, TAKEOVER_CLAIM_FILE);
+  let exists = false;
+  try {
+    exists = (await stat(claimDir)).isDirectory();
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  if (!exists) {
+    return { claimDir, claimPath, exists: false, claim: null, claimState: 'absent', ageMs: null, pidAlive: null, pidLiveness: 'unknown' };
+  }
+  const res = await tryReadJson(claimPath, { validate: isValidTakeoverClaim });
+  if (!res.ok) {
+    return {
+      claimDir,
+      claimPath,
+      exists: true,
+      claim: null,
+      claimState: res.missing ? 'missing' : 'invalid',
+      ageMs: null,
+      pidAlive: null,
+      pidLiveness: 'unknown',
+    };
+  }
+  const claim = res.value;
+  const createdMs = typeof claim.createdAt === 'string' ? Date.parse(claim.createdAt) : Number.NaN;
+  const liveness = pidLiveness(claim.pid, { kill });
+  return {
+    claimDir,
+    claimPath,
+    exists: true,
+    claim,
+    claimState: 'ok',
+    ageMs: Number.isFinite(createdMs) ? Math.max(0, now - createdMs) : null,
+    pidAlive: liveness === 'alive',
+    pidLiveness: liveness,
+  };
+}
+
+/** Read claim.json; returns the claim object or `null` (missing/invalid/absent). */
+export async function readTakeoverClaim(lockDir) {
+  const info = await inspectTakeoverClaim(lockDir);
+  return info.claim;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -237,6 +358,7 @@ export async function inspectLock(lockDir, options = {}) {
   const liveness = owner ? pidLiveness(owner.pid, { kill }) : 'unknown';
   const sameHost = owner ? owner.hostname === hostname : false;
   const hbAgeMs = await readHeartbeatAgeMs(lockPath, { now, owner });
+  const claimInfo = await inspectTakeoverClaim(lockPath, { now, kill });
   return {
     lockPath,
     exists,
@@ -250,6 +372,8 @@ export async function inspectLock(lockDir, options = {}) {
     pidAlive: liveness === 'alive',
     pidProvablyDead: liveness === 'dead',
     takeoverAllowed: Boolean(owner && sameHost && liveness === 'dead'),
+    takeoverBlockedByClaim: claimInfo.exists,
+    takeoverClaim: claimInfo,
     /** Diagnostic only — TTL/heartbeat never authorizes a break. */
     heartbeatStale: hbAgeMs > LOCK_HEARTBEAT_INTERVAL_MS,
   };
@@ -262,91 +386,306 @@ export async function inspectLock(lockDir, options = {}) {
 const RENAME_COMPETE_CODES = new Set(['ENOENT', 'ENOTEMPTY', 'EEXIST', 'EPERM', 'EACCES', 'EBUSY']);
 
 /**
- * Attempt to take over a provably dead owner's lock by renaming the lock
- * directory to a unique quarantine name, then re-verifying the token inside.
- * The caller must have already established that `observedOwner` is dead and
- * same-host. Returns `{taken:true, quarantine}` or
- * `{taken:false, reason}`; diagnostics are emitted for races.
+ * Release the takeover claim we created (BL-2). Only the holder removes its
+ * claim: claim.json token must match (or the dir must already be gone). Uses
+ * the same unique-name rename + verify pattern as lock release; never
+ * deletes a claim belonging to a different token.
  */
-async function tryClaimDeadLock(lockDir, observedOwner, token, options = {}) {
+async function removeOwnedClaimDir(claimDir, token, options = {}) {
   const {
     onDiagnostic = null,
     platform = process.platform,
     rename,
-    retries = 2,
   } = options;
   const renameFn = rename ?? fsRename;
-  const quarantine = `${lockDir}${LOCK_QUARANTINE_INFIX}${token}`;
-  try {
-    await renameWithRetry(lockDir, quarantine, {
-      retries,
-      platform,
-      rename: renameFn,
+  if (!(await isDirectory(claimDir))) return false;
+  const claimFile = path.join(claimDir, TAKEOVER_CLAIM_FILE);
+  const res = await tryReadJson(claimFile, { validate: isValidTakeoverClaim });
+  if (res.ok && res.value.token !== token) {
+    onDiagnostic?.({
+      type: 'takeover-claim-token-mismatch',
+      claimPath: claimDir,
+      expectedToken: token,
+      actualClaim: res.value,
     });
+    return false;
+  }
+  const q = `${claimDir}${LOCK_RELEASE_INFIX}${token}`;
+  try {
+    await renameWithRetry(claimDir, q, { retries: 2, platform, rename: renameFn });
   } catch (err) {
     if (err && RENAME_COMPETE_CODES.has(err.code)) {
-      return { taken: false, reason: 'rename-compete', code: err.code };
+      // Never delete the claim directory on a failed/competing rename: a
+      // stale claim must be removed manually, not auto-broken.
+      onDiagnostic?.({
+        type: 'takeover-claim-release-failed',
+        claimPath: claimDir,
+        code: err.code,
+      });
+      return false;
+    }
+    throw err;
+  }
+  if (!(await isDirectory(q))) {
+    // Windows phantom success: nothing was moved; leave the claim for manual
+    // handling rather than risk deleting another contender's claim.
+    onDiagnostic?.({
+      type: 'takeover-claim-release-phantom',
+      claimPath: claimDir,
+    });
+    return false;
+  }
+  const qRes = await tryReadJson(path.join(q, TAKEOVER_CLAIM_FILE), { validate: isValidTakeoverClaim });
+  if (qRes.ok && qRes.value.token !== token) {
+    try {
+      await renameFn(q, claimDir);
+    } catch {
+      /* keep quarantine and report via diagnostic below */
+    }
+    onDiagnostic?.({
+      type: 'takeover-claim-token-mismatch',
+      claimPath: claimDir,
+      expectedToken: token,
+      actualClaim: qRes.value,
+    });
+    return false;
+  }
+  try {
+    await rm(q, { recursive: true, force: true, maxRetries: 3, retryDelay: 20 });
+  } catch (err) {
+    onDiagnostic?.({
+      type: 'takeover-claim-cleanup-failed',
+      quarantine: q,
+      code: err?.code,
+    });
+  }
+  return true;
+}
+
+/**
+ * Serialized takeover attempt (BL-2).
+ *
+ * 1. Atomically claim `<lockDir>.takeover` via `mkdir` (EEXIST => claim-busy;
+ *    never broken automatically, not even for a dead claim PID).
+ * 2. Write `claim.json {schemaVersion, pid, hostname, token, createdAt}`.
+ * 3. RE-READ the CURRENT lock owner record and prove it is still the same
+ *    provably-dead owner observed by the caller: valid record, token ===
+ *    observedOwner.token, same hostname, `kill(pid,0)` => ESRCH. If the
+ *    current owner is alive, changed, missing, half-written or remote:
+ *    ABANDON (no rename of lockDir), release the claim, return `{taken:false,
+ *    reason}` for the caller's normal acquire loop.
+ * 4. Only then rename the lock dir to a unique quarantine, re-verify the
+ *    quarantined owner token, and remove the quarantine. Release the claim.
+ *
+ * Because only the claim holder renames, a new owner N that acquired the
+ * lock after A's dead lock was cleared is never moved: C's re-read under the
+ * claim sees N (alive / different token) and abandons.
+ *
+ * `beforeTakeover` runs after the caller observed a dead owner and before
+ * the claim mkdir; `beforeTakeoverClaim` runs after claim.json is written
+ * and before the re-read; both are test injection hooks (never set in
+ * production). Returns `{taken:true, quarantine}` or `{taken:false, reason}`.
+ */
+async function attemptTakeover(lockPath, observedOwner, token, options = {}) {
+  const {
+    onDiagnostic = null,
+    platform = process.platform,
+    rename,
+    hostname = os.hostname(),
+    kill,
+    clock,
+    beforeTakeover = null,
+    beforeTakeoverClaim = null,
+    beforeTakeoverRename = null,
+  } = options;
+  const renameFn = rename ?? fsRename;
+  const claimDir = takeoverClaimDir(lockPath);
+  const claimPath = path.join(claimDir, TAKEOVER_CLAIM_FILE);
+
+  if (typeof beforeTakeover === 'function') {
+    await beforeTakeover({ lockPath, observedOwner, token, claimDir });
+  }
+
+  // Atomic claim acquisition (sibling dir; parent exists because acquireLock
+  // mkdirs the lock parent, and breakStaleLock callers use existing lock dirs).
+  let claimCreated = false;
+  try {
+    await mkdir(claimDir);
+    claimCreated = true;
+  } catch (err) {
+    if (err && err.code === 'EEXIST') {
+      return { taken: false, reason: 'claim-busy', claimPath: claimDir };
+    }
+    if (err && err.code === 'EPERM' && (await isDirectory(claimDir))) {
+      return { taken: false, reason: 'claim-busy', claimPath: claimDir };
     }
     throw err;
   }
 
-  // Windows note: with several concurrent renames of the same source
-  // directory, MoveFileEx may report success for more than one caller while
-  // only one destination actually receives the directory. A "successful"
-  // rename whose quarantine directory does not exist therefore did NOT move
-  // the lock; treat it exactly like losing the rename race (never delete).
-  if (!(await isDirectory(quarantine))) {
-    return { taken: false, reason: 'rename-compete', code: 'ENOENT', phantom: true };
-  }
-
-  const qOwner = await tryReadOwner(quarantine);
-  if (!qOwner || qOwner.token !== observedOwner.token) {
-    // Race: the directory now holds a different/new owner. Put it back when
-    // the original path is free; otherwise keep the quarantine and diagnose.
-    // If the quarantine vanished (Windows phantom rename / another renamer
-    // handled it), there is nothing to restore: treat as losing the race.
-    if (!(await isDirectory(quarantine))) {
-      return { taken: false, reason: 'rename-compete', code: 'ENOENT', phantom: true };
-    }
-    let restored = false;
-    let restoreError = null;
+  try {
+    const claim = {
+      schemaVersion: TAKEOVER_CLAIM_SCHEMA_VERSION,
+      pid: process.pid,
+      hostname,
+      token,
+      createdAt: nowIso(clock),
+    };
     try {
-      await renameFn(quarantine, lockDir);
-      restored = true;
+      await writeFileAtomic(claimPath, jsonText(claim), { fsync: true });
     } catch (err) {
-      restoreError = err;
+      await rm(claimDir, { recursive: true, force: true }).catch(() => {});
+      throw err;
+    }
+    onDiagnostic?.({ type: 'takeover-claim-acquired', lockPath, claimPath: claimDir, token });
+
+    if (typeof beforeTakeoverClaim === 'function') {
+      await beforeTakeoverClaim({ lockPath, observedOwner, token, claimPath: claimDir });
+    }
+
+    /* ---- Re-read CURRENT owner under the claim; stale observation is not enough ---- */
+    const currentRecord = await readOwnerRecord(lockPath);
+    const current = currentRecord.owner;
+    if (!current) {
       onDiagnostic?.({
-        type: 'takeover-race-quarantine-kept',
-        lockPath: lockDir,
-        quarantine,
+        type: 'takeover-abandoned-owner-invalid',
+        lockPath,
+        claimPath: claimDir,
+        ownerState: currentRecord.state,
         observedToken: observedOwner.token,
-        actualOwner: qOwner ?? null,
+      });
+      return { taken: false, reason: 'owner-invalid-or-missing', claimPath: claimDir };
+    }
+    if (current.token !== observedOwner.token) {
+      onDiagnostic?.({
+        type: 'takeover-abandoned-owner-changed',
+        lockPath,
+        claimPath: claimDir,
+        observedToken: observedOwner.token,
+        currentToken: current.token,
+        currentOwner: current,
+      });
+      return { taken: false, reason: 'owner-changed', claimPath: claimDir };
+    }
+    if (current.hostname !== hostname) {
+      onDiagnostic?.({
+        type: 'takeover-abandoned-different-hostname',
+        lockPath,
+        claimPath: claimDir,
+        currentOwner: current,
+      });
+      return { taken: false, reason: 'different-hostname', claimPath: claimDir };
+    }
+    const liveness = pidLiveness(current.pid, { kill });
+    if (liveness !== 'dead') {
+      onDiagnostic?.({
+        type: 'takeover-abandoned-owner-alive',
+        lockPath,
+        claimPath: claimDir,
+        pidLiveness: liveness,
+        currentOwner: current,
+      });
+      return {
+        taken: false,
+        reason: liveness === 'alive' ? 'owner-alive' : 'liveness-unknown',
+        claimPath: claimDir,
+      };
+    }
+
+    if (typeof beforeTakeoverRename === 'function') {
+      await beforeTakeoverRename({ lockPath, claimPath: claimDir, currentOwner: current });
+    }
+
+    /* ---- Still the same dead owner: only the claim holder may move it ---- */
+    const quarantine = `${lockPath}${LOCK_QUARANTINE_INFIX}${token}`;
+    try {
+      await renameWithRetry(lockPath, quarantine, {
+        retries: 2,
+        platform,
+        rename: renameFn,
+      });
+    } catch (err) {
+      if (err && RENAME_COMPETE_CODES.has(err.code)) {
+        return { taken: false, reason: 'rename-compete', code: err.code, claimPath: claimDir };
+      }
+      throw err;
+    }
+
+    // Windows note: concurrent renames of the same directory can report
+    // success without moving it. Re-check that the quarantine really exists;
+    // a phantom success did not move anything and must never delete.
+    if (!(await isDirectory(quarantine))) {
+      return { taken: false, reason: 'rename-compete', code: 'ENOENT', phantom: true, claimPath: claimDir };
+    }
+
+    const qOwner = await tryReadOwner(quarantine);
+    if (!qOwner || qOwner.token !== current.token) {
+      // Should be unreachable while we hold the claim (no other takeover can
+      // rename, and the token matched the re-read). Defensive: restore when
+      // possible, otherwise keep the quarantine and diagnose; never delete.
+      if (!(await isDirectory(quarantine))) {
+        return { taken: false, reason: 'rename-compete', code: 'ENOENT', phantom: true, claimPath: claimDir };
+      }
+      let restored = false;
+      try {
+        await renameFn(quarantine, lockPath);
+        restored = true;
+      } catch (err) {
+        onDiagnostic?.({
+          type: 'takeover-race-quarantine-kept',
+          lockPath,
+          quarantine,
+          observedToken: current.token,
+          actualOwner: qOwner ?? null,
+          code: err.code,
+        });
+      }
+      if (restored) {
+        onDiagnostic?.({
+          type: 'takeover-race-restored',
+          lockPath,
+          quarantine,
+          observedToken: current.token,
+          actualOwner: qOwner ?? null,
+        });
+      }
+      return { taken: false, reason: 'token-mismatch', restored, claimPath: claimDir };
+    }
+
+    try {
+      await rm(quarantine, { recursive: true, force: true, maxRetries: 3, retryDelay: 20 });
+    } catch (err) {
+      onDiagnostic?.({
+        type: 'quarantine-cleanup-failed',
+        lockPath,
+        quarantine,
         code: err.code,
       });
     }
-    if (restored) {
-      onDiagnostic?.({
-        type: 'takeover-race-restored',
-        lockPath: lockDir,
-        quarantine,
-        observedToken: observedOwner.token,
-        actualOwner: qOwner ?? null,
-      });
-    }
-    return { taken: false, reason: 'token-mismatch', restored, restoreError };
-  }
-
-  try {
-    await rm(quarantine, { recursive: true, force: true, maxRetries: 3, retryDelay: 20 });
-  } catch (err) {
     onDiagnostic?.({
-      type: 'quarantine-cleanup-failed',
-      lockPath: lockDir,
-      quarantine,
-      code: err.code,
+      type: 'takeover-completed',
+      lockPath,
+      claimPath: claimDir,
+      ownerToken: current.token,
+      ownerPid: current.pid,
     });
+    return { taken: true, quarantine };
+  } finally {
+    if (claimCreated) {
+      try {
+        await removeOwnedClaimDir(claimDir, token, { rename: renameFn, platform, onDiagnostic });
+      } catch (err) {
+        // Never mask the takeover outcome: a claim-release failure leaves a
+        // (stale) claim that blocks future takeovers until manual removal, so
+        // surface it as a diagnostic; normal acquisition of a free lock still works.
+        onDiagnostic?.({
+          type: 'takeover-claim-release-error',
+          claimPath: claimDir,
+          code: err?.code,
+          message: err?.message,
+        });
+      }
+    }
   }
-  return { taken: true, quarantine };
 }
 
 /**
@@ -411,6 +750,13 @@ export async function breakStaleLock(lockDir, options = {}) {
     platform = process.platform,
     rename,
     token = randomUUID(),
+    timeoutMs = 2000,
+    claimPollMs = 20,
+    sleep = defaultSleep,
+    clock,
+    beforeTakeover = null,
+    beforeTakeoverClaim = null,
+    beforeTakeoverRename = null,
   } = options;
   const lockPath = normalizeLockPath(lockDir);
   const owner = await tryReadOwner(lockPath);
@@ -427,11 +773,50 @@ export async function breakStaleLock(lockDir, options = {}) {
   if (liveness !== 'dead') {
     return { broken: false, reason: 'liveness-unknown', owner, lockPath };
   }
-  const claim = await tryClaimDeadLock(lockPath, owner, token, { onDiagnostic, platform, rename });
-  if (!claim.taken) {
-    return { broken: false, reason: claim.reason, owner, lockPath };
+
+  // Serialized takeover via the atomic claim dir. A claim that is already
+  // present is waited on (never auto-broken); the winner re-reads the owner
+  // under the claim and only renames if it is still the same dead owner.
+  const started = Date.now();
+  const deadline = started + Math.max(0, Number(timeoutMs) || 0);
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop -- bounded claim wait loop
+    const res = await attemptTakeover(lockPath, owner, token, {
+      onDiagnostic,
+      platform,
+      rename,
+      hostname,
+      kill,
+      clock,
+      beforeTakeover,
+      beforeTakeoverClaim,
+      beforeTakeoverRename,
+    });
+    if (res.taken) {
+      return { broken: true, reason: 'owner-process-dead-esrch', owner, lockPath, quarantine: res.quarantine };
+    }
+    if (res.reason !== 'claim-busy') {
+      return {
+        broken: false,
+        reason: res.reason,
+        owner,
+        lockPath,
+        ...(res.claimPath ? { claimPath: res.claimPath } : {}),
+      };
+    }
+    if (Date.now() > deadline) {
+      return {
+        broken: false,
+        reason: 'claim-busy',
+        owner,
+        lockPath,
+        claimPath: res.claimPath,
+        hint: `接管 claim 存在且不会自动打破（${res.claimPath}）；确认没有进程在运行后，手工删除该 claim 目录与锁目录`,
+      };
+    }
+    // eslint-disable-next-line no-await-in-loop
+    await sleep(claimPollMs);
   }
-  return { broken: true, reason: 'owner-process-dead-esrch', owner, lockPath, quarantine: claim.quarantine };
 }
 
 export const breakStale = breakStaleLock;
@@ -450,6 +835,32 @@ function stopHeartbeat(lease) {
   }
 }
 
+/**
+ * Mark a lease as lost and stop its heartbeat timer (BL-2). Called on any
+ * observed token mismatch (timer tick, manual heartbeat, assertOwned) or
+ * release loss. Holders can inspect `lease.lost` / `lostReason` and MUST call
+ * `assertOwned()` before committing; `withLock` rejects with LOCK_LOST when
+ * the callback returns with `lease.lost === true`.
+ */
+function markLeaseLost(lease, { reason, actualOwner = null, onDiagnostic = null, source = 'heartbeat-timer' }) {
+  if (!lease || typeof lease !== 'object') return;
+  const firstLoss = lease.lost !== true;
+  lease.lost = true;
+  lease.lostReason = reason;
+  lease.lostOwner = actualOwner ?? null;
+  stopHeartbeat(lease);
+  if (firstLoss) {
+    onDiagnostic?.({
+      type: 'lease-lost',
+      source,
+      reason,
+      lockPath: lease.lockDir,
+      expectedToken: lease.token,
+      actualOwner: actualOwner ?? null,
+    });
+  }
+}
+
 function startHeartbeatTimer(lease, { intervalMs, clock, onDiagnostic }) {
   if (!intervalMs || intervalMs <= 0) return;
   let stopped = false;
@@ -462,11 +873,11 @@ function startHeartbeatTimer(lease, { intervalMs, clock, onDiagnostic }) {
           stopped = true;
           clearInterval(timer);
           lease._heartbeatTimer = null;
-          onDiagnostic?.({
-            type: 'heartbeat-token-mismatch',
-            lockPath: lease.lockDir,
-            expectedToken: lease.token,
+          markLeaseLost(lease, {
+            reason: 'heartbeat-token-mismatch',
             actualOwner: owner ?? null,
+            onDiagnostic,
+            source: 'heartbeat-timer',
           });
           return;
         }
@@ -477,6 +888,25 @@ function startHeartbeatTimer(lease, { intervalMs, clock, onDiagnostic }) {
           lockPath: lease.lockDir,
           code: err?.code,
         });
+        // A failing heartbeat write can mean the lock directory was moved or
+        // replaced (e.g. ENOENT). Re-read ownership: if it is no longer ours,
+        // mark the lease lost so the holder can notice before committing.
+        try {
+          const owner = await tryReadOwner(lease.lockDir);
+          if (!owner || owner.token !== lease.token) {
+            stopped = true;
+            clearInterval(timer);
+            lease._heartbeatTimer = null;
+            markLeaseLost(lease, {
+              reason: 'heartbeat-write-failed-owner-mismatch',
+              actualOwner: owner ?? null,
+              onDiagnostic,
+              source: 'heartbeat-timer',
+            });
+          }
+        } catch {
+          /* ownership re-check is best-effort; next tick retries */
+        }
       }
     })();
   }, intervalMs);
@@ -494,11 +924,60 @@ function createLease(leaseData, context) {
     ...leaseData,
     released: false,
     lost: false,
-    release: () => releaseLock(lease, context),
-    heartbeat: (options) => heartbeat(lease, options),
+    lostReason: null,
+    lostOwner: null,
+    release: (options) => releaseLock(lease, { ...context, ...(options ?? {}) }),
+    heartbeat: (options) => heartbeat(lease, { onDiagnostic: context.onDiagnostic, ...(options ?? {}) }),
+    assertOwned: (options) => assertOwned(lease, { onDiagnostic: context.onDiagnostic, ...(options ?? {}) }),
+    isLost: () => lease.lost === true || lease.released === true,
     inspect: (options) => inspectLock(lease.lockDir, options),
   };
   return lease;
+}
+
+/**
+ * Assert that `lease` still owns the lock directory (BL-2). Works for a lease
+ * object or `{lockDir, token}`. On any mismatch it sets `lease.lost=true`
+ * (when a lease object is given), stops the heartbeat timer, emits a
+ * `lease-lost` diagnostic and throws LOCK_LOST with
+ * `{lockPath, expectedToken, actualOwner, reason}`. Critical-section holders
+ * should call this immediately before committing/writing; a lease already
+ * marked lost stays invalid even if the lock directory later reappears.
+ */
+export async function assertOwned(lease, options = {}) {
+  if (!lease || typeof lease !== 'object' || typeof lease.lockDir !== 'string' || typeof lease.token !== 'string') {
+    throw invalidArgument('assertOwned 需要 lease 对象（{lockDir, token}）');
+  }
+  const lockPath = path.resolve(lease.lockDir);
+  if (lease.released === true) {
+    throw lockLost({
+      lockPath,
+      expectedToken: lease.token,
+      actualOwner: null,
+      reason: 'lease-released',
+    });
+  }
+  const owner = await tryReadOwner(lockPath);
+  if (lease.lost === true || !owner || owner.token !== lease.token) {
+    const reason = lease.lost === true
+      ? (lease.lostReason ?? 'lease-lost')
+      : (owner ? 'token-mismatch' : 'lock-missing');
+    if (lease.lost !== true) {
+      markLeaseLost(lease, {
+        reason,
+        actualOwner: owner ?? null,
+        onDiagnostic: options.onDiagnostic,
+        source: 'assertOwned',
+      });
+    }
+    throw lockLost({
+      lockPath,
+      expectedToken: lease.token,
+      actualOwner: owner ?? null,
+      reason,
+    });
+  }
+  return owner;
 }
 
 /**
@@ -509,9 +988,16 @@ function createLease(leaseData, context) {
  *
  * Options: `{timeoutMs=30000, graceMs=2000, gracePollMs=50, pollMinMs=15,
  * pollJitterMs=45, purpose='', token=randomUUID(), clock, random, sleep,
- * hostname, kill, heartbeatIntervalMs=5000, onDiagnostic, platform, rename}`.
+ * hostname, kill, heartbeatIntervalMs=5000, onDiagnostic, platform, rename,
+ * beforeTakeover, beforeTakeoverClaim, beforeTakeoverRename}`.
  * `kill`, `hostname`, `sleep`, `random`, `rename`, `platform` are injection
- * points for deterministic tests; production callers omit them.
+ * points for deterministic tests; production callers omit them. The
+ * `beforeTakeover*` hooks are test-only injection points for reproducing the
+ * stale-observation race (claimed before rename, re-read under the claim).
+ * A contended acquisition whose observed owner is same-host + ESRCH takes
+ * over through the atomic `<lockDir>.takeover` claim (see header); a busy or
+ * stale claim is waited on until `LOCK_TIMEOUT`, which then reports
+ * `details.takeoverClaim` and a manual-recovery hint.
  */
 export async function acquireLock(lockDir, options = {}) {
   const lockPath = normalizeLockPath(lockDir);
@@ -532,6 +1018,9 @@ export async function acquireLock(lockDir, options = {}) {
     onDiagnostic = null,
     platform = process.platform,
     rename,
+    beforeTakeover = null,
+    beforeTakeoverClaim = null,
+    beforeTakeoverRename = null,
   } = options;
 
   if (typeof token !== 'string' || token.length === 0) {
@@ -614,16 +1103,24 @@ export async function acquireLock(lockDir, options = {}) {
       await sleep(gracePollMs);
     }
 
-    // Only a provably dead owner on the same hostname may be taken over.
+    // Only a provably dead owner on the same hostname may be taken over, and
+    // only through the atomic takeover claim + under-claim re-read (BL-2).
     if (owner && owner.hostname === hostname && pidLiveness(owner.pid, { kill }) === 'dead') {
       // eslint-disable-next-line no-await-in-loop
-      const claim = await tryClaimDeadLock(lockPath, owner, token, {
+      const res = await attemptTakeover(lockPath, owner, token, {
         onDiagnostic,
         platform,
         rename,
+        hostname,
+        kill,
+        clock,
+        beforeTakeover,
+        beforeTakeoverClaim,
+        beforeTakeoverRename,
       });
-      if (claim.taken) continue; // dead lock cleared; retry acquisition immediately
-      // Race lost: fall through to timeout check/backoff and retry.
+      if (res.taken) continue; // dead lock cleared; retry acquisition immediately
+      // Claim busy / abandoned (owner changed, alive, invalid, ...): fall
+      // through to the deadline check and normal backoff, then retry.
     }
 
     const now = Date.now();
@@ -631,12 +1128,27 @@ export async function acquireLock(lockDir, options = {}) {
       // Re-read for the most accurate owner/hbAgeMs diagnostics.
       const currentOwner = (await tryReadOwner(lockPath)) ?? owner;
       const hbAgeMs = await readHeartbeatAgeMs(lockPath, { now, owner: currentOwner });
-      throw lockTimeout({
+      const claimInfo = await inspectTakeoverClaim(lockPath, { now, kill });
+      const details = {
         lockPath,
         owner: currentOwner ?? null,
         hbAgeMs,
         waitedMs: now - startedAt,
-      });
+      };
+      if (claimInfo.exists) {
+        details.takeoverClaim = {
+          claimPath: claimInfo.claimDir,
+          claim: claimInfo.claim,
+          claimState: claimInfo.claimState,
+        };
+      }
+      const timeoutError = lockTimeout(details);
+      if (claimInfo.exists) {
+        // Never auto-break a (possibly stale) claim; give the operator the
+        // exact paths to remove after confirming no process is running.
+        timeoutError.hint = `${timeoutError.hint}；检测到接管 claim（${claimInfo.claimDir}，状态 ${claimInfo.claimState}）：确认没有进程在运行后手工删除该 claim 目录（陈旧 claim 不会自动打破）`;
+      }
+      throw timeoutError;
     }
 
     const r = random();
@@ -693,6 +1205,12 @@ export async function releaseLock(leaseOrOptions, options = {}) {
     releaseRetries = 5,
   } = options;
   const renameFn = rename ?? fsRename;
+  const markLost = (reason, actualOwner = null) => {
+    lease.lost = true;
+    lease.lostReason = reason;
+    lease.lostOwner = actualOwner ?? null;
+    stopHeartbeat(lease);
+  };
 
   if (lease.released === true) {
     return { released: false, alreadyReleased: true, lockPath };
@@ -701,7 +1219,7 @@ export async function releaseLock(leaseOrOptions, options = {}) {
 
   const owner = await tryReadOwner(lockPath);
   if (!owner || owner.token !== token) {
-    lease.lost = true;
+    markLost(owner ? 'token-mismatch' : 'lock-missing', owner ?? null);
     throw lockLost({
       lockPath,
       expectedToken: token,
@@ -723,7 +1241,7 @@ export async function releaseLock(leaseOrOptions, options = {}) {
     if (err && RENAME_COMPETE_CODES.has(err.code)) {
       const nowOwner = await tryReadOwner(lockPath);
       if (!nowOwner || nowOwner.token !== token) {
-        lease.lost = true;
+        markLost('release-rename-lost', nowOwner ?? null);
         throw lockLost({
           lockPath,
           expectedToken: token,
@@ -745,7 +1263,7 @@ export async function releaseLock(leaseOrOptions, options = {}) {
       // eslint-disable-next-line no-await-in-loop
       const ownerNow = await tryReadOwner(lockPath);
       if (!ownerNow || ownerNow.token !== token) {
-        lease.lost = true;
+        markLost('release-rename-lost', ownerNow ?? null);
         throw lockLost({
           lockPath,
           expectedToken: token,
@@ -770,11 +1288,12 @@ export async function releaseLock(leaseOrOptions, options = {}) {
       });
     }
     if (!(await isDirectory(quarantine))) {
-      lease.lost = true;
+      const ownerNow = await tryReadOwner(lockPath);
+      markLost('release-rename-phantom-success', ownerNow ?? null);
       throw lockLost({
         lockPath,
         expectedToken: token,
-        actualOwner: await tryReadOwner(lockPath),
+        actualOwner: ownerNow ?? null,
         reason: 'release-rename-phantom-success',
       });
     }
@@ -788,7 +1307,7 @@ export async function releaseLock(leaseOrOptions, options = {}) {
     // handled by another renamer. Never touch the original path.
     if (!(await isDirectory(quarantine))) {
       const ownerNow = await tryReadOwner(lockPath);
-      lease.lost = true;
+      markLost(ownerNow && ownerNow.token !== token ? 'token-mismatch' : 'release-rename-compete', ownerNow ?? null);
       throw lockLost({
         lockPath,
         expectedToken: token,
@@ -812,7 +1331,10 @@ export async function releaseLock(leaseOrOptions, options = {}) {
         code: err?.code,
       });
     }
-    lease.lost = true;
+    markLost(
+      restored ? 'release-token-mismatch-restored' : 'release-token-mismatch-restore-failed',
+      qOwner ?? null,
+    );
     throw lockLost({
       lockPath,
       expectedToken: token,
@@ -851,6 +1373,14 @@ export const release = releaseLock;
  * path. If `fn` throws, its error wins; a release failure is attached as a
  * diagnostic (or thrown instead when `fn` succeeded). Intended for SHORT
  * metadata transactions only (no slow hashing/rendering/askHuman/subagents).
+ *
+ * BL-2: if the heartbeat timer (or an explicit `lease.assertOwned()` inside
+ * `fn`) marked `lease.lost=true` during the callback, `withLock` rejects with
+ * LOCK_LOST even when `fn` returned normally (the lock was found not to be
+ * ours). This cannot undo writes already performed inside `fn`, so runtime
+ * commit paths MUST call `await lease.assertOwned()` (or check `lease.lost`)
+ * immediately before their commit point; this post-callback check is only a
+ * second line of defense.
  */
 export async function withLock(lockDir, fn, options = {}) {
   if (typeof fn !== 'function') throw invalidArgument('withLock 需要回调函数 fn(lease)');
@@ -861,6 +1391,15 @@ export async function withLock(lockDir, fn, options = {}) {
     result = await fn(lease);
   } catch (err) {
     failure = err;
+  }
+  if (!failure && lease.lost === true) {
+    const actualOwner = lease.lostOwner ?? (await tryReadOwner(lease.lockDir));
+    failure = lockLost({
+      lockPath: lease.lockDir,
+      expectedToken: lease.token,
+      actualOwner: actualOwner ?? null,
+      reason: lease.lostReason ?? 'lease-lost',
+    });
   }
   try {
     await releaseLock(lease, options);
@@ -900,12 +1439,13 @@ export function withMigrateLock(workDir, fn, options = {}) {
 /** Read a lock file directly (diagnostic helper; never throws on missing/malformed). */
 export async function readLockSnapshot(lockDir) {
   const lockPath = normalizeLockPath(lockDir);
+  const takeoverClaim = await inspectTakeoverClaim(lockPath);
   try {
     const ownerText = await readFile(path.join(lockPath, LOCK_OWNER_FILE), 'utf8');
     const hbAgeMs = await readHeartbeatAgeMs(lockPath);
-    return { lockPath, exists: true, ownerText, hbAgeMs };
+    return { lockPath, exists: true, ownerText, hbAgeMs, takeoverClaim };
   } catch (err) {
-    if (err && err.code === 'ENOENT') return { lockPath, exists: false, ownerText: null, hbAgeMs: null };
+    if (err && err.code === 'ENOENT') return { lockPath, exists: false, ownerText: null, hbAgeMs: null, takeoverClaim };
     throw err;
   }
 }

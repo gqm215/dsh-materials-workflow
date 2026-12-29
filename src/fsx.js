@@ -56,10 +56,13 @@ const FSYNC_DIR_IGNORED = new Set(['EINVAL', 'EPERM', 'ENOTSUP', 'EISDIR', 'EBAD
 /* -------------------------------------------------------------------------- */
 
 /**
- * Test-only crash injection. No-op unless NODE_ENV === 'test' and
- * MATERIALS_TEST_FAULT matches `point` (or `point:target`).
+ * Predicate form of the §4.4.4 fault injection: true only when
+ * NODE_ENV === 'test' and MATERIALS_TEST_FAULT matches `point` (or
+ * `point:target`, target `*`). Callers that must leave a partial artifact
+ * before dying (e.g. `after-events-partial`) can test this first, mutate
+ * state, then call `fault()`.
  */
-export function fault(point, { target, env = process.env } = {}) {
+export function faultMatches(point, { target, env = process.env } = {}) {
   if (env.NODE_ENV !== TEST_ENV_VALUE) return false;
   const spec = env[FAULT_ENV];
   if (!spec) return false;
@@ -71,9 +74,19 @@ export function fault(point, { target, env = process.env } = {}) {
     const wantedTarget = sep === -1 ? null : item.slice(sep + 1);
     if (wantedPoint !== point) continue;
     if (wantedTarget === null || wantedTarget === '*' || wantedTarget === target) {
-      process.exit(FAULT_EXIT_CODE);
+      return true;
     }
   }
+  return false;
+}
+
+/**
+ * Test-only crash injection. No-op unless NODE_ENV === 'test' and
+ * MATERIALS_TEST_FAULT matches `point` (or `point:target`). On a match the
+ * process exits with 137 (simulating SIGKILL at the protocol point).
+ */
+export function fault(point, { target, env = process.env } = {}) {
+  if (faultMatches(point, { target, env })) process.exit(FAULT_EXIT_CODE);
   return false;
 }
 
@@ -349,6 +362,122 @@ export async function readJsonl(file, { allowMissing = true } = {}) {
     }
   }
   return out;
+}
+
+/**
+ * Tolerant JSONL parsing used ONLY for append-only audit logs such as
+ * `events.jsonl` (BL-3). A crash during `appendFile` can leave the final line
+ * unterminated or corrupt; that tail must not make recovery impossible.
+ *
+ * Rules (nothing else is tolerated):
+ *   - An unterminated non-empty fragment at EOF (text after the last `\n`,
+ *     e.g. a half-written event) is a corrupt tail. Everything before it must
+ *     parse; otherwise INVALID_JSON is thrown (middle corruption, fail-closed).
+ *   - When the file ends with `\n`, ONLY the last non-empty line may be
+ *     corrupt. Everything before it must parse; otherwise INVALID_JSON.
+ *   - `validText` is the prefix to keep (ends at a complete-line boundary, or
+ *     is empty); `tailText` is the exact raw bytes to quarantine/back up.
+ *   - Blank/whitespace-only complete lines are skipped, as in `readJsonl`.
+ *
+ * Returns `{events, validText, tailText, tailReason, tailBytes}` where
+ * `tailReason` is `null | 'unterminated-tail' | 'corrupt-last-line'`.
+ */
+export function parseJsonlTolerantText(text, file = '<jsonl>') {
+  const source = typeof text === 'string' ? text : '';
+  const empty = { events: [], validText: '', tailText: '', tailReason: null, tailBytes: 0 };
+  if (source.length === 0) return { ...empty, validText: '' };
+
+  const lines = [];
+  let start = 0;
+  while (start < source.length) {
+    const nl = source.indexOf('\n', start);
+    if (nl === -1) {
+      lines.push({ raw: source.slice(start), content: source.slice(start), start, end: source.length, terminated: false });
+      break;
+    }
+    lines.push({
+      raw: source.slice(start, nl + 1),
+      content: source.slice(start, nl).replace(/\r$/, ''),
+      start,
+      end: nl + 1,
+      terminated: true,
+    });
+    start = nl + 1;
+  }
+  if (lines.length === 0) return empty;
+
+  const last = lines[lines.length - 1];
+  const events = [];
+  let tailText = '';
+  let tailReason = null;
+  let validText = source;
+  let corruptIndex = -1;
+
+  // Parse every line except a possibly-unterminated final fragment.
+  const parseLimit = last.terminated ? lines.length : lines.length - 1;
+  for (let i = 0; i < parseLimit; i += 1) {
+    const line = lines[i];
+    const trimmed = line.content.trim();
+    if (!trimmed) continue;
+    try {
+      events.push(JSON.parse(trimmed));
+    } catch (err) {
+      corruptIndex = i;
+      break;
+    }
+  }
+
+  if (corruptIndex !== -1) {
+    // Fail closed unless the corrupt line is the very last physical line of
+    // the file (no later non-empty content and no unterminated fragment).
+    if (!last.terminated) {
+      const err = invalidJson(file, new Error('corrupt line before unterminated tail'));
+      err.details = { ...err.details, line: corruptIndex + 1, reason: 'corrupt-middle-line' };
+      throw err;
+    }
+    const laterNonEmpty = lines.slice(corruptIndex + 1).some((line) => line.content.trim().length > 0);
+    if (laterNonEmpty) {
+      const err = invalidJson(file, new Error('corrupt non-final JSONL line'));
+      err.details = { ...err.details, line: corruptIndex + 1, reason: 'corrupt-middle-line' };
+      throw err;
+    }
+    tailReason = 'corrupt-last-line';
+    tailText = source.slice(lines[corruptIndex].start);
+    validText = source.slice(0, lines[corruptIndex].start);
+  } else if (!last.terminated) {
+    // No corrupt complete line, but the final fragment has no newline:
+    // always treat it as an incomplete tail (even if it happens to parse).
+    tailReason = 'unterminated-tail';
+    tailText = last.raw;
+    validText = source.slice(0, last.start);
+  }
+
+  return {
+    events,
+    validText,
+    tailText,
+    tailReason,
+    tailBytes: Buffer.byteLength(tailText, 'utf8'),
+  };
+}
+
+/**
+ * Tolerant read of an append-only JSONL file. Never modifies the file.
+ * Missing files return an empty result (when `allowMissing`) and middle
+ * corruption throws INVALID_JSON with `{path, line, reason:'corrupt-middle-line'}`.
+ */
+export async function readJsonlTolerant(file, { allowMissing = true } = {}) {
+  let text;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (err) {
+    if (allowMissing && err && err.code === 'ENOENT') {
+      return { events: [], validText: '', tailText: '', tailReason: null, tailBytes: 0, exists: false };
+    }
+    throw err;
+  }
+  const parsed = parseJsonlTolerantText(text, file);
+  return { ...parsed, exists: true };
 }
 
 /* -------------------------------------------------------------------------- */
