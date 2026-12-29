@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Materials Workflow",
+    "description": "Turns collected source materials into verified, requirement-specific deliverables through a code-enforced workflow with frozen sources, stage gates, hashed evidence and human approval.",
+    "detail": "docs/DETAIL.md"
+  }
+}

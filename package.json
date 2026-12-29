@@ -1,0 +1,40 @@
+{
+  "name": "dsh-materials-workflow",
+  "version": "0.1.0",
+  "description": "Code-enforced materials-refinement workflow for DSH: frozen sources, stage gates, hashed evidence and human approval.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "engine.js",
+    "cordis.patch.yml",
+    "workflows",
+    "templates",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "workflow",
+    "materials",
+    "documents"
+  ]
+}
