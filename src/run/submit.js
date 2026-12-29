@@ -1,0 +1,421 @@
+/**
+ * Stage submission (spec §4.4.1, §6.1.1 T2/T3/T4/T5/T9/T10, §6.4.2).
+ *
+ * Two-phase checks:
+ *   Phase 0 (lock): recover, role/CAS/stage/idempotency/reconfirm guards
+ *   Phase A (NO lock, slow): hash declared artifacts
+ *   Phase B (lock, authoritative): recover, re-check CAS/stage, re-hash
+ *     artifacts (ARTIFACT_CHANGED_DURING_SUBMIT on diff), evaluate checks
+ *     (manifest-integrity implicit, fail-closed), commit failure or success,
+ *     advance, materialize VT, (waived/policy) publish.
+ *
+ * STALE_STATE / STAGE_MISMATCH / NOT_RUN_OWNER / RECONFIRM_REQUIRED /
+ * APPROVAL_REQUIRED throw with NO state side effects. Check failures (including
+ * MANIFEST_TAMPERED) are recorded as a failed attempt: revision +1, attempts+1,
+ * lastChecks/lastOutcome='failed', return `{ok:false, code, failedChecks}`.
+ */
+
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { hashFile, readJsonIfExists } from '../fsx.js';
+import { withRunLock } from '../lock.js';
+import { commit, readState } from '../journal.js';
+import { MaterialsError } from '../errors.js';
+import { nowIso } from '../time.js';
+import { RUN_PATHS } from '../constants.js';
+import { resolveWorkspace } from './paths.js';
+import { loadRunForRead, resolveRunId } from './resolve.js';
+import { recoverRunLocked } from './recover.js';
+import { evidenceHooks } from './evidence-hooks.js';
+import { currentStage, advanceState, hasHumanFinalGate } from './stage-plan.js';
+import { assertActiveOwner, assertLeaseOwned, throwStale, throwStageMismatch, requireExpectedRevision } from './guards.js';
+import { resolveDeclaredArtifacts, observeArtifacts, artifactDiff } from './artifacts.js';
+import { evaluateChecks } from '../gates/evaluate.js';
+import { buildStatusView } from './status.js';
+import { applyPolicyApprovals } from './policy.js';
+import {
+  buildVerificationAggregate,
+  writeVerificationAggregate,
+  writeVerifyBriefings,
+} from './verify.js';
+import { materializeVerifyTasks, reopenVerifyTasks, readBoard } from './board-lite.js';
+import {
+  publishCommit,
+  commitApproveOnly,
+  publishStageIndex,
+  publishFailureResultChecks,
+} from './publish.js';
+import {
+  checkIdempotency,
+  idempotencySubjectDigest,
+  makeIdempotencyRecord,
+  finalizeIdempotency,
+} from './idempotency.js';
+import { recordCheckAttempts } from '../evidence/build.js';
+import { deepClone, isPlainObject } from './util.js';
+
+function argError(message, details) {
+  return new MaterialsError('INVALID_ARGUMENT', { message, ...(details ? { details } : {}) });
+}
+
+async function loadCtx(workspace, runDir, fallbackRequirement = null) {
+  const [requirement, workflow, preset] = await Promise.all([
+    readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null),
+    readJsonIfExists(path.join(runDir, RUN_PATHS.definitionSnapshot)).catch(() => null),
+    readJsonIfExists(path.join(runDir, RUN_PATHS.presetSnapshot)).catch(() => null),
+  ]);
+  return { requirement: requirement ?? fallbackRequirement, workflow, preset };
+}
+
+function stageDefOf(workflow, stageId) {
+  return (workflow?.stages ?? []).find((s) => s.id === stageId) ?? null;
+}
+
+function firstFailureCode(results) {
+  const failed = results.filter((r) => !r.ok);
+  const codes = failed.flatMap((r) => (Array.isArray(r.failures) && r.failures.length > 0 ? r.failures.map((f) => f.code).filter(Boolean) : [r.code ?? 'CHECK_FAILED']));
+  // Prefer the most actionable gate code when several checks fail on the same missing/tampered artifact.
+  for (const preferred of ['MANIFEST_TAMPERED', 'ARTIFACT_MISSING', 'ARTIFACT_EMPTY', 'CHECK_CONFIG_ERROR', 'VACUOUS_CHECK', 'CHECK_THREW']) {
+    if (codes.includes(preferred)) return preferred;
+  }
+  for (const r of failed) {
+    if (Array.isArray(r.failures) && r.failures.length > 0 && r.failures[0].code) return r.failures[0].code;
+    if (r.code) return r.code;
+  }
+  return failed.length > 0 ? 'CHECK_FAILED' : null;
+}
+
+function submitText({ ok, stage, code, failedChecks, revision, view }) {
+  if (ok) return `阶段 ${stage} 提交成功（revision=${revision}）；当前阶段 ${view.currentStage?.id ?? '（已完成）'}${view.next ? `；下一步 ${view.next.tool}` : ''}`;
+  const lines = [`阶段 ${stage} 提交未通过（revision=${revision}，code=${code ?? 'CHECK_FAILED'}）：`];
+  for (const c of (failedChecks ?? []).slice(0, 8)) lines.push(`- ${c.checkId} ${c.type}: ${c.detail ?? ''}`);
+  if (view.next) lines.push(`下一步：${view.next.tool} ${JSON.stringify(view.next.args)}`);
+  return lines.join('\n');
+}
+
+/** Publish retry path for `materials_submit({stage:'publish'})` (§5.9.2 T9/T10). */
+async function performPublishRetry({ workspace, runDir, layout, actor, stage, expectedRevision, summary, requestId, clock, runId }) {
+  return withRunLock(runDir, async (lease) => {
+    const now = nowIso(clock);
+    const ws = workspace;
+    await assertLeaseOwned(lease);
+    await recoverRunLocked({ workspace: ws, runDir, layout, clock });
+    let state = await readState(runDir, { allowMissing: false });
+    const ctx = await loadCtx(ws, runDir);
+    const requirement = ctx.requirement;
+    const workflow = ctx.workflow;
+    const preset = ctx.preset;
+    const stageDef = stageDefOf(workflow, stage);
+    assertActiveOwner(state, actor);
+    const subjectDigest = requestId ? idempotencySubjectDigest({ stage, artifacts: [], summary: summary.trim() }) : null;
+    if (requestId) {
+      const rec = await checkIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest });
+      if (rec) return { ...rec.result, replayed: true };
+    }
+    throwStale(state, expectedRevision);
+    const cur = currentStage(state);
+    if (!cur || cur.id !== stage) throwStageMismatch(state, stage);
+    if (stageDef?.kind !== 'builtin-publish') throw new MaterialsError('INVALID_RUN_TRANSITION', { message: `阶段 ${stage} 不是 builtin-publish，不能走发布重试` });
+    if (state.reconfirm) throw new MaterialsError('RECONFIRM_REQUIRED', { message: '存在待重确认变更：先 materials_approve(gate=change) 再提交' });
+    const hooks = evidenceHooks({ workspace: ws, runDir, layout, requirement, clock });
+    const approval = [...(state.approvalRecords ?? [])].reverse().find((r) => r && r.decision === 'approve' && (r.gate === 'final' || (r.confirms ?? []).includes('final'))) ?? null;
+    const humanFinal = hasHumanFinalGate(workflow);
+    const waived = !approval;
+    if (!approval && humanFinal) {
+      const failures = [{ code: 'APPROVAL_REQUIRED', message: '发布重试需要已记录的 final 批准（无人为批准不得发布）' }];
+      await assertLeaseOwned(lease);
+      const ao = await commitApproveOnly({ workspace: ws, runDir, layout, state, requirement, workflow, approvalRecord: null, existingApproval: null, code: 'APPROVAL_REQUIRED', failures, now, clock, requestId, subjectDigest, stageId: stage, result: { ok: false, stage: 'publish', runId, revision: state.revision + 1, code: 'APPROVAL_REQUIRED', replayed: false }, evidenceHooks: hooks });
+      return finishPublishFailure({ ws, runDir, layout, requirement, workflow, preset, clock, now, state: ao.state, stage, runId, requestId, subjectDigest, code: 'APPROVAL_REQUIRED', failures });
+    }
+    await assertLeaseOwned(lease);
+    const pub = await publishCommit({
+      workspace: ws, runDir, layout, state, requirement, workflow,
+      approvalRecord: null, existingApproval: approval, waived,
+      now, clock,
+      lease,
+      idempotency: requestId ? { requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage: 'publish', runId, revision: state.revision + 1, replayed: false } } : null,
+    });
+    if (pub.ok) {
+      const finalState = pub.state;
+      const view = await buildStatusView({ workspace: ws, runDir, state: finalState, requirement, workflow, preset, layout, clock });
+      const result = { ok: true, stage, runId, revision: finalState.revision, status: 'completed', deliverable: finalState.deliverable, outcome: finalState.outcome, view, next: view.next, replayed: false, text: `发布成功：deliverables/${runId}/${requirement.deliverable.file}（sha256 ${finalState.deliverable.sha256}）；revision=${finalState.revision}` };
+      await finalizeIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest, result, at: now });
+      return result;
+    }
+    const code = pub.code ?? 'PUBLISH_FAILED';
+    const failures = pub.failures ?? [{ code, message: code }];
+    await assertLeaseOwned(lease);
+    const ao = await commitApproveOnly({ workspace: ws, runDir, layout, state, requirement, workflow, approvalRecord: null, existingApproval: approval, code, failures, now, clock, requestId, subjectDigest, stageId: stage, result: { ok: false, stage: 'publish', runId, revision: state.revision + 1, code, replayed: false }, evidenceHooks: hooks });
+    return finishPublishFailure({ ws, runDir, layout, requirement, workflow, preset, clock, now, state: ao.state, stage, runId, requestId, subjectDigest, code, failures });
+  }, { purpose: 'submit-publish', clock });
+}
+
+async function finishPublishFailure({ ws, runDir, layout, requirement, workflow, preset, clock, now, state, stage, runId, requestId, subjectDigest, code, failures }) {
+  const view = await buildStatusView({ workspace: ws, runDir, state, requirement, workflow, preset, layout, clock });
+  const failedChecks = state.stages[state.currentStageIndex]?.lastChecks ?? publishFailureResultChecks({ code, failures, now });
+  const result = { ok: false, stage, runId, code, failedChecks, checks: failedChecks, revision: state.revision, view, next: view.next, replayed: false, text: submitText({ ok: false, stage, code, failedChecks, revision: state.revision, view }) };
+  await finalizeIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest, result, at: now });
+  return result;
+}
+
+/**
+ * Submit the current work/render/verify/publish stage.
+ * @param {string} workspace
+ * @param {{run?:string, stage:string, expectedRevision:number, summary:string, requestId?:string}} args
+ * @param {{sessionId:string, agentKind?:string, source?:string}} actor
+ * @param {{clock?:()=>Date, lockOptions?:object}} opts
+ */
+export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
+  const ws = resolveWorkspace(workspace);
+  const clock = opts.clock;
+  if (!actor || typeof actor.sessionId !== 'string' || actor.sessionId.length === 0) {
+    throw new MaterialsError('ACTOR_UNAVAILABLE', { message: 'submitStage 需要宿主注入的 actor.sessionId' });
+  }
+  if (typeof args.stage !== 'string' || args.stage.length === 0) throw argError('materials_submit 需要 stage（当前阶段 id）');
+  if (typeof args.summary !== 'string' || args.summary.trim().length === 0) throw argError('materials_submit 需要非空 summary');
+  const expectedRevision = requireExpectedRevision(args.expectedRevision);
+  const summary = args.summary.trim();
+  const requestId = typeof args.requestId === 'string' && args.requestId.length > 0 ? args.requestId : null;
+  const stage = args.stage;
+  const runId = await resolveRunId(ws, args.run, actor, { allowOmit: true });
+  const rec = await loadRunForRead(ws, runId, { validate: null });
+  if (rec.v1) throw new MaterialsError('LEGACY_RUN_READ_ONLY', { message: `v1 run ${runId} 只读；写操作请先 materials migrate --run ${runId}`, details: { runId } });
+  const runDir = rec.runDir;
+  const layout = rec.layout;
+  let requirement = rec.requirement;
+
+  // ---------------- Phase 0: recover + guards (lock) ----------------
+  const pre = await withRunLock(runDir, async (lease) => {
+    await assertLeaseOwned(lease);
+    const rr = await recoverRunLocked({ workspace: ws, runDir, layout, requirement, clock });
+    let state = rr.state;
+    const ctx = await loadCtx(ws, runDir, requirement);
+    requirement = ctx.requirement;
+    const workflow = ctx.workflow;
+    const preset = ctx.preset;
+    assertActiveOwner(state, actor);
+    const stageDef = stageDefOf(workflow, stage);
+    if (!stageDef) throw argError(`流程中没有阶段 ${stage}`, { stage, stages: (workflow?.stages ?? []).map((s) => s.id) });
+    let subjectDigest = null;
+    if (requestId) {
+      const declared = resolveDeclaredArtifacts(stageDef, requirement).map((a) => a.path);
+      subjectDigest = idempotencySubjectDigest({ stage, artifacts: declared, summary });
+      const stored = await checkIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest });
+      if (stored) return { replayed: { ...stored.result, replayed: true } };
+    }
+    throwStale(state, expectedRevision);
+    const cur = currentStage(state);
+    if (!cur || cur.id !== stage) throwStageMismatch(state, stage);
+    if (stageDef.kind === 'approval') throw new MaterialsError('APPROVAL_REQUIRED', { message: `阶段 ${stage} 是审批门（gate=${stageDef.gate}），只能用 materials_approve 推进；materials_submit 不能跳过审批` });
+    if (stageDef.kind === 'builtin-intake') throw new MaterialsError('NOT_SUBMITTABLE', { message: 'intake 阶段由 start 完成，不可提交' });
+    if (state.reconfirm) throw new MaterialsError('RECONFIRM_REQUIRED', { message: `存在待重确认变更（${state.reconfirm.reason}）：先 materials_approve(gate=change)；materials_submit 在确认前不推进`, details: { reconfirm: state.reconfirm } });
+    if (stageDef.kind === 'builtin-publish') return { publish: true, state, workflow, preset, requirement, subjectDigest };
+    return { state, workflow, preset, requirement, stageDef, subjectDigest, declared: resolveDeclaredArtifacts(stageDef, requirement) };
+  }, { purpose: 'submit-pre', clock, ...(opts.lockOptions ?? {}) });
+  if (pre.replayed) return pre.replayed;
+  if (pre.publish) {
+    return performPublishRetry({ workspace: ws, runDir, layout, actor, stage, expectedRevision, summary, requestId, clock, runId });
+  }
+
+  // ---------------- Phase A: hash declared artifacts (no lock) ----------------
+  const obsA = await observeArtifacts(runDir, pre.declared);
+
+  // ---------------- Phase B: authoritative evaluation + commit (lock) ----------------
+  return withRunLock(runDir, async (lease) => {
+    const now = nowIso(clock);
+    await assertLeaseOwned(lease);
+    const rr = await recoverRunLocked({ workspace: ws, runDir, layout, requirement, clock });
+    let state = rr.state;
+    const ctx = await loadCtx(ws, runDir, requirement);
+    const reqNow = ctx.requirement;
+    const workflow = ctx.workflow;
+    const preset = ctx.preset;
+    const stageDef = stageDefOf(workflow, stage);
+    assertActiveOwner(state, actor);
+    let subjectDigest = null;
+    if (requestId) {
+      subjectDigest = idempotencySubjectDigest({ stage, artifacts: pre.declared.map((a) => a.path), summary });
+      const stored = await checkIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest });
+      if (stored) return { ...stored.result, replayed: true };
+    }
+    throwStale(state, expectedRevision);
+    const cur = currentStage(state);
+    if (!cur || cur.id !== stage) throwStageMismatch(state, stage);
+    if (stageDef.kind === 'approval') throw new MaterialsError('APPROVAL_REQUIRED', { message: `阶段 ${stage} 是审批门（gate=${stageDef.gate}），只能用 materials_approve 推进` });
+    if (stageDef.kind === 'builtin-intake') throw new MaterialsError('NOT_SUBMITTABLE', { message: 'intake 阶段由 start 完成，不可提交' });
+    if (state.reconfirm) throw new MaterialsError('RECONFIRM_REQUIRED', { message: `存在待重确认变更（${state.reconfirm.reason}）：先 materials_approve(gate=change)`, details: { reconfirm: state.reconfirm } });
+    if (stageDef.kind === 'builtin-publish') {
+      // Only reachable if the stage changed without a revision change (should not happen); fail safely.
+      throw new MaterialsError('STALE_STATE', { message: '阶段在提交期间变化为 publish，请重新 status 后重试', details: { expectedRevision, actualRevision: state.revision, currentStage: cur.id } });
+    }
+    const hooks = evidenceHooks({ workspace: ws, runDir, layout, requirement: reqNow, clock });
+    const declaredNow = resolveDeclaredArtifacts(stageDef, reqNow);
+    const obsB = await observeArtifacts(runDir, declaredNow);
+    const diffs = artifactDiff(obsA.list, obsB.list);
+
+    // Evaluate all gates against the authoritative snapshot (manifest recomputed here).
+    const evRes = await evaluateChecks({
+      workspace: ws, runDir, state, stage: state.stages[state.currentStageIndex], stageDef,
+      requirement: reqNow, workflow, preset, layout,
+      artifacts: obsB.list, artifactObs: obsB.obs, clock,
+    });
+    let results = evRes.results;
+    let artifactChanged = false;
+    if (diffs.length > 0) {
+      artifactChanged = true;
+      results = [...results, {
+        schemaVersion: 2,
+        kind: 'materials-workflow/check',
+        checkId: `VG-${stage.id}-${String(results.length + 1).padStart(2, '0')}`,
+        stageId: stage.id,
+        type: 'artifact-stability',
+        ok: false,
+        detail: `声明产物在锁外检查与锁内权威判定之间发生变化：${diffs.map((d) => d.path).join(', ')}`,
+        scope: { examined: diffs.length, changed: diffs.map((d) => d.path) },
+        failures: [{ code: 'ARTIFACT_CHANGED_DURING_SUBMIT', message: '声明产物在提交期间发生变化，请重新提交（需重新读取 revision）' }],
+        provenance: 'engine-verified',
+        at: now,
+        durationMs: 0,
+      }];
+    }
+    const failedChecks = results.filter((r) => !r.ok);
+    const ok = failedChecks.length === 0;
+    const nextState = deepClone(state);
+    const stageRec = nextState.stages[nextState.currentStageIndex];
+    stageRec.attempts += 1;
+    stageRec.lastChecks = results;
+    stageRec.lastSummary = summary;
+
+    if (!ok) {
+      // ---------------- failure attempt (revision +1, attempts+1) ----------------
+      stageRec.lastOutcome = 'failed';
+      const code = artifactChanged ? 'ARTIFACT_CHANGED_DURING_SUBMIT' : (firstFailureCode(results) ?? 'CHECK_FAILED');
+      const events = [{ type: 'stage/failed', runId, revision: state.revision + 1, stageId: stage, code, failureCodes: failedChecks.flatMap((c) => (c.failures ?? []).map((f) => f.code ?? c.code ?? 'CHECK_FAILED')), summary }];
+      if (stageDef.kind === 'verify') {
+        const staleIds = [...new Set(results.flatMap((r) => (r.failures ?? []).filter((f) => f.code === 'VERIFY_SUBJECT_STALE' && typeof f.ref === 'string').map((f) => f.ref)))];
+        if (staleIds.length > 0) {
+          await assertLeaseOwned(lease);
+          const reopened = await reopenVerifyTasks({ runDir, runId: state.runId, ids: staleIds, now });
+          if (reopened.changed) {
+            nextState.dataRevisions.board = reopened.board.revision;
+            events.push({ type: 'verify/reopened', runId, revision: state.revision + 1, taskIds: staleIds, reason: 'subject-stale' });
+          }
+        }
+      }
+      nextState.revision = state.revision + 1;
+      nextState.updatedAt = now;
+      nextState.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+      const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: false, stage, runId, code, revision: nextState.revision, replayed: false }, at: now }) : null;
+      await assertLeaseOwned(lease);
+      const commitRes = await commit(runDir, {
+        kind: 'stage', newState: nextState, events, clock,
+        ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),
+        rebuildEvidence: hooks.rebuildEvidence,
+        upsertIdempotency: hooks.upsertIdempotency,
+      });
+      try {
+        await recordCheckAttempts(runDir, { stageId: stage, stageKind: stageDef.kind, attempt: stageRec.attempts, outcome: 'failed', summary, checks: results, at: now, txId: commitRes.txId });
+      } catch { /* audit best-effort */ }
+      const view = await buildStatusView({ workspace: ws, runDir, state: nextState, requirement: reqNow, workflow, preset, layout, clock });
+      const result = { ok: false, stage, runId, code, failedChecks, checks: results, revision: nextState.revision, replayed: false, view, next: view.next, text: submitText({ ok: false, stage, code, failedChecks, revision: nextState.revision, view }) };
+      await finalizeIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest, result, at: now });
+      return result;
+    }
+
+    // ---------------- success: record attempt + advance ----------------
+    stageRec.lastOutcome = 'passed';
+    const stateArtifacts = obsB.list.filter((a) => a.exists && a.isFile).map((a) => ({ path: a.path, bytes: a.bytes, sha256: a.sha256 }));
+    const events = [{ type: 'stage/completed', runId, revision: state.revision + 1, stageId: stage, summary }];
+    if (stageDef.kind === 'verify') {
+      const board = await readBoard(runDir, { runId: state.runId });
+      const aggregate = await buildVerificationAggregate({ runDir, state, workflow, requirement: reqNow, board, now });
+      const written = await writeVerificationAggregate({ runDir, aggregate });
+      stateArtifacts.push({ path: '40_verify/report.json', bytes: written.bytes, sha256: written.sha256 });
+      events.push({ type: 'verification/completed', runId, revision: state.revision + 1, tasks: aggregate.report.tasks.map((t) => t.id), reportSha256: written.sha256 });
+    }
+    stageRec.artifacts = stateArtifacts;
+    // Advance to the next stage, then auto-approve policy stages (§5.9.2).
+    let working = advanceState(nextState, { now, workflow }).state;
+    const policyRes = await applyPolicyApprovals({ state: working, workflow, preset, requirement: reqNow, runDir, layout, now });
+    working = policyRes.state;
+    if (policyRes.records.length > 0) {
+      events.push({ type: 'approval/policy', runId, revision: state.revision + 1, records: policyRes.records.map((r) => ({ id: r.id, stageId: r.stageId, gate: r.gate, decision: r.decision })) });
+    }
+    // Entering verify: materialize VT tasks (idempotent) + briefings.
+    let curAfter = currentStage(working);
+    if (curAfter?.kind === 'verify') {
+      const mat = await materializeVerifyTasks({ runDir, runId: state.runId, workflow, now });
+      if (mat.changed) {
+        working.dataRevisions.board = mat.board.revision;
+        await writeVerifyBriefings({ runDir, state: working, workflow, requirement: reqNow, board: mat.board });
+        events.push({ type: 'verify/materialized', runId, revision: state.revision + 1, taskIds: mat.added.map((t) => t.id) });
+      } else {
+        working.dataRevisions.board = mat.board.revision ?? working.dataRevisions.board;
+      }
+    }
+    curAfter = currentStage(working);
+    const autoPublish = curAfter?.kind === 'builtin-publish';
+    working.revision = state.revision + 1;
+    working.updatedAt = now;
+    working.dataRevisions = { ...working.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+    const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage, runId, revision: working.revision, replayed: false, autoPublish }, at: now }) : null;
+    await assertLeaseOwned(lease);
+    const commitRes = await commit(runDir, {
+      kind: 'stage', newState: working, events, clock,
+      ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),
+      rebuildEvidence: hooks.rebuildEvidence,
+      upsertIdempotency: hooks.upsertIdempotency,
+    });
+    try {
+      await recordCheckAttempts(runDir, { stageId: stage, stageKind: stageDef.kind, attempt: stageRec.attempts, outcome: 'passed', summary, checks: results, at: now, txId: commitRes.txId });
+    } catch { /* audit best-effort */ }
+
+    let finalState = working;
+    let publishOutcome = null;
+    if (autoPublish) {
+      // Waived/none flow: the engine publishes in the same call, as its own
+      // single publish transaction (§6.1.1 免审批流程; §5.9.2). The submit
+      // commit (+1) is followed by publishCommit (+1).
+      await assertLeaseOwned(lease);
+      const pub = await publishCommit({
+        workspace: ws, runDir, layout, state: working, requirement: reqNow, workflow,
+        approvalRecord: null, existingApproval: null, waived: true, now, clock,
+        lease,
+        idempotency: requestId ? { requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage: 'publish', runId, revision: working.revision + 1, replayed: false } } : null,
+      });
+      if (pub.ok) {
+        finalState = pub.state;
+        publishOutcome = { ok: true, revision: finalState.revision, deliverable: finalState.deliverable, outcome: finalState.outcome };
+      } else {
+        const code = pub.code ?? 'PUBLISH_FAILED';
+        const failures = pub.failures ?? [{ code, message: code }];
+        await assertLeaseOwned(lease);
+        const ao = await commitApproveOnly({ workspace: ws, runDir, layout, state: working, requirement: reqNow, workflow, approvalRecord: null, existingApproval: null, code, failures, now, clock, requestId, subjectDigest, stageId: stage, result: { ok: false, stage: 'publish', runId, revision: working.revision + 1, code, replayed: false }, evidenceHooks: hooks });
+        finalState = ao.state;
+        publishOutcome = { ok: false, code, revision: finalState.revision, failedChecks: finalState.stages[finalState.currentStageIndex]?.lastChecks ?? [] };
+      }
+    }
+    const view = await buildStatusView({ workspace: ws, runDir, state: finalState, requirement: reqNow, workflow, preset, layout, clock });
+    const okFinal = !publishOutcome || publishOutcome.ok;
+    const result = {
+      ok: okFinal,
+      stage,
+      runId,
+      revision: finalState.revision,
+      status: finalState.status,
+      checks: results,
+      ...(publishOutcome && !publishOutcome.ok ? { code: publishOutcome.code, failedChecks: publishOutcome.failedChecks } : {}),
+      ...(autoPublish ? { publish: publishOutcome } : {}),
+      replayed: false,
+      view,
+      next: view.next,
+      text: okFinal
+        ? `阶段 ${stage} 提交成功（revision=${finalState.revision}）；${finalState.status === 'completed' ? `已完成并发布：deliverables/${runId}/${reqNow.deliverable.file}` : `当前阶段 ${view.currentStage?.id}${view.next ? `；下一步 ${view.next.tool}` : ''}`}`
+        : `阶段 ${stage} 已提交，但发布失败（code=${publishOutcome.code}，revision=${finalState.revision}）；批准保留，可修复后 materials_submit(stage:'publish') 重试`,
+    };
+    await finalizeIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest, result, at: now });
+    return result;
+  }, { purpose: 'submit', clock, ...(opts.lockOptions ?? {}) });
+}
+
+export { publishStageIndex, hashFile };

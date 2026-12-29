@@ -46,6 +46,32 @@ jobs:
       - name: Syntax and manifest validation
         run: |
           node --check index.js
-          node --check engine.js
-          node --check tests/engine.test.mjs
           node -e "const fs=require('node:fs');const files=['package.json','workflows/materials.json','templates/requirements/minimal.json','templates/requirements/course-handbook.json','locale/en.json','locale/zh.json'];for(const f of files){JSON.parse(fs.readFileSync(f,'utf8'))}console.log('JSON OK:',files.length)"
+          find src scripts tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          echo "SYNTAX OK"
+
+  definitions:
+    name: definitions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate built-in definitions and templates
+        run: npm run definitions:validate
+
+  formal:
+    name: formal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Run TLA+ model checking (2 positive, 3 negative controls)
+        run: npm run formal

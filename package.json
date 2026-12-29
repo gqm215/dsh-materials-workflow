@@ -1,6 +1,6 @@
 {
   "name": "dsh-materials-workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Code-enforced materials-refinement workflow for DSH: frozen sources, stage gates, hashed evidence and human approval.",
   "license": "MIT",
   "homepage": "https://github.com/gqm215/dsh-materials-workflow#readme",
@@ -36,7 +36,14 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test tests/engine.test.mjs"
+    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/engine.test.mjs\"",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "definitions:validate": "node scripts/validate-definitions.mjs",
+    "formal": "node scripts/formal.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "dsh": "^0.4.0-rc.1"
   },
   "keywords": [
     "dsh",
