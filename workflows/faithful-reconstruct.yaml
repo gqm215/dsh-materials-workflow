@@ -1,0 +1,248 @@
+schemaVersion: 2
+kind: materials-workflow/workflow
+id: faithful-reconstruct
+version: 0.2.0
+title: PPT/讲义 → 原汁原味教材
+description: >-
+  忠实重建流程：至少一个 .pptx 来源，按幻灯片大纲逐页重建为教材，保留原图/表格/公式，
+  默认 LaTeX PDF（--format md 走内置 Markdown 退路）。allowedModes 仅 faithful；
+  可用算子 [understand, organize, induce, refine]（induce 仅可做有据的跨页归纳，--ops 可显式选入）。
+commands:
+  - faithful-reconstruct
+defaultPreset: ppt2book
+allowedModes: [faithful]
+operators:
+  available: [understand, organize, induce, refine]
+  order: [understand, organize, induce, refine]
+  stagePlan:
+    extract-outline: [understand, organize]
+    plan: [organize, refine]
+    write: [understand, organize, refine]
+units:
+  - type: file
+    idPrefix: SRC
+    key: file
+    enumerator: manifest-files
+    required: true
+  - type: slide
+    idPrefix: SL
+    key: slide
+    enumerator: pptx-slides
+    required: true
+    sourceFilter:
+      extensions: [pptx]
+  - type: image
+    idPrefix: IMG
+    key: image
+    enumerator: pptx-images
+    required: false
+    placementCheck: true
+    sourceFilter:
+      extensions: [pptx]
+ledger:
+  coverage:
+    allowGaps: true
+    allowExcluded: true
+    exclusionReasons: [duplicate, out-of-scope, obsolete, unreadable, user-excluded, unit-vanished]
+    failOnUncertain: false
+authority:
+  order: manifest
+  rule: earlier-wins
+rubric: rubric-textbook-v1
+budget:
+  maxWallMs: 14400000
+  maxSubagents: 6
+  longRunning: true
+concurrency:
+  shardSize: 20
+  maxSubagents: 6
+render:
+  pdf: latex
+  md:
+    name: ppt2book
+  adapters:
+    pdf: latex
+    md: builtin
+    docx: office
+    pptx: office
+    html: builtin
+  latex:
+    engine: xelatex
+    passes: 2
+templates:
+  default: ppt2book
+verification:
+  criticalDomains: [claims, coverage, traceability, citations, clean-deliverable, source-integrity]
+  rubric: rubric-textbook-v1
+  tasks:
+    - id: critical-audit
+      title: 幻灯片忠实重建与图文归属审计
+      role: verifier
+      covers: [claims, coverage, traceability, citations, clean-deliverable, source-integrity]
+      instructions: |
+        独立核验（不得修改生产文件）：
+        1) 逐页核对 slide 单元与 15_outline/outline.json 的 section 归属、30_draft/textbook.md 章节、最终 PDF 文本层三者对应；每页有归属或列入 unplaced（对应 excluded/failed + gap）。
+        2) 核对原文忠实：关键事实/公式/表格/图注有来源锚点，无源外事实、无「模型推断」冒充原文；讲义等非 pptx 来源也被覆盖。
+        3) 核对 image 单元（IMG-*）：30_draft/image-map.json 每张图恰好一条放置记录；asset 哈希 == original 或 redraw.sha256；imageMode=original 时不得出现 redraw；未放置 image 必须有 excluded/failed + gap。
+        4) 核对 claims/conflicts：claims-sources、triangulation（faithful 下有据归纳 ≥2 源）、conflicts-adjudicated；none 引用策略下成稿无 [n]/参考文献/来源锚点，.tex 与侧车双扫无 [[mw:…]] 残留。
+        5) 核对 traceability 与验收 A# 结论、render.json/final-map.json/候选哈希一致；source-integrity 未被改增删。
+        每项给出 scope（checked > 0、roots 非空）、findings 与 verdict；报告写入 40_verify/verifications/<taskId>.json。
+    - id: rubric-review
+      title: 教材成稿质量 rubric 评审
+      role: reviewer
+      covers: [rubric]
+      instructions: |
+        使用 rubric-textbook-v1（base-v1 + ppt2book overrides）逐维打分（1–5）：
+        structure（重点：幻灯结构对应、章节与幻灯片顺序一致）、completeness（重点：图文对应、每页/每图有归属）、
+        accuracy（重点：原文忠实、无源外事实）、language、accessibility、clarity、lookup。
+        逐维给出分数与证据定位，列出 findings；核对 depth=standard、granularity=detailed 是否符合声明；
+        weightedAverage 由引擎重算，verdict 与阈值一致。报告写入 40_verify/verifications/<taskId>.json。
+stages:
+  - id: intake
+    kind: builtin-intake
+    title: 来源冻结、内置 pptx 提取与单元枚举
+  - id: confirm-requirement
+    kind: approval
+    title: 需求确认门
+    gate: requirement
+    confirms: [requirement]
+    policy: human
+    onReject: {action: stay}
+    question: 请确认需求单（faithful 模式、来源幻灯片、结构按幻灯片大纲自动生成、图片策略 imageMode、验收标准）是否正确？
+  - id: extract-outline
+    kind: work
+    title: 提取与大纲
+    allowDynamicArtifacts: true
+    artifacts:
+      - 10_brief/brief.md
+      - 15_outline/outline.json
+    checks:
+      - type: extraction-complete
+      - type: outline-valid
+        file: 15_outline/outline.json
+        units: [slide]
+      - type: min-chars
+        file: 10_brief/brief.md
+        min: 150
+    operators: [understand, organize]
+    instructions: |
+      目标：{{title}}（run {{runId}}）。来源目录 {{sourcesDir}}；本流程要求至少一个 .pptx 来源（.ppt 需先另存为 pptx）。
+      规范提取幻灯片（标题/正文/备注/表格/图片），技能提取补充讲义（pdf/docx 等）。
+      在 15_outline/outline.json 生成 sections（sectionId S1…、title、slideNos、sourceRefs）：
+      每张 slide 恰好归入一个 section 或列入 unplaced（须对应 excluded/failed 单元或 gap），顺序与幻灯片序一致，附录可置后。
+      在 10_brief/brief.md 写清教材目标、章节映射思路、图片策略（imageMode 默认 original）与缺口。
+      本阶段算子：{{operatorList}}。
+  - id: plan
+    kind: work
+    title: 教材计划与 WBS
+    produces: plan
+    artifacts:
+      - 25_plan/plan.md
+    checks:
+      - type: plan-board
+      - type: min-chars
+        file: 25_plan/plan.md
+        min: 150
+    operators: [organize, refine]
+    instructions: |
+      目标：{{title}}。在 25_plan/plan.md 写清：章节与 slide 映射（S# ↔ SL-*）、图片放置策略（original 原图保留对照，redraw 需对比件）、
+      公式/表格/代码等特殊内容处理、缺口处理与验证安排；经 materials_task create 建立 WBS 并声明 outputContract。
+      计划将由人工确认后方可进入正文撰写。
+  - id: confirm-plan
+    kind: approval
+    title: 计划确认门
+    gate: plan
+    confirms: [plan]
+    policy: human
+    onReject: {action: reopen, stage: plan}
+    contextArtifacts:
+      - 25_plan/plan.md
+      - 15_outline/outline.json
+    question: 请确认教材章节与幻灯片映射、图片策略、WBS 与验证安排是否可行？驳回将回到计划阶段重做。
+  - id: write
+    kind: work
+    title: 教材正文与主张台账
+    artifacts:
+      - 30_draft/textbook.md
+      - 30_draft/traceability.json
+      - 30_draft/image-map.json
+      - 20_corpus/claims.jsonl
+      - 20_corpus/conflicts.jsonl
+    checks:
+      - type: min-chars
+        file: 30_draft/textbook.md
+        requirementField: deliverable.minChars
+      - type: internal-markers-valid
+        file: 30_draft/textbook.md
+      - type: forbidden-patterns
+        file: 30_draft/textbook.md
+      - type: claims-sources
+        file: 20_corpus/claims.jsonl
+      - type: triangulation
+        file: 20_corpus/claims.jsonl
+      - type: conflicts-adjudicated
+        file: 20_corpus/conflicts.jsonl
+        allowEmpty: true
+      - type: coverage-complete
+      - type: image-placement
+        file: 30_draft/image-map.json
+        units: [image]
+      - type: traceability-valid
+        file: 30_draft/traceability.json
+      - type: tasks-complete
+    operators: [understand, organize, refine]
+    instructions: |
+      目标：{{title}}。按幻灯片大纲逐章撰写 30_draft/textbook.md（深度 {{depth}}，细度 {{granularity}}），
+      忠实保留原文内容、公式、表格、图注与备注要点；不得引入源外事实，不冒充原文。
+      结构 S# 以 15_outline/outline.json 大纲章节为准（{{structure}}）；教科书正文可使用 [[mw:src/S#anchor]]/[[mw:claim/C#]] 标记（渲染时清除，citationPolicy=none 成稿不得残留）。
+      30_draft/image-map.json 为每个 IMG 写恰好一条放置记录（unitId、slideNo、imageIndex、placement、mode、asset、original、redraw?、annotation?）。
+      同步维护 claims.jsonl、conflicts.jsonl、30_draft/traceability.json 与覆盖账本（缺失 slide/image 须有 excluded/failed + gap）。
+  - id: render
+    kind: render
+    title: LaTeX/Office 渲染候选
+    artifacts:
+      - "{{candidate}}"
+      - 50_final/build/textbook.tex
+      - 50_final/final-map.json
+    checks:
+      - type: render-record-valid
+      - type: final-map-valid
+      - type: key-claim-locations
+      - type: clean-deliverable
+      - type: citation-policy
+      - type: traceability-final
+      - type: image-placement
+        file: 30_draft/image-map.json
+        units: [image]
+    instructions: |
+      目标：{{title}}。默认 PDF 走 LaTeX：引擎复制模板与提取图片到 50_final/build/assets/，
+      agent 写 50_final/build/textbook.tex（ctex/xeCJK + 标题/章节/图片，正文即成稿，禁止内部标记与旧锚点）与 50_final/final-map.json；
+      xelatex 由引擎运行（passes 默认 2，SOURCE_DATE_EPOCH=createdAt），失败不产候选。
+      --format md 时走内置 Markdown（不编译 LaTeX、不需 xelatex），由引擎生成 final-map 与交付件。
+      成稿不得含内部标记；citationPolicy=none 时无 [n]/参考文献/来源锚点；final-map 覆盖全部 key claims 与 A#，excerpt ≥16 字且可定位。
+  - id: verify
+    kind: verify
+    title: 独立验证
+    checks:
+      - type: verification-complete
+    instructions: |
+      进入独立验证：非 owner 会话的验证者执行 VT 任务。
+      critical-audit 覆盖六关键域（含 outline-valid 逐页归属、image-placement 每图放置、原文忠实、none 策略 clean）；
+      rubric-review 按 rubric-textbook-v1 评分并核对 depth/granularity 与幻灯结构对应/原文忠实/图文对应。
+      验证者不得修改生产文件；存在 open blocking/major、verdict=revise、关键结论/验收缺 verdict 或 rubric 不达阈值时 verify 不能通过。
+  - id: approval
+    kind: approval
+    title: 最终确认门
+    gate: final
+    confirms: [final]
+    policy: human
+    onReject: {action: reopen, stage: write}
+    contextArtifacts:
+      - "{{candidate}}"
+      - 40_verify/report.json
+      - 50_final/traceability.json
+      - 30_draft/image-map.json
+    question: 请确认教材成稿（PDF/Markdown）、逐页/逐图归属、独立验证结论、未达成验收与缺口披露后再批准发布。驳回将回到 write 阶段重写并重新验证。
+  - id: publish
+    kind: builtin-publish
+    title: 发布 PDF 与证据封存

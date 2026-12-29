@@ -1,0 +1,25 @@
+schemaVersion: 2
+kind: materials-workflow/rubric
+id: rubric-expand-v1
+version: 1.0.0
+title: 拓展简报质量 rubric（expand-brief）
+description: base-v1 + expand-brief overrides；accessibility 0.13、lookup 0.15、accuracy 0.22，minDim 3、加权 ≥3.8、blocking 0。
+extends: base-v1
+overrides:
+  weights:
+    structure: 0.12
+    completeness: 0.15
+    accuracy: 0.22
+    language: 0.10
+    accessibility: 0.13
+    clarity: 0.13
+    lookup: 0.15
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    accuracy: 外部补充必须有 URL 与 accessedAt；不得把外部资料伪装成来源事实
+    accessibility: 拓展知识应有助理解与迁移；前沿与争议区分事实/推断
+    lookup: 延伸阅读与主题索引可检索，链接可核验

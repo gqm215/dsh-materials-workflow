@@ -1,0 +1,65 @@
+schemaVersion: 2
+kind: materials-workflow/preset
+id: expand-brief
+version: 0.2.0
+title: 拓展简报
+description: >-
+  在来源基础上拓展：主题概览、核心概念、拓展知识、应用与案例、前沿与争议、延伸阅读。
+  默认 mode=expand；「外部补充」必须带 URL + accessedAt；默认 md，引用策略 references。
+workflow: general-refine
+commands:
+  - expand-brief
+modes: [expand]
+formats: [md, docx, html]
+defaults:
+  mode: expand
+  operations: [understand, organize, expand, digest, explain]
+  deliverable:
+    format: md
+    structure: [主题概览, 核心概念, 拓展知识, 应用与案例, 前沿与争议, 延伸阅读]
+    minChars: 1500
+    minBytes: 1024
+    citationPolicy: references
+  sources:
+    dirs: [sources]
+  acceptance:
+    - 主题概览与核心概念基于来源，准确清晰
+    - 拓展知识、应用与案例标注「外部补充」并附 URL 与 accessedAt
+    - 前沿与争议区分来源事实与模型推断/示例
+    - 延伸阅读列出可核验的外部资料链接
+  audience: ""
+  language: zh-CN
+  depth: standard
+  granularity: standard
+parameters:
+  depth:
+    type: enum
+    values: [overview, standard, deep]
+    default: standard
+    description: 讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）
+  granularity:
+    type: enum
+    values: [brief, standard, detailed]
+    default: standard
+    description: 展开细度（brief 要点式 / standard 小节+段落+例子 / detailed 逐条展开、对照表、完整例题/自测）
+template:
+  name: expand-brief
+rubric: rubric-expand-v1
+rubricOverrides:
+  weights:
+    structure: 0.12
+    completeness: 0.15
+    accuracy: 0.22
+    language: 0.10
+    accessibility: 0.13
+    clarity: 0.13
+    lookup: 0.15
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    accuracy: 外部补充必须有 URL 与 accessedAt；不得把外部资料伪装成来源事实
+    accessibility: 拓展知识应有助理解与迁移，前沿与争议区分事实/推断
+externalLinks: forbid

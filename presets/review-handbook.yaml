@@ -1,0 +1,66 @@
+schemaVersion: 2
+kind: materials-workflow/preset
+id: review-handbook
+version: 0.2.0
+title: 复习手册/讲解
+description: >-
+  复习手册/分层讲解：学习目标、知识地图、核心概念、例题讲解、易错点、自测题。
+  默认 synthesize、md、深度 deep、细度 detailed；citationPolicy none、externalLinks forbid。
+workflow: review-guide
+commands:
+  - review-handbook
+modes: [faithful, synthesize]
+formats: [md, docx, html, pdf]
+defaults:
+  mode: synthesize
+  operations: [understand, organize, induce, digest, explain, refine]
+  deliverable:
+    format: md
+    structure: [学习目标, 知识地图, 核心概念, 例题讲解, 易错点, 自测题]
+    minChars: 3000
+    minBytes: 2048
+    citationPolicy: none
+  sources:
+    dirs: [sources]
+  acceptance:
+    - 学习目标与知识地图清晰，章节结构完整
+    - 核心概念准确、分层讲解深入浅出
+    - 例题讲解含步骤与易错点分析，答案正确可复核
+    - 自测题附答案与解析，覆盖核心考点
+    - 成稿无内部标记与引用痕迹
+  audience: ""
+  language: zh-CN
+  depth: deep
+  granularity: detailed
+parameters:
+  depth:
+    type: enum
+    values: [overview, standard, deep]
+    default: deep
+    description: 讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）
+  granularity:
+    type: enum
+    values: [brief, standard, detailed]
+    default: detailed
+    description: 展开细度（brief 要点式 / standard 小节+段落+例子 / detailed 逐条展开、对照表、完整例题/自测）
+template:
+  name: review-handbook
+rubric: rubric-review-v1
+rubricOverrides:
+  weights:
+    structure: 0.15
+    completeness: 0.20
+    accuracy: 0.20
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.10
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    completeness: 覆盖全部来源、考点与验收标准，例题/自测齐全
+    accessibility: 分层讲解、深入浅出，难度匹配 depth
+externalLinks: forbid

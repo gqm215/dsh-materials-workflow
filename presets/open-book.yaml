@@ -1,0 +1,134 @@
+schemaVersion: 2
+kind: materials-workflow/preset
+id: open-book
+version: 0.2.0
+title: 开卷资料
+description: >-
+  开卷考场可用的完整资料（教材、笔记融合体）：结构严整、体系完整、讲解深入浅出、便于检索。
+  默认 html（单文件、离线、无 script）；formats: html/md/docx/pdf（docx/pdf 走 Office，预检要求 office present；pptx 不支持）。
+  参数化：questionTypes（题型）、toc（目录→deliverable.structure）、workDir/deliverablesDir/evidenceDir（目录，§4.1 校验）。
+  citationPolicy none；externalLinks allow（仅「延伸阅读」普通 http(s) URL，不计引用、不得与锚点/引用混用）。
+  归档用户原始提示词逐字原文（prompt，哈希 2119bad7…b69f）与参数化版本（promptParameterized，{{workDir}} 运行期替换为需求 directories.work）。
+  原提示词中的 D:\ 示例路径仅为用户本机原始示例，不是默认目录；默认工作目录仍为 _dsh。
+workflow: review-guide
+commands:
+  - open-book
+modes: [faithful, synthesize]
+formats: [html, md, docx, pdf]
+defaults:
+  mode: synthesize
+  operations: [understand, organize, induce, digest, explain, refine]
+  deliverable:
+    format: html
+    structure: [开卷使用说明与检索策略, 知识地图与目录, 核心概念与公式速查, 分题型答题模板, 典型例题与解析, 易错点与辨析, 开卷自测与答案]
+    minChars: 3000
+    minBytes: 4096
+    citationPolicy: none
+  sources:
+    dirs: [sources]
+  acceptance:
+    - 按 questionTypes 覆盖全部题型并给出答题模板
+    - 目录/速查可快速定位全部核心概念与公式（易查性）
+    - 例题与自测题附答案和解析且正确
+    - 严格按目录结构组织，无内部标记与引用痕迹
+  audience: ""
+  language: zh-CN
+  depth: standard
+  granularity: detailed
+parameters:
+  depth:
+    type: enum
+    values: [overview, standard, deep]
+    default: standard
+    description: 讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）
+  granularity:
+    type: enum
+    values: [brief, standard, detailed]
+    default: detailed
+    description: 展开细度（用户原文「粒度细一点/展开一点」映射为 detailed）
+  questionTypes:
+    type: list
+    itemType: enum
+    values: [choice, fill, judge, short-answer]
+    default: [choice, fill, judge, short-answer]
+    min: 1
+    description: 题型（选择 choice / 填空 fill / 判断 judge / 简答 short-answer，非空子集；每类至少 1 个答题模板与 1 个例题）
+  toc:
+    type: list
+    target: deliverable.structure
+    default: [开卷使用说明与检索策略, 知识地图与目录, 核心概念与公式速查, 分题型答题模板, 典型例题与解析, 易错点与辨析, 开卷自测与答案]
+    min: 1
+    description: 目录（章节列表）；等价于 --structure，同时给出且不一致时 CONFLICTING_FIELDS
+  workDir:
+    type: string
+    target: directories.work
+    default: _dsh
+    pattern: '^(?!.*(^|/)\.\.?(/|$))[^/\\]+(?:/[^/\\]+)*$'
+    description: 工作目录（默认 _dsh；映射 directories.work，§4.1 互斥校验；不得为绝对路径或含 ..）
+  deliverablesDir:
+    type: string
+    target: directories.deliverables
+    default: deliverables/<req-id>
+    pattern: '^(?!.*(^|/)\.\.?(/|$))[^/\\]+(?:/[^/\\]+)*$'
+    description: 最终交付目录（默认 deliverables/<req-id>；映射 directories.deliverables，§4.1 校验）
+  evidenceDir:
+    type: string
+    target: directories.evidence
+    default: evidence/<req-id>
+    pattern: '^(?!.*(^|/)\.\.?(/|$))[^/\\]+(?:/[^/\\]+)*$'
+    description: 证明包目录（默认 evidence/<req-id>；映射 directories.evidence，§4.1 校验）
+template:
+  name: open-book
+rubric: rubric-openbook-v1
+rubricOverrides:
+  weights:
+    structure: 0.12
+    completeness: 0.15
+    accuracy: 0.20
+    language: 0.08
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.20
+  thresholds:
+    minDimension: 3
+    weightedAverage: 4.0
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    completeness: 面面俱到又重点突出：覆盖全部来源、题型与验收标准，核心考点无遗漏
+    accuracy: 公式、例题答案与自测解析准确，与来源一致；示例须标注且可复核
+    clarity: 条分缕析：分层讲解、答题模板步骤化、好找又好学
+    lookup: 开卷资料核心：目录/速查可快速定位全部核心概念与公式（权重 0.20，不得低于 3 分）
+externalLinks: allow
+prompt: |
+  针对chatqwen的输出进行优化、扩充加深、完善、规整，要求结构严整，体系完全，内容完整准确全面，语言规范严谨，讲解深入浅出、条分缕析、便于理解，注意粒度细一点，展开一点
+
+  产出形成一整套开卷考场可实用的完整资料（类似于教材、笔记融合体，高度超过课件，比课件易学性强、更易懂，但涉及和保障到的深度更深，理解更透彻，讲解更全面）
+
+  题型:选择，填空，判断，简答
+
+  注意维护好目录
+  工作、中间产物："D:\网络空间安全 专业 课程体系\26秋 应用密码学\复习\_dsh"
+  其他目录、产物目录规范自建
+
+  开卷资料要齐全严整，核心在于复习时面面俱到不可能（因此资料跟要既面面俱到，又重点突出，既全面完整又高效易查），只能观其大略，考场上时间反而相对充裕（只是相对充裕）能够现学现卖，但得清晰既好找又好学（学不明白也有标准的实例去仿）
+promptParameterized: |
+  针对chatqwen的输出进行优化、扩充加深、完善、规整，要求结构严整，体系完全，内容完整准确全面，语言规范严谨，讲解深入浅出、条分缕析、便于理解，注意粒度细一点，展开一点
+
+  产出形成一整套开卷考场可实用的完整资料（类似于教材、笔记融合体，高度超过课件，比课件易学性强、更易懂，但涉及和保障到的深度更深，理解更透彻，讲解更全面）
+
+  题型:选择，填空，判断，简答
+
+  注意维护好目录
+  工作、中间产物："{{workDir}}"
+  其他目录、产物目录规范自建
+
+  开卷资料要齐全严整，核心在于复习时面面俱到不可能（因此资料跟要既面面俱到，又重点突出，既全面完整又高效易查），只能观其大略，考场上时间反而相对充裕（只是相对充裕）能够现学现卖，但得清晰既好找又好学（学不明白也有标准的实例去仿）
+promptSha256: 2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f
+promptParameterizedSha256: f1a09a86f77a7e99e84893bd54897a5d822e12d5b0559477a248a237bbf0360c
+promptSource: user-provided
+promptVersion: 1
+promptParameterization:
+  placeholder: "{{workDir}}"
+  originalExamplePath: 'D:\网络空间安全 专业 课程体系\26秋 应用密码学\复习\_dsh'
+  defaultWorkDir: _dsh

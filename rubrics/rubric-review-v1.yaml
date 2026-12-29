@@ -1,0 +1,26 @@
+schemaVersion: 2
+kind: materials-workflow/rubric
+id: rubric-review-v1
+version: 1.0.0
+title: 复习手册质量 rubric（review-handbook）
+description: base-v1 + review-handbook overrides；completeness 0.20、accuracy 0.20，minDim 3、加权 ≥3.8、blocking 0。
+extends: base-v1
+overrides:
+  weights:
+    structure: 0.15
+    completeness: 0.20
+    accuracy: 0.20
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.10
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    completeness: 覆盖全部来源、考点与验收标准；学习目标/知识地图/核心概念/例题讲解/易错点/自测题齐全
+    accuracy: 概念、例题答案与自测解析准确，与来源一致；构造示例标注为示例/模型推断
+    accessibility: 分层讲解、深入浅出，难度匹配 depth=deep
+    structure: 六段结构严格按需求结构组织，无跳级/重复
