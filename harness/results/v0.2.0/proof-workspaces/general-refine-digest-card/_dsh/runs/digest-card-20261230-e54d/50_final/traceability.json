@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/traceability",
+  "runId": "digest-card-20261230-e54d",
+  "rows": [
+    {
+      "id": "A1",
+      "kind": "acceptance",
+      "text": "核心结论精炼且每条有来源依据，不新增源外事实",
+      "artifact": "30_draft/draft.md",
+      "location": "## 核心结论",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C001"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 核心结论"
+      }
+    },
+    {
+      "id": "A2",
+      "kind": "acceptance",
+      "text": "关键要点覆盖全部验收标准与核心概念",
+      "artifact": "30_draft/draft.md",
+      "location": "## 关键要点",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C002"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 关键要点"
+      }
+    },
+    {
+      "id": "A3",
+      "kind": "acceptance",
+      "text": "依据与来源可追溯，引用编号与参考文献一致",
+      "artifact": "30_draft/draft.md",
+      "location": "## 依据与来源",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C003"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 依据与来源"
+      }
+    },
+    {
+      "id": "A4",
+      "kind": "acceptance",
+      "text": "适用边界、待确认事项与来源缺口已明确披露",
+      "artifact": "30_draft/draft.md",
+      "location": "## 适用边界与待确认",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C004"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 适用边界与待确认"
+      }
+    },
+    {
+      "id": "S1",
+      "kind": "structure",
+      "text": "核心结论",
+      "artifact": "30_draft/draft.md",
+      "location": "## 核心结论",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C001"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 核心结论"
+      }
+    },
+    {
+      "id": "S2",
+      "kind": "structure",
+      "text": "关键要点",
+      "artifact": "30_draft/draft.md",
+      "location": "## 关键要点",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C002"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 关键要点"
+      }
+    },
+    {
+      "id": "S3",
+      "kind": "structure",
+      "text": "依据与来源",
+      "artifact": "30_draft/draft.md",
+      "location": "## 依据与来源",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C003"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 依据与来源"
+      }
+    },
+    {
+      "id": "S4",
+      "kind": "structure",
+      "text": "适用边界与待确认",
+      "artifact": "30_draft/draft.md",
+      "location": "## 适用边界与待确认",
+      "evidence": [
+        {
+          "type": "claim",
+          "ref": "C004"
+        }
+      ],
+      "status": "met",
+      "final": {
+        "artifact": "deliverable.md",
+        "location": "## 适用边界与待确认"
+      }
+    }
+  ]
+}

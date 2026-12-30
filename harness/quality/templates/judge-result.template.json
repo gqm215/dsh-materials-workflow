@@ -1,0 +1,38 @@
+{
+  "_template": true,
+  "_note": "TEMPLATE ONLY — NOT A RESULT. Copy, fill with real model-judge scores (see judge-prompt.v1.md), and pass to run.mjs via --judge. Scores, hashes and model metadata must come from an actual independent judge run; never fabricate or hand-edit. verify.mjs rejects this template.",
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-judge-input",
+  "judge": {
+    "model": null,
+    "modelVersion": null,
+    "params": { "temperature": 0, "seed": 0 },
+    "promptId": "judge-prompt.v1",
+    "promptSha256": null,
+    "independent": true,
+    "producer": false,
+    "sessionId": null,
+    "completedAt": null
+  },
+  "artifacts": {
+    "<caseId>": { "artifactSha256": null, "proofSummarySha256": null, "path": "harness/quality/artifacts/v0.2.0/<caseId>/" },
+    "neg-boilerplate": { "artifactSha256": null, "proofSummarySha256": null, "path": "harness/quality/neg/boilerplate/" }
+  },
+  "results": [
+    {
+      "caseId": "<caseId>",
+      "scores": { "structure": null, "completeness": null, "accuracy": null, "language": null, "accessibility": null, "clarity": null, "lookup": null },
+      "blockingFindings": [],
+      "evidence": { "artifactSha256": null, "proofSummarySha256": null },
+      "notes": null
+    }
+  ],
+  "negControls": {
+    "boilerplate": {
+      "caseId": "neg-boilerplate",
+      "scores": { "structure": null, "completeness": null, "accuracy": null, "language": null, "accessibility": null, "clarity": null, "lookup": null },
+      "blockingFindings": [],
+      "notes": null
+    }
+  }
+}

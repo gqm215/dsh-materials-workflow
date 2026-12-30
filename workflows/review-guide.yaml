@@ -1,0 +1,240 @@
+schemaVersion: 2
+kind: materials-workflow/workflow
+id: review-guide
+version: 0.2.0
+title: 复习资料/开卷资料
+description: >-
+  分层讲解、例题、易错点与自测：阶段与 general-refine 相同；
+  allowedModes 为 [faithful, synthesize]（禁止 expand/外部检索），
+  可用算子 [understand, organize, induce, digest, explain, refine]。
+  绑定 review-handbook（默认 md）与 open-book（默认 html；docx/pdf 走 Office，预检要求 office present；不支持 pptx）。
+commands:
+  - review-guide
+defaultPreset: review-handbook
+allowedModes: [faithful, synthesize]
+operators:
+  available: [understand, organize, induce, digest, explain, refine]
+  order: [understand, organize, induce, digest, explain, refine]
+  stagePlan:
+    extract: [understand]
+    corpus: [organize, induce]
+    plan: [organize, induce]
+units:
+  - type: file
+    idPrefix: SRC
+    key: file
+    enumerator: manifest-files
+    required: true
+  - type: section
+    idPrefix: SEC
+    key: section
+    enumerator: md-sections
+    required: false
+  - type: question
+    idPrefix: Q
+    key: question
+    enumerator: question-patterns
+    required: false
+    patterns:
+      - '^\s*(?:第\s*[一二三四五六七八九十百]+\s*[题问]|[一二三四五六七八九十]+\s*[、.．])\s*'
+      - '^\s*(?:例|例题|练习|习题|思考题|简答题|选择题|填空题|判断题|计算题|论述题)\s*\d*\s*[：:、.．]?\s*'
+      - '^\s*(?:\(?\d{1,3}\)?[.、．)）])\s*'
+ledger:
+  coverage:
+    allowGaps: true
+    allowExcluded: true
+    exclusionReasons: [duplicate, out-of-scope, obsolete, unreadable, user-excluded, unit-vanished]
+    failOnUncertain: false
+authority:
+  order: manifest
+  rule: earlier-wins
+rubric: rubric-review-v1
+budget:
+  maxWallMs: 10800000
+  maxSubagents: 6
+  longRunning: false
+concurrency:
+  shardSize: 20
+  maxSubagents: 6
+render:
+  adapters:
+    md: builtin
+    html: builtin
+    docx: office
+    pdf: office
+templates:
+  default: review-handbook
+verification:
+  criticalDomains: [claims, coverage, traceability, citations, clean-deliverable, source-integrity]
+  rubric: rubric-review-v1
+  tasks:
+    - id: critical-audit
+      title: 复习/开卷资料关键结论与覆盖审计
+      role: verifier
+      covers: [claims, coverage, traceability, citations, clean-deliverable, source-integrity]
+      instructions: |
+        独立核验（不得修改生产文件）：
+        1) claims：核对 key:true 主张的标签、来源锚点与引文；跨源归纳 ≥2 源；faithful/synthesize 下不得出现「外部补充」；构造示例/模型推断必须标注。
+        2) coverage：file/section/question 三类单元全部有状态；question 单元按 question-patterns 匹配，无匹配为 0 个不失败；used/cited 有有效 refs；failed/uncertain 关联 gap；required 类型至少 1 个覆盖。
+        3) traceability：S# 与 A# 全覆盖；met/partial/unmet 与验证结论一致；位置与证据可定位（含 open-book 的 toc/structure 映射）。
+        4) citations：citationPolicy=none 时无 [n]/参考文献/来源锚点；externalLinks=allow（open-book）时仅允许延伸阅读中的普通 http(s) URL，不得与引用/锚点混用；forbid 时无正文 URL。
+        5) clean-deliverable：html 候选须单文件（无外部资源加载、无 script）；md/docx/pdf 候选按对应扫描方式无内部标记与旧锚点。
+        6) source-integrity：manifest/提取索引哈希未变。
+        每项给出 scope（checked > 0、roots 非空）、findings 与 verdict；报告写入 40_verify/verifications/<taskId>.json。
+    - id: rubric-review
+      title: 复习/开卷资料质量 rubric 评审
+      role: reviewer
+      covers: [rubric]
+      instructions: |
+        使用当前生效 rubric（review-handbook → rubric-review-v1；open-book → rubric-openbook-v1）逐维打分（1–5）：
+        structure、completeness、accuracy、language、accessibility、clarity、lookup。
+        open-book 额外核对：questionTypes 每类至少 1 个答题模板与 1 个例题；toc 目录/速查可快速定位全部核心概念与公式（lookup 权重 0.20，不得低于 3 分）；
+        「面面俱到又重点突出、高效易查」对应 lookup/clarity/completeness；depth=standard、granularity=detailed 是否符合声明。
+        weightedAverage 由引擎重算，verdict 与阈值一致；报告写入 40_verify/verifications/<taskId>.json。
+stages:
+  - id: intake
+    kind: builtin-intake
+    title: 来源冻结与预检
+  - id: confirm-requirement
+    kind: approval
+    title: 需求确认门
+    gate: requirement
+    confirms: [requirement]
+    policy: human
+    onReject: {action: stay}
+    question: 请确认需求单（模式、题型 questionTypes、目录 toc、目录参数、验收标准与预检告警）是否正确？
+  - id: extract
+    kind: work
+    title: 来源提取与需求简报
+    allowDynamicArtifacts: true
+    artifacts:
+      - 10_brief/brief.md
+    checks:
+      - type: extraction-complete
+      - type: min-chars
+        file: 10_brief/brief.md
+        min: 150
+    operators: [understand]
+    instructions: |
+      目标：{{title}}（run {{runId}}）。来源目录 {{sourcesDir}}。完成内置/技能提取并枚举 section 与 question 单元
+      （question 按工作流声明的 patterns 匹配起始行；无匹配为 0 个，不失败）。
+      在 10_brief/brief.md 写清受众、考试/开卷场景、题型与目录要求、关键问题、验收标准（{{requirementCard}}）与提取缺口。
+      深度 {{depth}}，细度 {{granularity}}。本阶段算子：{{operatorList}}。
+  - id: corpus
+    kind: work
+    title: 语料、主张与冲突
+    artifacts:
+      - 20_corpus/claims.jsonl
+      - 20_corpus/conflicts.jsonl
+      - 20_corpus/taxonomy.md
+    checks:
+      - type: claims-sources
+        file: 20_corpus/claims.jsonl
+      - type: triangulation
+        file: 20_corpus/claims.jsonl
+      - type: conflicts-adjudicated
+        file: 20_corpus/conflicts.jsonl
+        allowEmpty: true
+      - type: min-chars
+        file: 20_corpus/taxonomy.md
+        min: 150
+    operators: [organize, induce]
+    instructions: |
+      目标：{{title}}。按算子 {{operatorList}} 整理来源、建立主张与冲突台账。
+      claims.jsonl 每条含 id、text、label、sources（source+anchor）、key；标签与 mode 匹配；跨源归纳至少 2 个来源；
+      模型推断/构造示例必须标注；禁止「外部补充」与外部检索（faithful/synthesize）。
+      conflicts.jsonl 保留未决冲突；taxonomy.md 写知识分类/知识地图/对照表，并汇总 question 单元的题号与主题归属。
+  - id: plan
+    kind: work
+    title: 复习/开卷资料计划与 WBS
+    produces: plan
+    artifacts:
+      - 25_plan/plan.md
+    checks:
+      - type: plan-board
+      - type: min-chars
+        file: 25_plan/plan.md
+        min: 150
+    operators: [organize, induce]
+    instructions: |
+      目标：{{title}}。在 25_plan/plan.md 写清章节结构（{{structure}}）、题型模板与例题安排（open-book 的 questionTypes 每类 ≥1 模板与 ≥1 例题）、
+      易错点/自测题设计、来源映射与缺口处理、验证安排；经 materials_task create 建立 WBS 并声明 outputContract。
+      计划将由人工确认后方可进入草稿。
+  - id: confirm-plan
+    kind: approval
+    title: 计划确认门
+    gate: plan
+    confirms: [plan]
+    policy: human
+    onReject: {action: reopen, stage: plan}
+    contextArtifacts:
+      - 25_plan/plan.md
+    question: 请确认复习/开卷资料结构、题型模板、例题与自测安排、WBS 与验证计划是否可行？驳回将回到计划阶段重做。
+  - id: draft
+    kind: work
+    title: 正文草稿
+    artifacts:
+      - 30_draft/draft.md
+      - 30_draft/traceability.json
+    checks:
+      - type: min-chars
+        file: 30_draft/draft.md
+        requirementField: deliverable.minChars
+      - type: required-sections
+        file: 30_draft/draft.md
+        requirementField: deliverable.structure
+      - type: internal-markers-valid
+        file: 30_draft/draft.md
+      - type: forbidden-patterns
+        file: 30_draft/draft.md
+      - type: coverage-complete
+      - type: traceability-valid
+        file: 30_draft/traceability.json
+      - type: tasks-complete
+    instructions: |
+      目标：{{title}}。按已确认计划与需求所选算子（{{operatorList}}）撰写 30_draft/draft.md（深度 {{depth}}，细度 {{granularity}}）。
+      结构章节：{{structure}}。分层讲解、例题、易错点、自测齐全；open-book 须覆盖 questionTypes 对应题型模板与例题，目录/速查便于检索。
+      构造示例/类比/自测题答案须标为示例/模型推断（如适用）且答案正确可复核；不得引入源外事实或外部检索内容。
+      正文使用 [[mw:src/S#anchor]]/[[mw:claim/C#]] 标记（渲染时清除）；同步维护 traceability.json 与覆盖账本（含 question 单元）。
+  - id: render
+    kind: render
+    title: 渲染候选
+    artifacts:
+      - "{{candidate}}"
+    checks:
+      - type: render-record-valid
+      - type: final-map-valid
+      - type: key-claim-locations
+      - type: clean-deliverable
+      - type: citation-policy
+      - type: traceability-final
+    instructions: |
+      目标：{{title}}。按需求格式渲染 {{deliverableFile}}（最终交付路径 {{deliverable}}）：
+      open-book 默认 html 由引擎内置渲染（单文件、离线、无 script）；md 走内置；docx/pdf 走 Office（预检要求 office present，否则启动阻断）。
+      citationPolicy=none 时无 [n]/参考文献/来源锚点；open-book 的 externalLinks=allow 允许「延伸阅读」普通 http(s) URL（不得与引用/锚点混用），其余默认 forbid。
+      成稿不得含内部标记与旧锚点；final-map 覆盖全部 key claims 与 A#。
+  - id: verify
+    kind: verify
+    title: 独立验证
+    checks:
+      - type: verification-complete
+    instructions: |
+      进入独立验证：非 owner 会话的验证者执行 VT 任务。
+      critical-audit 覆盖六关键域（含 question 单元覆盖、open-book 题型/目录约束、html 单文件、none+allow 的 clean 检查）；
+      rubric-review 按生效 rubric（review-handbook→rubric-review-v1；open-book→rubric-openbook-v1）评分。
+      验证者不得修改生产文件；存在 open blocking/major、verdict=revise、关键结论/验收缺 verdict 或 rubric 不达阈值时 verify 不能通过。
+  - id: approval
+    kind: approval
+    title: 最终确认门
+    gate: final
+    confirms: [final]
+    policy: human
+    onReject: {action: reopen, stage: draft}
+    contextArtifacts:
+      - "{{candidate}}"
+      - 40_verify/report.json
+      - 50_final/traceability.json
+    question: 请确认最终复习/开卷资料、题型与目录覆盖、独立验证结论、未达成验收与缺口披露后再批准发布。驳回将回到草稿阶段并重新验证。
+  - id: publish
+    kind: builtin-publish
+    title: 发布与证据封存

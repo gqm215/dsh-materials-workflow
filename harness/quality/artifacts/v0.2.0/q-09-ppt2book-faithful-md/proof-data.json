@@ -1,0 +1,1713 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-proof-facts",
+  "caseId": "q-09-ppt2book-faithful-md",
+  "title": "信息安全导论：从密码学到访问控制",
+  "generatedAt": "2026-12-30T07:35:09.261Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "workflow": {
+    "id": "faithful-reconstruct",
+    "version": "0.2.0"
+  },
+  "preset": {
+    "id": "ppt2book",
+    "version": "0.2.0"
+  },
+  "mode": "faithful",
+  "operations": [
+    "understand",
+    "organize",
+    "refine"
+  ],
+  "format": "md",
+  "citationPolicy": "none",
+  "externalLinks": "forbid",
+  "requirement": {
+    "title": "信息安全导论：从密码学到访问控制",
+    "minChars": 3000,
+    "minBytes": 4096,
+    "structure": [],
+    "structureSource": "slide-outline",
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "教材章节与幻灯片结构一一对应，每张幻灯片有归属或列入缺口",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "原文内容忠实重建，无源外事实、无内部标记与引用痕迹",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "图片全部按 imageMode 放置并与原幻灯片对应，原图保留对照",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "成稿满足最小长度/字节要求，PDF 文本层可读",
+        "verify": "deliverable"
+      }
+    ],
+    "parameters": {
+      "imageMode": "original"
+    },
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/ppt2book-20261230-5f27",
+      "evidence": "evidence/ppt2book-20261230-5f27"
+    },
+    "depth": "standard",
+    "granularity": "detailed",
+    "sources": {
+      "dirs": [
+        "sources"
+      ]
+    }
+  },
+  "deliverable": {
+    "file": "deliverable.md",
+    "format": "md",
+    "bytes": 10572,
+    "sourcePath": "deliverables/ppt2book-20261230-5f27/deliverable.md",
+    "sha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a"
+  },
+  "candidateMatchesDeliverable": true,
+  "render": {
+    "adapter": "builtin-md",
+    "tool": {
+      "name": "builtin-md",
+      "version": "0.2.0"
+    },
+    "draftSha256": "6da9aaebdb7bdaf86afdc1d11e6c9bd3c232dd307682f78dc08b3be500759e46",
+    "candidate": {
+      "path": "50_final/candidate/deliverable.md",
+      "bytes": 10572,
+      "sha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a"
+    },
+    "finalMap": {
+      "path": "50_final/final-map.json",
+      "sha256": "b241337e3d0dd5a292e21811c7790a6c4f230b78cef3facd056604e5dfe98438",
+      "writer": "engine"
+    },
+    "sidecar": {
+      "sha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+      "source": "candidate-text"
+    },
+    "template": {
+      "name": "ppt2book",
+      "path": ".workflow/templates/ppt2book.md",
+      "sha256": "7fc62d88336d3b88627af5fb032663fd3b586205fadd518ec851e7dddef38234",
+      "source": null,
+      "sourcePath": null
+    }
+  },
+  "humanApproval": "none",
+  "approvals": {
+    "recorded": "none",
+    "confirmations": {
+      "requirement": {
+        "status": "confirmed",
+        "approvalId": "APR-0001",
+        "at": "2026-12-30T07:35:05.510Z",
+        "subjectHash": "4e367e9e5848a1a77e728096406fabe2e9a23cd1ac8a8e5e9ffda292eea89e4c"
+      },
+      "plan": {
+        "status": "confirmed",
+        "approvalId": "APR-0002",
+        "at": "2026-12-30T07:35:06.542Z",
+        "subjectHash": "28b97312d5a14f1353fa8027eb6fa2a1cdee64186de8c4d6d9ae2665040db5ef"
+      },
+      "final": {
+        "status": "confirmed",
+        "approvalId": "APR-0003",
+        "at": "2026-12-30T07:35:09.074Z",
+        "subjectHash": "fcdbdb35da09230cbd5e7e4a0f6432903736761bc0482f45c107b1bc51cb0e47"
+      }
+    },
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:35:05.510Z",
+        "subjectHash": "4e367e9e5848a1a77e728096406fabe2e9a23cd1ac8a8e5e9ffda292eea89e4c",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:35:06.542Z",
+        "subjectHash": "28b97312d5a14f1353fa8027eb6fa2a1cdee64186de8c4d6d9ae2665040db5ef",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:35:09.074Z",
+        "subjectHash": "fcdbdb35da09230cbd5e7e4a0f6432903736761bc0482f45c107b1bc51cb0e47",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      }
+    ],
+    "truthfulnessNote": "All gate approvals were supplied by the E2E test-double (approveAnswer -> actor.via=\"test-double\"). They are NOT real human signoffs; the evidence report records humanApproval=none."
+  },
+  "sources": {
+    "manifestSha256": "f20ba5d7e8c61f083d6e9941b891eaf843cbf7b5e1bb5c1cb9c5f8a726bea71a",
+    "manifestActualSha256": "f20ba5d7e8c61f083d6e9941b891eaf843cbf7b5e1bb5c1cb9c5f8a726bea71a",
+    "extractionIndexSha256": "dbe3bc80e8402228a29776fc49e6c2d584cecd3c4bbe4c6ad7807da820848b40",
+    "authority": {
+      "schemaVersion": 2,
+      "kind": "materials-workflow/authority",
+      "order": [
+        "S001"
+      ],
+      "rule": "earlier-wins",
+      "origin": "requirement",
+      "declaredOrigin": "requirement",
+      "supplemented": false,
+      "rationale": "来源顺序取自 requirement 的 authority 配置",
+      "updatedAt": "2026-12-30T07:35:03.757Z"
+    },
+    "rows": [
+      {
+        "id": "S001",
+        "path": "sources/deck.pptx",
+        "bytes": 5313,
+        "sha256": "420f7b3ebf2f48dd2972780fd158c0878369dab69fdb3104518733d49d691314",
+        "extractor": "builtin-pptx",
+        "status": "ok",
+        "blocks": 9,
+        "anchorKinds": [
+          "heading",
+          "text",
+          "image"
+        ],
+        "images": 3,
+        "metaSha256": "4d8405c0bcd28b3535dc73825c9d8f5646c867d709a65dc8be9268116672667c",
+        "blocksPath": "extraction/S001/blocks.jsonl",
+        "blocksSha256": "4adf8757273ca49f0316300a13a3ceb0434f07a99c38bf409ad78a196688b877"
+      }
+    ]
+  },
+  "deliverableArchived": {
+    "artifactPath": "harness/quality/artifacts/v0.2.0/q-09-ppt2book-faithful-md/artifact.md",
+    "artifactSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a"
+  },
+  "coverage": {
+    "revision": 2,
+    "stats": {
+      "total": 7,
+      "pending": 0,
+      "used": 7,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 0,
+      "covered": 7
+    },
+    "units": [
+      {
+        "unitId": "SRC-001",
+        "type": "file",
+        "label": "deck.pptx",
+        "sourceId": "S001",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SL-001",
+        "type": "slide",
+        "label": "第 1 章 课程导论",
+        "sourceId": "S001",
+        "anchor": "slide.1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SL-002",
+        "type": "slide",
+        "label": "第 2 章 核心方法",
+        "sourceId": "S001",
+        "anchor": "slide.2",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SL-003",
+        "type": "slide",
+        "label": "第 3 章 实践与总结",
+        "sourceId": "S001",
+        "anchor": "slide.3",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "IMG-001",
+        "type": "image",
+        "label": "CIA 三要素关系示意图",
+        "sourceId": "S001",
+        "anchor": "slide.1.img.1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "IMG-002",
+        "type": "image",
+        "label": "对称密码与公钥密码的密钥使用方式对比图",
+        "sourceId": "S001",
+        "anchor": "slide.2.img.1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "IMG-003",
+        "type": "image",
+        "label": "混合加密与访问控制实践流程图",
+        "sourceId": "S001",
+        "anchor": "slide.3.img.1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      }
+    ],
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0,
+      "items": []
+    }
+  },
+  "conflicts": {
+    "stats": {
+      "total": 0,
+      "resolved": 0,
+      "open": 0
+    },
+    "items": []
+  },
+  "claims": {
+    "stats": {
+      "total": 8,
+      "key": 8,
+      "keyClaimIds": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008"
+      ],
+      "singleSource": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008"
+      ],
+      "byLabel": {
+        "原文事实": 8
+      }
+    },
+    "rows": [
+      {
+        "id": "C001",
+        "label": "原文事实",
+        "key": true,
+        "text": "信息安全的核心目标是保护信息的机密性、完整性与可用性，通常概括为 CIA 三要素。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.1",
+            "quote": "信息安全的核心目标是保护信息的机密性、完整性与可用性，通常概括为 CIA 三要素。"
+          }
+        ]
+      },
+      {
+        "id": "C002",
+        "label": "原文事实",
+        "key": true,
+        "text": "安全设计应遵循最小权限、纵深防御与默认安全等原则，把安全贯穿于系统全生命周期。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.1",
+            "quote": "安全设计应遵循最小权限、纵深防御与默认安全等原则，把安全贯穿于系统全生命周期。"
+          }
+        ]
+      },
+      {
+        "id": "C003",
+        "label": "原文事实",
+        "key": true,
+        "text": "对称密码使用同一密钥完成加密与解密，AES 是当前广泛使用的分组密码标准，支持 128、192 与 256 位密钥。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.2",
+            "quote": "对称密码使用同一密钥完成加密与解密，AES 是当前广泛使用的分组密码标准，支持 128、192 与 256 位密钥。"
+          }
+        ]
+      },
+      {
+        "id": "C004",
+        "label": "原文事实",
+        "key": true,
+        "text": "RSA 基于大整数分解困难问题，椭圆曲线密码基于椭圆曲线离散对数困难问题。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.2",
+            "quote": "RSA 基于大整数分解困难问题，椭圆曲线密码基于椭圆曲线离散对数困难问题。"
+          }
+        ]
+      },
+      {
+        "id": "C005",
+        "label": "原文事实",
+        "key": true,
+        "text": "密码学哈希函数用于完整性校验与签名，要求抗原像、抗第二原像与抗碰撞；HMAC 使用共享密钥提供消息认证。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.2",
+            "quote": "密码学哈希函数用于完整性校验与签名，要求抗原像、抗第二原像与抗碰撞；HMAC 使用共享密钥提供消息认证。"
+          }
+        ]
+      },
+      {
+        "id": "C006",
+        "label": "原文事实",
+        "key": true,
+        "text": "实际协议通常采用混合加密：用公钥密码协商或封装对称会话密钥，再用对称密码加密数据，兼顾密钥分发与性能。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.3",
+            "quote": "实际协议通常采用混合加密：用公钥密码协商或封装对称会话密钥，再用对称密码加密数据，兼顾密钥分发与性能。"
+          }
+        ]
+      },
+      {
+        "id": "C007",
+        "label": "原文事实",
+        "key": true,
+        "text": "身份认证与访问控制共同决定“谁可以做什么”；访问控制模型包括自主访问控制、强制访问控制与基于角色的访问控制。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.3",
+            "quote": "身份认证与访问控制共同决定“谁可以做什么”；访问控制模型包括自主访问控制、强制访问控制与基于角色的访问控制。"
+          }
+        ]
+      },
+      {
+        "id": "C008",
+        "label": "原文事实",
+        "key": true,
+        "text": "安全实践需要持续更新与审计：及时修补漏洞、管理密钥与证书、记录关键操作日志，并定期开展风险评估与应急演练。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "slide.3",
+            "quote": "安全实践需要持续更新与审计：及时修补漏洞、管理密钥与证书、记录关键操作日志，并定期开展风险评估与应急演练。"
+          }
+        ]
+      }
+    ]
+  },
+  "acceptance": {
+    "requirement": [
+      {
+        "id": "A1",
+        "text": "教材章节与幻灯片结构一一对应，每张幻灯片有归属或列入缺口",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "原文内容忠实重建，无源外事实、无内部标记与引用痕迹",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "图片全部按 imageMode 放置并与原幻灯片对应，原图保留对照",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "成稿满足最小长度/字节要求，PDF 文本层可读",
+        "verify": "deliverable"
+      }
+    ],
+    "met": {
+      "met": 7,
+      "partial": 0,
+      "unmet": 0,
+      "total": 7,
+      "metAll": true
+    },
+    "acceptanceMet": true,
+    "rows": [
+      {
+        "id": "A1",
+        "text": "教材章节与幻灯片结构一一对应，每张幻灯片有归属或列入缺口",
+        "status": "met",
+        "location": "## 第 1 章 课程导论",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "A2",
+        "text": "原文内容忠实重建，无源外事实、无内部标记与引用痕迹",
+        "status": "met",
+        "location": "## 第 2 章 核心方法",
+        "evidence": [
+          "claim:C003"
+        ]
+      },
+      {
+        "id": "A3",
+        "text": "图片全部按 imageMode 放置并与原幻灯片对应，原图保留对照",
+        "status": "met",
+        "location": "## 第 1 章 课程导论",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "A4",
+        "text": "成稿满足最小长度/字节要求，PDF 文本层可读",
+        "status": "met",
+        "location": "## 第 3 章 实践与总结",
+        "evidence": [
+          "claim:C006"
+        ]
+      }
+    ],
+    "structureRows": [
+      {
+        "id": "S1",
+        "text": "第 1 章 课程导论",
+        "status": "met",
+        "location": "## 第 1 章 课程导论",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "S2",
+        "text": "第 2 章 核心方法",
+        "status": "met",
+        "location": "## 第 2 章 核心方法",
+        "evidence": [
+          "claim:C003"
+        ]
+      },
+      {
+        "id": "S3",
+        "text": "第 3 章 实践与总结",
+        "status": "met",
+        "location": "## 第 3 章 实践与总结",
+        "evidence": [
+          "claim:C006"
+        ]
+      }
+    ]
+  },
+  "finalMap": {
+    "schemaVersion": 2,
+    "kind": "materials-workflow/final-map",
+    "writer": "engine",
+    "adapter": "builtin-md",
+    "candidate": {
+      "file": "deliverable.md",
+      "sha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a"
+    },
+    "claims": [
+      {
+        "claimId": "C001",
+        "section": "## 第 1 章 课程导论",
+        "excerpt": "信息安全的核心目标是保护信息的机密性、完整性与可用性,通常概括为 CIA 三要素。",
+        "paragraphIndex": 7
+      },
+      {
+        "claimId": "C002",
+        "section": "## 第 1 章 课程导论",
+        "excerpt": "安全设计应遵循最小权限、纵深防御与默认安全等原则,把安全贯穿于系统全生命周期。",
+        "paragraphIndex": 11
+      },
+      {
+        "claimId": "C003",
+        "section": "## 第 2 章 核心方法",
+        "excerpt": "对称密码使用同一密钥完成加密与解密,AES 是当前广泛使用的分组密码标准,支持 128、192 与 256 位密钥。",
+        "paragraphIndex": 18
+      },
+      {
+        "claimId": "C004",
+        "section": "## 第 2 章 核心方法",
+        "excerpt": "RSA 基于大整数分解困难问题,椭圆曲线密码基于椭圆曲线离散对数困难问题。",
+        "paragraphIndex": 22
+      },
+      {
+        "claimId": "C005",
+        "section": "## 第 2 章 核心方法",
+        "excerpt": "密码学哈希函数用于完整性校验与签名,要求抗原像、抗第二原像与抗碰撞;HMAC 使用共享密钥提供消息认证。",
+        "paragraphIndex": 24
+      },
+      {
+        "claimId": "C006",
+        "section": "## 第 3 章 实践与总结",
+        "excerpt": "实际协议通常采用混合加密:用公钥密码协商或封装对称会话密钥,再用对称密码加密数据,兼顾密钥分发与性能。",
+        "paragraphIndex": 32
+      },
+      {
+        "claimId": "C007",
+        "section": "## 第 3 章 实践与总结",
+        "excerpt": "身份认证与访问控制共同决定“谁可以做什么”;访问控制模型包括自主访问控制、强制访问控制与基于角色的访问控制。",
+        "paragraphIndex": 36
+      },
+      {
+        "claimId": "C008",
+        "section": "## 第 3 章 实践与总结",
+        "excerpt": "安全实践需要持续更新与审计:及时修补漏洞、管理密钥与证书、记录关键操作日志,并定期开展风险评估与应急演练。",
+        "paragraphIndex": 39
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "section": "## 第 1 章 课程导论",
+        "excerpt": "本章是课程的开篇,先回答“信息安全要保护什么、面对什么样的对手、应当遵循哪些设计原则”三个问题,为后续学习密码学方法与访问控制机制建立共同语言。"
+      },
+      {
+        "id": "A2",
+        "section": "## 第 2 章 核心方法",
+        "excerpt": "本章进入密码学方法:先讲对称密码,再讲公钥密码,最后讲哈希函数与消息认证码。三条线索分别回答“如何用共享密钥保密”“如何用公私钥对解决密钥分发与签名”“如何检测篡改与认证消息来源”。"
+      },
+      {
+        "id": "A3",
+        "section": "## 第 1 章 课程导论",
+        "excerpt": "本章是课程的开篇,先回答“信息安全要保护什么、面对什么样的对手、应当遵循哪些设计原则”三个问题,为后续学习密码学方法与访问控制机制建立共同语言。"
+      },
+      {
+        "id": "A4",
+        "section": "## 第 3 章 实践与总结",
+        "excerpt": "本章把前两章的方法放回真实系统:实际协议很少单独使用一种密码体制,而是把对称密码、公钥密码、哈希与签名组合起来;同时,密码学只是安全的一部分,身份认证、访问控制与持续审计共同构成完整的安全实践。"
+      }
+    ],
+    "citations": []
+  },
+  "outline": {
+    "sections": [
+      {
+        "sectionId": "S1",
+        "title": "第 1 章 课程导论",
+        "slideNos": [
+          1
+        ],
+        "sourceRefs": [
+          {
+            "source": "S001",
+            "anchor": "slide.1"
+          },
+          {
+            "source": "S001",
+            "anchor": "slide.1.img.1"
+          }
+        ]
+      },
+      {
+        "sectionId": "S2",
+        "title": "第 2 章 核心方法",
+        "slideNos": [
+          2
+        ],
+        "sourceRefs": [
+          {
+            "source": "S001",
+            "anchor": "slide.2"
+          },
+          {
+            "source": "S001",
+            "anchor": "slide.2.img.1"
+          }
+        ]
+      },
+      {
+        "sectionId": "S3",
+        "title": "第 3 章 实践与总结",
+        "slideNos": [
+          3
+        ],
+        "sourceRefs": [
+          {
+            "source": "S001",
+            "anchor": "slide.3"
+          },
+          {
+            "source": "S001",
+            "anchor": "slide.3.img.1"
+          }
+        ]
+      }
+    ],
+    "unplaced": []
+  },
+  "imageMap": {
+    "placements": [
+      {
+        "unitId": "IMG-001",
+        "slideNo": 1,
+        "imageIndex": 0,
+        "placement": {
+          "section": "S1",
+          "order": 0
+        },
+        "mode": "original",
+        "asset": {
+          "path": "extraction/S001/images/73cb5546.png",
+          "sha256": "73cb55462d50366d5467ef01117d7334de9f553a5a5097e13d9aed423d8b0229"
+        },
+        "original": {
+          "path": "extraction/S001/images/73cb5546.png",
+          "sha256": "73cb55462d50366d5467ef01117d7334de9f553a5a5097e13d9aed423d8b0229"
+        },
+        "annotation": "CIA 三要素关系示意图（第 1 页原图）"
+      },
+      {
+        "unitId": "IMG-002",
+        "slideNo": 2,
+        "imageIndex": 0,
+        "placement": {
+          "section": "S2",
+          "order": 0
+        },
+        "mode": "original",
+        "asset": {
+          "path": "extraction/S001/images/51275794.png",
+          "sha256": "51275794cc9b2bf656023e0c572d921fd8d9c5a1f9c4c2f7749685b21acbde16"
+        },
+        "original": {
+          "path": "extraction/S001/images/51275794.png",
+          "sha256": "51275794cc9b2bf656023e0c572d921fd8d9c5a1f9c4c2f7749685b21acbde16"
+        },
+        "annotation": "对称密码与公钥密码的密钥使用方式对比图（第 2 页原图）"
+      },
+      {
+        "unitId": "IMG-003",
+        "slideNo": 3,
+        "imageIndex": 0,
+        "placement": {
+          "section": "S3",
+          "order": 0
+        },
+        "mode": "original",
+        "asset": {
+          "path": "extraction/S001/images/5c2e4bbf.png",
+          "sha256": "5c2e4bbf22e49145c4c9e72df5af9ff377323987124b9c63efa319127ff25e68"
+        },
+        "original": {
+          "path": "extraction/S001/images/5c2e4bbf.png",
+          "sha256": "5c2e4bbf22e49145c4c9e72df5af9ff377323987124b9c63efa319127ff25e68"
+        },
+        "annotation": "混合加密与访问控制实践流程图（第 3 页原图）"
+      }
+    ],
+    "unplaced": []
+  },
+  "verification": {
+    "verdict": "pass",
+    "verdictSemantics": "model-attested (derived from VT reports; engine only checks structural binding/findings enum/rubric thresholds)",
+    "stats": {
+      "total": 2,
+      "done": 2,
+      "openBlocking": 0,
+      "openMajor": 0,
+      "openBlockingMajor": 0,
+      "invalidFindings": 0
+    },
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "reportSha256": "cab4912412b08392bd46197a5ce20459831fbb49c1ccbd33c95fdf5014fe3d88",
+        "boardReportSha256": "cab4912412b08392bd46197a5ce20459831fbb49c1ccbd33c95fdf5014fe3d88",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "covers": [
+          "rubric"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "reportSha256": "a551d4b60c286e20e509efba79d488b1f3f0c5b32948bb345cf4294bbf3ca1f2",
+        "boardReportSha256": "a551d4b60c286e20e509efba79d488b1f3f0c5b32948bb345cf4294bbf3ca1f2",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      }
+    ],
+    "openBlocking": 0,
+    "openMajor": 0,
+    "openBlockingMajor": 0,
+    "findings": [],
+    "keyClaims": [
+      {
+        "claimId": "C001",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.1"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C002",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.1"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C003",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.2"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C004",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.2"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C005",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.2"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C006",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C007",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C008",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#slide.3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A1 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A2",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A2 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A3",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A3 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A4",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A4 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      }
+    ],
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "cab4912412b08392bd46197a5ce20459831fbb49c1ccbd33c95fdf5014fe3d88"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "a551d4b60c286e20e509efba79d488b1f3f0c5b32948bb345cf4294bbf3ca1f2"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    },
+    "humanReview": "final-approval",
+    "modelInheritance": "configured-not-verified",
+    "rubric": {
+      "id": "rubric-textbook-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "a3c487e6e3289e85e18fa86fdcc4c7f80b424eb084afccaaf1ffd38d35b4b033",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 3.8,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "truthfulnessNote": "Independent verification was executed by E2E helper verifier/reviewer sessions (non-owner, test-double actors) with model-attested pass reports. The rubric 5/5 dimension scores are E2E placeholders and are NOT the G5 judge/human scores."
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "e9ed4c52072cda888302cf544321c7ddcd6f46f4a8f0eac84f618de16c8a6a2b",
+    "candidateSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+    "deliverableSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+    "candidateMatchesDeliverable": true,
+    "sidecarSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+    "policy": "none",
+    "externalLinks": "forbid",
+    "adapter": "builtin-md",
+    "hits": 0,
+    "hitRules": [],
+    "failures": [],
+    "scope": {
+      "scanned": "md",
+      "chars": 3840,
+      "citations": 0,
+      "references": 0,
+      "dangling": [],
+      "html": null
+    }
+  },
+  "workBoard": {
+    "revision": 8,
+    "tasks": [
+      {
+        "id": "T-0001",
+        "kind": "write",
+        "role": "producer",
+        "title": "按幻灯片大纲撰写教材正文",
+        "status": "done",
+        "taskDefId": null,
+        "covers": null,
+        "bySessionId": "e2e-owner-0001"
+      },
+      {
+        "id": "VT-001",
+        "kind": "verify",
+        "role": "verifier",
+        "title": "幻灯片忠实重建与图文归属审计",
+        "status": "done",
+        "taskDefId": "critical-audit",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "bySessionId": "e2e-verifier-0001"
+      },
+      {
+        "id": "VT-002",
+        "kind": "verify",
+        "role": "reviewer",
+        "title": "教材成稿质量 rubric 评审",
+        "status": "done",
+        "taskDefId": "rubric-review",
+        "covers": [
+          "rubric"
+        ],
+        "bySessionId": "e2e-reviewer-0001"
+      }
+    ]
+  },
+  "stageChecks": [
+    {
+      "stageId": "intake",
+      "kind": "builtin-intake",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "registered 1 source file(s)",
+      "checks": []
+    },
+    {
+      "stageId": "confirm-requirement",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0001)",
+      "checks": []
+    },
+    {
+      "stageId": "extract-outline",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "提取与大纲完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "outline-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "plan",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "教材计划与 WBS 完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "plan-board",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "confirm-plan",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0002)",
+      "checks": []
+    },
+    {
+      "stageId": "write",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "教材正文与主张台账完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "internal-markers-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "forbidden-patterns",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "claims-sources",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "triangulation",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "conflicts-adjudicated",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "image-placement",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "tasks-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "render",
+      "kind": "render",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "引擎内置 Markdown 退路渲染完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "image-placement",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "image-placement",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "verify",
+      "kind": "verify",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "独立验证完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "approval",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by e2e-owner-0001 (APR-0003)",
+      "checks": []
+    },
+    {
+      "stageId": "publish",
+      "kind": "builtin-publish",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "published deliverables/ppt2book-20261230-5f27/deliverable.md (10572 bytes)",
+      "checks": [
+        {
+          "type": "publish-integrity",
+          "ok": true,
+          "detail": "approval subject == current candidate; target absent; dest hash verified"
+        },
+        {
+          "type": "cleanup-check",
+          "ok": true,
+          "detail": "deliverables clean; evidence sealed at final revision; requirement hash matches"
+        }
+      ]
+    }
+  ],
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 8,
+        "gates": 51,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 3709,
+      "sha256": "144b3f49e7286a5008bd677e78067334b822cf7cfb6f0d47f96933f045c9a007",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 6082,
+      "sha256": "0f1eb754c37496c6eed0ee59c32eba270a0597e1c6539a2f0adbd143cac9a294",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 4650,
+      "sha256": "106f59491c940a3355c72dccd15471dbc95dee0268e10696e7881a17514481d6",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 3098,
+      "sha256": "d4f759a0990249bee1e606867ea9e48080762d55e786604e924d9ab080250eee",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 319,
+      "sha256": "500cfc67104dd1afe7e6bc7c34d7cb9ef0fdb3ff6d17d6f24e89d6f0e2c1863c",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 358,
+      "sha256": "53706d6b6d58d559d73261eebf3497674365de7ffb8d0c36c872c9e9abbe46f2",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 115186,
+      "sha256": "4aa71969b6d8f0dcb84b19ddc976038abe02417c49636ad1e09707ac4f26b263",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 12922,
+      "sha256": "d2b4aa95565b2968bd50644f70660cd54497f481d7d9d32774c2b114249c8db8",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 4952,
+      "sha256": "3b9063d7e8e6732331124b66c9459744ffff67fb9247cd4775509416a38b97c4",
+      "provenance": "human-attested"
+    },
+    {
+      "path": "board.json",
+      "bytes": 11083,
+      "sha256": "618bc0a03c0e16da7af954dffbef04cde8e64319e49793f195f0b1280ce8c61d",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 2292,
+      "sha256": "995c87d764c524ff8968b55a10a6f5d893ffeaa7020ee2d92be577da751e05d7",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 2875,
+      "sha256": "9a2431a0e0beb7bab45a617dd7c78d37e09ddd8964aa3cbcd78ba06148feaa7f",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 62216,
+      "sha256": "bbb7be22f1f4b9ed30bb45f2f35ae5da086f7915db3a5de458a6dd8c6b0bd2d2",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.md",
+      "bytes": 11763,
+      "sha256": "563a272752f326c30a3275c2458ef0651023be5fcbc7fca121244685fb8e9c58",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.html",
+      "bytes": 14430,
+      "sha256": "814cfd6ba17b5976763eb910f72871352c1185dc3c8db964646180a5094593a4",
+      "provenance": "engine-verified"
+    }
+  ],
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.md",
+      "path": "deliverables/ppt2book-20261230-5f27/deliverable.md",
+      "bytes": 10572,
+      "sha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+      "format": "md"
+    },
+    "completedAt": null
+  },
+  "caseMeta": {
+    "preset": "ppt2book",
+    "workflow": "faithful-reconstruct",
+    "params": {
+      "mode": "faithful",
+      "operations": [
+        "understand",
+        "organize",
+        "refine"
+      ],
+      "format": "md",
+      "imageMode": "original"
+    },
+    "fixture": "sources-pptx",
+    "expectedFormat": "md",
+    "expectedStructure": [
+      "第 1 章 课程导论",
+      "第 2 章 核心方法",
+      "第 3 章 实践与总结"
+    ],
+    "rubric": {
+      "id": "rubric-textbook-v1",
+      "dimensions": [
+        "structure",
+        "completeness",
+        "accuracy",
+        "language",
+        "accessibility",
+        "clarity",
+        "lookup"
+      ],
+      "weights": {
+        "structure": 0.2,
+        "completeness": 0.15,
+        "accuracy": 0.2,
+        "language": 0.1,
+        "accessibility": 0.1,
+        "clarity": 0.15,
+        "lookup": 0.1
+      },
+      "weightedThreshold": 3.8
+    }
+  },
+  "wsRunId": "ppt2book-20261230-5f27",
+  "archivedAssets": [
+    {
+      "path": "assets/73cb5546.png",
+      "sha256": "73cb55462d50366d5467ef01117d7334de9f553a5a5097e13d9aed423d8b0229",
+      "bytes": 78,
+      "slideNo": 1,
+      "unitId": "IMG-001",
+      "originalSha256": "73cb55462d50366d5467ef01117d7334de9f553a5a5097e13d9aed423d8b0229",
+      "assetSha256": "73cb55462d50366d5467ef01117d7334de9f553a5a5097e13d9aed423d8b0229",
+      "mode": "original",
+      "placement": {
+        "section": "S1",
+        "order": 0
+      }
+    },
+    {
+      "path": "assets/51275794.png",
+      "sha256": "51275794cc9b2bf656023e0c572d921fd8d9c5a1f9c4c2f7749685b21acbde16",
+      "bytes": 78,
+      "slideNo": 2,
+      "unitId": "IMG-002",
+      "originalSha256": "51275794cc9b2bf656023e0c572d921fd8d9c5a1f9c4c2f7749685b21acbde16",
+      "assetSha256": "51275794cc9b2bf656023e0c572d921fd8d9c5a1f9c4c2f7749685b21acbde16",
+      "mode": "original",
+      "placement": {
+        "section": "S2",
+        "order": 0
+      }
+    },
+    {
+      "path": "assets/5c2e4bbf.png",
+      "sha256": "5c2e4bbf22e49145c4c9e72df5af9ff377323987124b9c63efa319127ff25e68",
+      "bytes": 78,
+      "slideNo": 3,
+      "unitId": "IMG-003",
+      "originalSha256": "5c2e4bbf22e49145c4c9e72df5af9ff377323987124b9c63efa319127ff25e68",
+      "assetSha256": "5c2e4bbf22e49145c4c9e72df5af9ff377323987124b9c63efa319127ff25e68",
+      "mode": "original",
+      "placement": {
+        "section": "S3",
+        "order": 0
+      }
+    }
+  ]
+}

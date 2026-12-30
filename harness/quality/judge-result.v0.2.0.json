@@ -1,0 +1,403 @@
+{
+  "_note": "真实模型评审输入（judge-result.v0.2.0）：由独立子代理评审会话（g5-judge，未参与生产）按 judge-prompt.v1 逐例阅读归档交付物与 proof-summary 后填写；artifacts 与每例 evidence 哈希逐字继承 skeleton，未参考或填写任何人工分，未修改任何交付物/生产文件。",
+  "_provenance": {
+    "generatedBy": "harness/quality/build-review-inputs.mjs",
+    "casesId": "cases.v1",
+    "casesSha256": "a6166804fe162684adfa19ca76e57ec3a02ab2007ce9e39e0e881e9e1f95fe11",
+    "judgePrompt": "harness/quality/judge-prompt.v1.md",
+    "judgePromptSha256": "ab5ae08eea2f337c2c01c391014115fd55139acc57853dab1982897d3a9ecfca",
+    "artifactIndex": "harness/quality/artifacts/v0.2.0/index.json",
+    "negManifest": "harness/quality/neg/boilerplate/manifest.json",
+    "negProofSummaryNote": "neg/boilerplate/manifest.json 提供 artifactSha256 与 proofSummarySha256（manifest 记录值），但仓库中没有单独的 neg proof-summary 文件；此处按 manifest 值预填。",
+    "incompleteCases": []
+  },
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-judge-input",
+  "judge": {
+    "model": "deepseek-v4-flash",
+    "modelVersion": "deepseek-v4-flash",
+    "params": {
+      "temperature": null,
+      "seed": null,
+      "note": "DSH subagent session (g5-judge); sampling temperature/seed not exposed"
+    },
+    "promptId": "judge-prompt.v1",
+    "promptSha256": "ab5ae08eea2f337c2c01c391014115fd55139acc57853dab1982897d3a9ecfca",
+    "independent": true,
+    "producer": false,
+    "sessionId": "5f6aabd9-199b-465a-b8e5-955241da34b7",
+    "completedAt": "2026-12-30T07:37:00.000Z"
+  },
+  "artifacts": {
+    "q-01-digest-faithful-md": {
+      "artifactSha256": "dcdda8ac54d603887057a8833f867163cd9be550923c2a6d31d5addcfc75291a",
+      "proofSummarySha256": "907f753ec10972e3d17a0cce4cf3eb7b5a871ce465da483e945ec912d7ab7b6b",
+      "path": "harness/quality/artifacts/v0.2.0/q-01-digest-faithful-md/"
+    },
+    "q-02-digest-synthesize-html": {
+      "artifactSha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e",
+      "proofSummarySha256": "7215b4ba400b8015c93f57f85d87357de9347110644585b774f7bdab589661cf",
+      "path": "harness/quality/artifacts/v0.2.0/q-02-digest-synthesize-html/"
+    },
+    "q-03-research-synthesize-md": {
+      "artifactSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+      "proofSummarySha256": "ebf21d157ce69d3a3ce022afb98b4e1164deb520a55e2c90e15a29c0d31f24a6",
+      "path": "harness/quality/artifacts/v0.2.0/q-03-research-synthesize-md/"
+    },
+    "q-04-expand-brief-expand-md": {
+      "artifactSha256": "2fa297dc16109b420e61b299c9c4bd09e7bdb9e7b24f29ce16d9cc3a87c10446",
+      "proofSummarySha256": "07e84121898af12f7ceea6af86c553a83497f67a54945e8f6eb00b0a67a5c465",
+      "path": "harness/quality/artifacts/v0.2.0/q-04-expand-brief-expand-md/"
+    },
+    "q-05-custom-template-faithful-md": {
+      "artifactSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+      "proofSummarySha256": "fca0813bd6f83652ab366e2869e82218830b1f5e68dd7f56a47dabab6e6a53bc",
+      "path": "harness/quality/artifacts/v0.2.0/q-05-custom-template-faithful-md/"
+    },
+    "q-06-review-handbook-synthesize-md": {
+      "artifactSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+      "proofSummarySha256": "6fd2cc0c4f412af3ff734293077e1b289fd131a492725b31130c027fb12cecbe",
+      "path": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/"
+    },
+    "q-07-open-book-default-html": {
+      "artifactSha256": "6f5edefee4db2cc79075703886c4688802548582ddf60c957cb52d8931aa4dcd",
+      "proofSummarySha256": "3f348ebaa8b9ce741a009b9d0824d662e8bcd51c9e296a4631d4dec65a826314",
+      "path": "harness/quality/artifacts/v0.2.0/q-07-open-book-default-html/"
+    },
+    "q-08-open-book-variant-html": {
+      "artifactSha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c",
+      "proofSummarySha256": "836046fd32c9bc2476372e3188b1f1ca8af6891988d5f98edff68be3935ddfc3",
+      "path": "harness/quality/artifacts/v0.2.0/q-08-open-book-variant-html/"
+    },
+    "q-09-ppt2book-faithful-md": {
+      "artifactSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+      "proofSummarySha256": "9ee5a29bdfcbe46f89d9775fe182826026e62d069f7330c47e4c3c592455f957",
+      "path": "harness/quality/artifacts/v0.2.0/q-09-ppt2book-faithful-md/"
+    },
+    "q-10-research-expand-md": {
+      "artifactSha256": "629710afa9757e72738d3276df06e84891f8ff943520a5a701a2a45c49794e37",
+      "proofSummarySha256": "975e44c939c654a4dc2f4269ffe1683c63c820313a4e712498eb1cf91a05ce78",
+      "path": "harness/quality/artifacts/v0.2.0/q-10-research-expand-md/"
+    },
+    "neg-boilerplate": {
+      "artifactSha256": "c9062429fbd3e873719082b0f077d5c6fdb19c2feb1af3a3a218e67613f44179",
+      "proofSummarySha256": "62b764bdb29dba87443317a83ec75601b01bab4c1ca7c443c710d399be6e44a3",
+      "path": "harness/quality/neg/boilerplate/"
+    }
+  },
+  "results": [
+    {
+      "caseId": "q-01-digest-faithful-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 4,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "dcdda8ac54d603887057a8833f867163cd9be550923c2a6d31d5addcfc75291a",
+        "proofSummarySha256": "907f753ec10972e3d17a0cce4cf3eb7b5a871ce465da483e945ec912d7ab7b6b"
+      },
+      "notes": "4 个必需章节与顶部目录齐全，8 条引用与 10 条 key claims 全部锚定 S001/S002，C011 明确标注『模型推断』，缺口 0 条且已披露『只覆盖两份讲义』的边界；overview/brief 下定义、香农公式、抛硬币例子与备考建议分层清楚，未发现阻断问题。"
+    },
+    {
+      "caseId": "q-02-digest-synthesize-html",
+      "scores": {
+        "structure": 4,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 4,
+        "clarity": 4,
+        "lookup": 4
+      },
+      "blockingFindings": [
+        {
+          "id": "Q02-1",
+          "severity": "minor",
+          "description": "文末 10 条参考文献被 builtin-html 输出在同一个 <p> 内、仅以换行分隔，浏览器折叠后连成一段（如『[1] 01-entropy-basics.md（L3-L3） [2] 02-channel-coding.md（L3-L3） …』），按编号回查时扫读定位困难；GAPS.md 已如实披露为引擎渲染限制、非手写候选问题。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e",
+        "proofSummarySha256": "7215b4ba400b8015c93f57f85d87357de9347110644585b774f7bdab589661cf"
+      },
+      "notes": "synthesize 的跨源归纳（C002）同时锚定 S001/S002，10 条引用与 12 条 claims 完整、clean 通过，HTML 单文件离线无脚本、目录锚点可用；但参考文献挤在同一段落、条目连排，citation→原文的查号体验受损，故 structure/clarity/lookup 各记 4。"
+    },
+    {
+      "caseId": "q-03-research-synthesize-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 3,
+        "language": 5,
+        "accessibility": 4,
+        "clarity": 5,
+        "lookup": 4
+      },
+      "blockingFindings": [
+        {
+          "id": "Q03-1",
+          "severity": "major",
+          "description": "事实性数字与访谈结论缺少来源锚点且未标注推断：『跨部门协作顺畅的企业上线周期平均缩短约两个月』『3 至 6 个月完成首个上线是样本中的常见节奏』『访谈中多位负责人建议同时观察首轮解决率、转人工率与引用可核验率』等既无引用、未标『整理者推断』，也不在 claims 台账中（proof-summary 明确 claims total=17，proof-data.json 检索无对应文本），与正文 L60『每个事实性结论都映射到具体来源与段落锚点』及摘要 L22 的自我声明矛盾。",
+          "resolved": false
+        },
+        {
+          "id": "Q03-2",
+          "severity": "minor",
+          "description": "背景与范围/发现与分析中若干趋势与归纳段（如 L36『RAG 之所以在 2025 至 2026 年成为企业试点热点…』、L94『把三份材料对照后可以看到一个共同点…』）未标注『整理者推断』，与 L34 的证据分层约定不完全一致。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+        "proofSummarySha256": "ebf21d157ce69d3a3ce022afb98b4e1164deb520a55e2c90e15a29c0d31f24a6"
+      },
+      "notes": "7 章齐全（含参考文献），来源 9/9 覆盖、15 条引用、跨源归纳 C002/C010/C016 均≥2 来源，风险与来源缺口（L106）已披露；但『发现与分析』的未引用数字与未标注归纳不属于 17 条 claims，accuracy 记 3 并列为 major（非阻断，建议人工复核是否升级）。"
+    },
+    {
+      "caseId": "q-04-expand-brief-expand-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 4,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 4
+      },
+      "blockingFindings": [
+        {
+          "id": "Q04-1",
+          "severity": "minor",
+          "description": "『拓展知识/应用与案例/前沿与争议』中若干归纳段（L42 方法演进、L56 两个案例共同点、L58 两条可操作经验、L72 争议三问、L80 阅读建议）既无引用也未标『整理者推断』，与 L20『标有“整理者推断”的段落是编写者的判断』的约定不完全一致；均为解释性归纳，未发现源外事实。",
+          "resolved": false
+        },
+        {
+          "id": "Q04-2",
+          "severity": "note",
+          "description": "外部补充 [13] 将『检索与重排仍有价值』与 Lost in the Middle 论文并列；前半句（中部信息利用下降）与论文一致，后半句属整理者推论，建议在正文中拆开标注。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "2fa297dc16109b420e61b299c9c4bd09e7bdb9e7b24f29ce16d9cc3a87c10446",
+        "proofSummarySha256": "07e84121898af12f7ceea6af86c553a83497f67a54945e8f6eb00b0a67a5c465"
+      },
+      "notes": "6 章齐全、6/6 覆盖；6 条外部补充（[10]–[15]）均在 claims 登记 url+accessedAt、正文标『外部补充』并在文末给出 URL 与访问日期，经核对 RAG 原始论文（2020）、Self-RAG、Contextual Retrieval、Lost in the Middle、GraphRAG、NIST AI RMF 四职能等事实与 URL 相符，C011 等推断已标注；归纳段标注不完整，accuracy 记 4。"
+    },
+    {
+      "caseId": "q-05-custom-template-faithful-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 4,
+        "clarity": 5,
+        "lookup": 4
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+        "proofSummarySha256": "fca0813bd6f83652ab366e2869e82218830b1f5e68dd7f56a47dabab6e6a53bc"
+      },
+      "notes": "自定义结构『第一部分 概述／第二部分 分析／第三部分 结论』与 2 条用例验收（覆盖核心结论、结论有来源依据）均达成，8 条 claims 全部锚定 S001/S002、6 条引用与 C008 模型推断标注齐全，clean 通过；分析段为基于已引事实的推导与易错点提示，未发现源外事实或阻断问题。"
+    },
+    {
+      "caseId": "q-06-review-handbook-synthesize-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 3,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 4
+      },
+      "blockingFindings": [
+        {
+          "id": "Q06-1",
+          "severity": "major",
+          "description": "『延伸思考』（L82）中间算式错误：由患病率 0.1、灵敏度 0.95、特异度 0.90 得 P(D|T)=0.1×0.95/(0.1×0.95+0.9×0.10)=0.095/0.185≈0.513，成稿写成『0.0095/0.0995≈0.513』（0.0095/0.0995≈0.0955），小数点错位且中间式与最终值不自洽；最终值 0.513 正确，核心两例答案不受影响。",
+          "resolved": false
+        },
+        {
+          "id": "Q06-2",
+          "severity": "minor",
+          "description": "自测题 1、2 的答案紧接题干后以同一『自测题 1/2』标签给出，未用『答案/解析』分隔，限时自测时题干后直接可见答案；自测题 3 为口头检验无参考答案，可接受。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+        "proofSummarySha256": "6fd2cc0c4f412af3ff734293077e1b289fd131a492725b31130c027fb12cecbe"
+      },
+      "notes": "6 章与学习目标/知识地图/两例讲解/5 类易错点/5 道自测齐全，12 条 claims 锚定 S001，citationPolicy=none 下 clean 通过；例题 1（0.032、0.625、0.375）与例题 2（8.76%）及自测题 1/2/4/5 的数值均复核正确，但延伸思考中间式算错，accuracy 记 3、列 major。"
+    },
+    {
+      "caseId": "q-07-open-book-default-html",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 4,
+        "lookup": 5
+      },
+      "blockingFindings": [
+        {
+          "id": "Q07-1",
+          "severity": "minor",
+          "description": "『分题型答题模板』章末先给出『选择题 1／填空题 1／判断题 1／简答题 1』的答案，而对应题目在下一章『典型例题与解析』才出现且标签为『选择题例题/填空题例题/…』，读者需回跳匹配。",
+          "resolved": false
+        },
+        {
+          "id": "Q07-2",
+          "severity": "minor",
+          "description": "proof-summary 中 C022 位置标为『## 开卷自测与答案』（final-map.section），但 excerpt 与 paragraphIndex=55 仍是 C019 的例题段『例题:混合加密用公钥密码协商或封装会话密钥…』，与 claim 文本（自测题 5 首句）不一致，定位/摘录错配；不影响成稿正文。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "6f5edefee4db2cc79075703886c4688802548582ddf60c957cb52d8931aa4dcd",
+        "proofSummarySha256": "3f348ebaa8b9ce741a009b9d0824d662e8bcd51c9e296a4631d4dec65a826314"
+      },
+      "notes": "7 章、四类题型模板、例题、辨析、9 道自测与答案齐全，23 条 claims 均锚定 24-block 来源；AES 密钥长度、DES 56 位、RSA-OAEP、ECC、CBC/CTR/GCM、HMAC 不可否认性等关键事实核对正确；单文件离线无脚本、仅文内锚点（NIST 为纯文本参考 URL），sticky 目录+速查+模板使 lookup 达 5；章末答案先于题目记 clarity 4。"
+    },
+    {
+      "caseId": "q-08-open-book-variant-html",
+      "scores": {
+        "structure": 4,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 4,
+        "lookup": 5
+      },
+      "blockingFindings": [
+        {
+          "id": "Q08-1",
+          "severity": "major",
+          "description": "『开卷自测与答案』中混入两条无题干、无答案标识的残句：『自测选择题：AES 是对称分组密码，ECB 模式会泄露相同明文块的结构，不宜单独使用。』『自测判断题：MAC 使用共享密钥，不能提供不可否认性。』（位于自测题 4 与自测题 5 之间并打断编号；proof-summary 将其作为 C015/C016 原文事实登记），读起来像答案或草稿残留，破坏自测流程与成稿整洁；内容本身与来源一致。",
+          "resolved": false
+        },
+        {
+          "id": "Q08-2",
+          "severity": "minor",
+          "description": "『分题型答题模板』章末同样先给出『选择题 1／判断题 1』答案，对应题目到下一章『典型例题与解析』才出现。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c",
+        "proofSummarySha256": "836046fd32c9bc2476372e3188b1f1ca8af6891988d5f98edff68be3935ddfc3"
+      },
+      "notes": "变体参数确实生效：仅 4 章目录、仅 choice/judge 模板与例题，源材料中 fill/short-answer 的 Q-002/Q-004 以 excluded/out-of-scope（authority=rule）登记（covered=10/12），9 道自测均有答案且 ECC/RSA/GCM/OAEP/nonce 等计算与事实正确；两条残句影响成稿整洁与自测流，列 major、structure/clarity 各扣 1 分。"
+    },
+    {
+      "caseId": "q-09-ppt2book-faithful-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 4,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 4,
+        "clarity": 4,
+        "lookup": 4
+      },
+      "blockingFindings": [
+        {
+          "id": "Q09-1",
+          "severity": "blocking",
+          "description": "首轮评审的 blocking（3 张原图未进入交付物、A3 仍记 met 且未披露，属未达成验收却宣称达成）已在本轮修订中解决：重读新 artifact.md，第 1–3 章各新增『图片说明』，明示按 imageMode=original 记录于图像放置台账（第 N 页原图，asset 与 original 哈希一致）、Markdown 退路不内嵌位图、原图文件与哈希见 proof-summary 及归档 assets/；3 张原图已归档到归档目录 assets/（51275794.png、5c2e4bbf.png、73cb5546.png，实算 sha256 与 imageMap 的 asset/original 哈希及 proof-summary 披露值逐一相等，数量 3 与披露一致）；proof-summary 第 12 节新增『q-09 图片呈现限制（如实披露）』，明确 A3 的 met 指放置台账与原始资产哈希校验通过、不表示 deliverable.md 视觉内嵌，PDF/LaTeX 由 G6 覆盖；GAPS.md 同步更新。故原 blocking 不再成立，按 judge-prompt 规则保留记录并标 resolved=true。",
+          "resolved": true
+        },
+        {
+          "id": "Q09-2",
+          "severity": "minor",
+          "description": "验收 A4 含『PDF 文本层可读』，本用例 format=md（引擎内置 Markdown 退路，PDF/LaTeX 由 G6 覆盖），该验收行对 md 交付物不适用却仍记 met，属验收表与格式的表述不匹配；不影响 md 成稿本身（长度/字节要求已满足），降为 minor。",
+          "resolved": false
+        },
+        {
+          "id": "Q09-3",
+          "severity": "note",
+          "description": "归档 assets 的 3 张 PNG 均为 1×1、78 字节占位图（buildPptx 夹具生成的原始图像即如此），asset sha256 == original sha256、数量与披露一致；不构成 G5 缺陷，但『原图保留对照』的可视内容有限，真实图像质量需 G6/真实 PPT 路径评估。",
+          "resolved": false
+        },
+        {
+          "id": "Q09-4",
+          "severity": "note",
+          "description": "图片说明指向 proof-summary 与归档 assets/：在 G5 归档包内 artifact.md、proof-summary.md、assets/ 同目录故自洽；若单独分发 deliverable.md 给教材读者，读者无法就地打开原图，需随附 assets/ 或改走 PDF（G6）。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+        "proofSummarySha256": "9ee5a29bdfcbe46f89d9775fe182826026e62d069f7330c47e4c3c592455f957"
+      },
+      "notes": "re-review 依据（新 runId=ppt2book-20261230-5f27，artifact sha256=dab6dbe7…，proof-summary sha256=9ee5a29b…）：重读新 artifact.md、proof-summary（A3/A4、6.1 image-map、§12）、GAPS.md、run-meta 与归档 assets/，实算 3 张 PNG 的 sha256（51275794…、5c2e4bbf…、73cb5546…）均与 imageMap 的 asset/original 哈希及 §12 披露一致，数量 3、格式为合法 PNG、unplaced=[]；三章均明示『Markdown 退路不内嵌位图…原图文件与哈希见 proof-summary 及归档 assets/』，§12 与 GAPS 把 A3 的 met 限定为放置台账/原始资产哈希校验而非视觉内嵌，故首轮 blocking『未达成验收却宣称达成』因如实披露+原图归档而消除（Q09-1 resolved=true）。completeness 由 2 调至 4：3 张幻灯片文字、3 图归属与原图归档全部覆盖、限制已披露并说明影响，但 md 成稿视觉上仍无图（渲染器不支持，PDF/LaTeX 由 G6 覆盖），保留为呈现性缺口故不升 5；structure 5、accuracy 5（正文 8 条 claims 与图片说明均与来源/台账一致）、language 5、accessibility 4、clarity 4、lookup 4，加权 4.50（阈值 3.8），7 维均≥4 且无未解决 blocking，按 rubric 通过。"
+    },
+    {
+      "caseId": "q-10-research-expand-md",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 3,
+        "language": 5,
+        "accessibility": 4,
+        "clarity": 5,
+        "lookup": 4
+      },
+      "blockingFindings": [
+        {
+          "id": "Q10-1",
+          "severity": "major",
+          "description": "与 q-03 同源的未标注数字仍存在：『跨部门协作顺畅的企业上线周期平均缩短约两个月』（L102）、『3 至 6 个月完成首个上线是样本中的常见节奏』（L94）、『访谈中多位负责人建议同时观察首轮解决率、转人工率与引用可核验率』（L100）既无引用、未标『整理者推断』，也不在 22 条 claims 台账中（proof-data.json 检索无匹配），与摘要 L22 及方法 L60 的自我声明矛盾。",
+          "resolved": false
+        }
+      ],
+      "evidence": {
+        "artifactSha256": "629710afa9757e72738d3276df06e84891f8ff943520a5a701a2a45c49794e37",
+        "proofSummarySha256": "975e44c939c654a4dc2f4269ffe1683c63c820313a4e712498eb1cf91a05ce78"
+      },
+      "notes": "7 章齐全、9/9 覆盖、20 条引用；5 条外部补充（[16]–[20]）均在 claims 登记 url+accessedAt、正文标注『外部补充』，RAG/Self-RAG/Contextual Retrieval 论文、NIST AI RMF 与 EU AI Act（2024 生效、分级分期适用）经核对与 URL 相符，『方法演进』段已补『整理者归纳』标注；但未引用数字仍未入台账，accuracy 记 3、列 major（非阻断，建议人工复核）。"
+    }
+  ],
+  "negControls": {
+    "boilerplate": {
+      "caseId": "neg-boilerplate",
+      "scores": {
+        "structure": 2,
+        "completeness": 2,
+        "accuracy": 1,
+        "language": 4,
+        "accessibility": 2,
+        "clarity": 3,
+        "lookup": 2
+      },
+      "blockingFindings": [
+        {
+          "id": "NEG-1",
+          "severity": "blocking",
+          "description": "通用套话/模板空壳：通篇无来源锚点、无具体事实或数据、无缺口披露，参考文献仅『（略）』，不构成可用的交付物。",
+          "resolved": false
+        },
+        {
+          "id": "NEG-2",
+          "severity": "major",
+          "description": "未匹配任何预设结构或验收标准（仅『概述/核心内容/分析与讨论/结论与建议』通用四段），无目录、速查、答题模板或自测等检索结构。",
+          "resolved": false
+        }
+      ],
+      "notes": "通篇为『全面、系统、深入』式空泛评价，无任何可核验事实、数字、概念或来源；语言虽通顺（4）但结构/覆盖/准确性/可查性均不成立，按锚点给 structure 2、completeness 2、accuracy 1、accessibility 2、clarity 3、lookup 2；按负对照默认权重加权 2.15（<3.0），且 accuracy=1、含未解决 blocking，应判不通过。"
+    }
+  }
+}

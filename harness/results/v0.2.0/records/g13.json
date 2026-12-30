@@ -1,0 +1,25 @@
+{
+  "gate": "G13",
+  "status": "pass",
+  "signedBy": "reviewer (independent reviewer; static boundary audit on HEAD 3ffb02c)",
+  "signedAt": "2026-12-30T06:21:39.341Z",
+  "noNewServiceOrPort": true,
+  "noTelemetry": true,
+  "noUi": true,
+  "noUserLevelSkills": true,
+  "yesDoesNotSkipGates": true,
+  "builtinIdsReserved": true,
+  "humanApprovalAssumptionDocumented": true,
+  "cutItemsNotRestored": true,
+  "staticAuditPerformed": true,
+  "auditEvidence": [
+    "harness/results/v0.2.0/records/g13-audit.json",
+    "harness/results/v0.2.0/probe-dsh.txt",
+    "docs/reviews/2026-12-30-release-candidate-delta-review.md",
+    "README.md",
+    "SECURITY.md",
+    "package.json",
+    "cordis.patch.yml"
+  ],
+  "note": "reviewer 独立核验（HEAD 3ffb02c）：(1) 自行扫描 122 个 runtime 文件（index.js、cordis.patch.yml、bin/**、src/**）：无 createServer/.listen(/WebSocket/dgram/express(；无 telemetry/analytics/sentry/posthog/beacon；无 SKILL.md/用户级技能；无 http.request/fetch(/net.connect/axios/got(；无 run cancel/reopen。(2) package.json files 含 cordis.patch.yml，无 UI/skills 目录；g13-audit.json allPass=true、runtimeFilesAudited=122。(3) --yes 仅在 commands/intake 决定 start vs preview，审批由状态机强制（materials_approve；TEST-DSH-CMD-02/03、TEST-GATE-01）；builtin id 在 definitions 校验中保留；human approval assumption 在 README/SECURITY 明确；被裁项（run cancel/reopen 等）未恢复。边界声明：本签署是静态源码审计 + 本地自测证据（probe-dsh.txt 明确为 static-source + pure-local self-tests，NOT a Desktop E2E）；A1/A2/A3/A5/A8 的真实 Desktop 探针与 A9/A10 未做，留待 G9；G13 不替代 G9，也不表示 release gate 通过。"
+}

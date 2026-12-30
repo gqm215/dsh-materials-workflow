@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/human-source-pack",
+  "generatedAt": "2026-12-30T12:24:10.460Z",
+  "note": "Original source materials for the 3 sampled G5 cases (synthetic fixtures, not real publications). sha256 verified against each case proof-summary.",
+  "cases": {
+    "q-01-digest-faithful-md": {
+      "fixture": "sources-md-tiny",
+      "sources": [
+        {
+          "path": "sources/q-01-digest-faithful-md/01-entropy-basics.md",
+          "bytes": 1293,
+          "sha256": "77e48d8d992d2ee4ccfb3390cee2aec4dffefa27b237b200bdceafa401cfaa04",
+          "verifiedAgainstProofSummary": true
+        },
+        {
+          "path": "sources/q-01-digest-faithful-md/02-channel-coding.md",
+          "bytes": 1381,
+          "sha256": "eb5de7b2e7052be5b41052ba6d6acac9cfb47ce45eaa71534470927582b5e54b",
+          "verifiedAgainstProofSummary": true
+        }
+      ]
+    },
+    "q-06-review-handbook-synthesize-md": {
+      "fixture": "sources-review",
+      "sources": [
+        {
+          "path": "sources/q-06-review-handbook-synthesize-md/01-probability-review.md",
+          "bytes": 2882,
+          "sha256": "cf06a5715ff48d1666be06729db2d86e6082f862b8755ea34a9b2b2b597f2edc",
+          "verifiedAgainstProofSummary": true
+        }
+      ]
+    },
+    "q-09-ppt2book-faithful-md": {
+      "fixture": "sources-pptx",
+      "sources": [
+        {
+          "path": "sources/q-09-ppt2book-faithful-md/deck.pptx",
+          "bytes": 5313,
+          "sha256": "420f7b3ebf2f48dd2972780fd158c0878369dab69fdb3104518733d49d691314",
+          "verifiedAgainstProofSummary": true
+        },
+        {
+          "path": "sources/q-09-ppt2book-faithful-md/deck-extracted.md",
+          "bytes": 2409,
+          "sha256": "0279ae1d25cd440c0c450215bb756ecf9a42e6c5dd7eaed15c82ebc28b13a446",
+          "verifiedAgainstProofSummary": false,
+          "note": "readable transcription derived from the same pptxSpec; not used by the pipeline"
+        }
+      ]
+    }
+  }
+}

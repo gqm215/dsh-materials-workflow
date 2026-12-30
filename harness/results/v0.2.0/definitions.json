@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/definitions-evidence",
+  "version": "0.2.0",
+  "generatedAt": "2026-12-30T07:41:55.892Z",
+  "workspace": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow",
+  "ok": true,
+  "counts": {
+    "workflows": 3,
+    "presets": 7,
+    "rubrics": 7,
+    "commands": 9,
+    "templatesPresent": 19,
+    "templatesMissing": 0
+  },
+  "openbookPromptSha256": "2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f",
+  "expectedOpenbookPromptSha256": "2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f",
+  "errors": [],
+  "warnings": [],
+  "diagnosticsErrorCount": 0
+}

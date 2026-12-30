@@ -1,0 +1,231 @@
+schemaVersion: 2
+kind: materials-workflow/workflow
+id: general-refine
+version: 0.2.0
+title: 通用资料整理
+description: >-
+  共享原语的最小样板流程：来源冻结与提取 → 需求确认门 → 语料/主张/冲突 →
+  计划与计划确认门 → 草稿 → 渲染候选 → 独立验证 → 最终确认门 → 发布。
+  绑定 digest-card、research-report、expand-brief、custom-template 四个预设。
+commands:
+  - general-refine
+defaultPreset: custom-template
+allowedModes: [faithful, synthesize, expand]
+operators:
+  available: [understand, organize, induce, refine, expand, digest, explain]
+  order: [understand, organize, induce, refine, expand, digest, explain]
+  stagePlan:
+    extract: [understand]
+    corpus: [organize, induce]
+    plan: [organize, induce]
+units:
+  - type: file
+    idPrefix: SRC
+    key: file
+    enumerator: manifest-files
+    required: true
+  - type: section
+    idPrefix: SEC
+    key: section
+    enumerator: md-sections
+    required: false
+ledger:
+  coverage:
+    allowGaps: true
+    allowExcluded: true
+    exclusionReasons: [duplicate, out-of-scope, obsolete, unreadable, user-excluded, unit-vanished]
+    failOnUncertain: false
+authority:
+  order: manifest
+  rule: earlier-wins
+rubric: rubric-standard-v1
+budget:
+  maxWallMs: 7200000
+  maxSubagents: 6
+  longRunning: false
+concurrency:
+  shardSize: 20
+  maxSubagents: 6
+render:
+  adapters:
+    md: builtin
+    html: builtin
+    docx: office
+    pdf: office
+templates:
+  default: general-refine
+verification:
+  criticalDomains: [claims, coverage, traceability, citations, clean-deliverable, source-integrity]
+  rubric: rubric-standard-v1
+  tasks:
+    - id: critical-audit
+      title: 关键结论与来源一致性审计
+      role: verifier
+      covers: [claims, coverage, traceability, citations, clean-deliverable, source-integrity]
+      instructions: |
+        独立核验（不得修改生产文件）：
+        1) claims：逐条核对 key:true 主张的标签、来源锚点与引文；quote 必须是提取块的可定位子串；跨源归纳至少 2 个独立来源；非 expand 模式不得出现「外部补充」。
+        2) coverage：核对每个声明单元（file/section）的覆盖状态；used/cited 必须有有效 refs；failed/uncertain 必须关联 gap；excluded 必须在白名单理由内；required 类型至少 1 个单元被覆盖。
+        3) traceability：核对 30_draft/traceability.json 与最终追踪矩阵，每个 S# 与 A# 行齐全，met/partial/unmet 与验证结论一致，位置与证据可定位。
+        4) citations：按需求 citationPolicy 核对 [n] 编号、参考文献条目与 final-map.citations 一致，无悬空/未引用条目；none 策略下无引用痕迹。
+        5) clean-deliverable：以渲染后候选/侧车为对象核对 §9.7.3 禁项（内部标记、旧锚点、标签语法、claims.jsonl、materials_* 等）与 externalLinks 策略。
+        6) source-integrity：核对 manifest.jsonl 与 state.hashes.manifest、提取索引哈希；来源未被改、增、删。
+        每项给出 scope（checked > 0、roots 非空）、findings 与 verdict；未检查项必须写入 notChecked 并说明原因；没有证据不得判 pass。
+        报告写入 40_verify/verifications/<taskId>.json（schema materials-workflow/verification-report@2）。
+    - id: rubric-review
+      title: 成稿质量 rubric 评审
+      role: reviewer
+      covers: [rubric]
+      instructions: |
+        使用当前生效 rubric（base-v1 + 预设 overrides）对渲染后候选成稿逐维打分（1–5）：
+        structure 结构严整、completeness 体系完整、accuracy 内容准确全面、language 语言规范严谨、
+        accessibility 深入浅出、clarity 条分缕析、lookup 便于查阅。
+        逐维给出分数与证据（章节/段落定位），列出 findings（blocking/major/minor/note），并核对 depth 与 granularity 是否符合需求声明。
+        weightedAverage 由引擎按 Σ(weight×score) 重算，不得只信自报值；verdict 与阈值一致（minDimension、weightedAverage、blockingFindings、requireAllDimensions）。
+        报告写入 40_verify/verifications/<taskId>.json（schema materials-workflow/verification-report@2）。
+stages:
+  - id: intake
+    kind: builtin-intake
+    title: 来源冻结与预检
+  - id: confirm-requirement
+    kind: approval
+    title: 需求确认门
+    gate: requirement
+    confirms: [requirement]
+    policy: human
+    onReject: {action: stay}
+    question: 请确认需求单的字段、来源、默认值、验收标准与预检告警是否正确？确认后进入提取与整理。
+  - id: extract
+    kind: work
+    title: 来源提取与需求简报
+    allowDynamicArtifacts: true
+    artifacts:
+      - 10_brief/brief.md
+    checks:
+      - type: extraction-complete
+      - type: min-chars
+        file: 10_brief/brief.md
+        min: 150
+    operators: [understand]
+    instructions: |
+      目标：{{title}}（run {{runId}}）。先冻结来源清单并完成内置/技能提取。
+      在 10_brief/brief.md 写清：受众、目标、范围、术语、关键问题、验收标准（{{requirementCard}}）、来源清单与提取缺口；
+      需求结构为 {{structure}}，深度 {{depth}}，细度 {{granularity}}，来源目录 {{sourcesDir}}。
+      本阶段算子：{{operatorList}}。不得引入源外事实；缺失/低质量提取记入缺口。
+  - id: corpus
+    kind: work
+    title: 语料、主张与冲突
+    artifacts:
+      - 20_corpus/claims.jsonl
+      - 20_corpus/conflicts.jsonl
+      - 20_corpus/taxonomy.md
+    checks:
+      - type: claims-sources
+        file: 20_corpus/claims.jsonl
+      - type: triangulation
+        file: 20_corpus/claims.jsonl
+      - type: conflicts-adjudicated
+        file: 20_corpus/conflicts.jsonl
+        allowEmpty: true
+      - type: min-chars
+        file: 20_corpus/taxonomy.md
+        min: 150
+    operators: [organize, induce]
+    instructions: |
+      目标：{{title}}。按算子 {{operatorList}} 整理来源并建立主张台账。
+      20_corpus/claims.jsonl：每条含 id、text、label、sources（source+anchor）、key；标签与当前 mode 匹配；
+      跨源归纳至少 2 个来源；模型推断必须标注且不得冒充来源事实；非 expand 模式禁止「外部补充」。
+      来源冲突写入 20_corpus/conflicts.jsonl（未决冲突保留并进入缺口）；20_corpus/taxonomy.md 写分类/索引/对照表。
+  - id: plan
+    kind: work
+    title: 计划与 WBS
+    produces: plan
+    artifacts:
+      - 25_plan/plan.md
+    checks:
+      - type: plan-board
+      - type: min-chars
+        file: 25_plan/plan.md
+        min: 150
+    operators: [organize, induce]
+    instructions: |
+      目标：{{title}}。在 25_plan/plan.md 写清章节结构（{{structure}}）、来源到章节的映射、缺口处理与验证安排；
+      并通过 materials_task create 建立 WBS：至少 1 个 producer 任务覆盖 extract 之后的工作（可按来源/章节分片 write/review），
+      声明 outputContract；并发建议不超过预算 maxSubagents；计划将由人工确认后方可进入草稿。
+  - id: confirm-plan
+    kind: approval
+    title: 计划确认门
+    gate: plan
+    confirms: [plan]
+    policy: human
+    onReject: {action: reopen, stage: plan}
+    contextArtifacts:
+      - 25_plan/plan.md
+    question: 请确认执行计划（章节结构、来源映射、WBS 任务、验证安排与缺口策略）是否可行？驳回将回到计划阶段重做。
+  - id: draft
+    kind: work
+    title: 正文草稿
+    artifacts:
+      - 30_draft/draft.md
+      - 30_draft/traceability.json
+    checks:
+      - type: min-chars
+        file: 30_draft/draft.md
+        requirementField: deliverable.minChars
+      - type: required-sections
+        file: 30_draft/draft.md
+        requirementField: deliverable.structure
+      - type: internal-markers-valid
+        file: 30_draft/draft.md
+      - type: forbidden-patterns
+        file: 30_draft/draft.md
+      - type: coverage-complete
+      - type: traceability-valid
+        file: 30_draft/traceability.json
+      - type: tasks-complete
+    instructions: |
+      目标：{{title}}。按已确认计划与需求所选算子（{{operatorList}}）撰写 30_draft/draft.md（深度 {{depth}}，细度 {{granularity}}）。
+      结构章节：{{structure}}。正文使用 [[mw:src/S#anchor]] 与 [[mw:claim/C#]] 内部标记引用主张与来源（渲染时按 citationPolicy 处理）；
+      不得残留旧式 [S### · …] 锚点、内部标签语法或 claims.jsonl 字样。
+      同步维护 30_draft/traceability.json（S# 与 A# 全覆盖，met/partial/unmet 有据）与覆盖账本；未覆盖单元须有缺口。
+  - id: render
+    kind: render
+    title: 渲染候选
+    artifacts:
+      - "{{candidate}}"
+    checks:
+      - type: render-record-valid
+      - type: final-map-valid
+      - type: key-claim-locations
+      - type: clean-deliverable
+      - type: citation-policy
+      - type: traceability-final
+    instructions: |
+      将 30_draft/draft.md 渲染为候选 {{deliverableFile}}（最终交付路径 {{deliverable}}）。
+      md/html 由引擎内置渲染并生成 render.json、deliverable.txt、traceability.json、final-map.json；
+      office 候选由 agent 写入 50_final/candidate/ 并附 render-notes.json 与 final-map.json，由引擎校验哈希与归属。
+      成稿不得含内部标记；citationPolicy=none 时不得残留 [n]/参考文献/来源锚点；references 时引用编号与 final-map.citations 一致。
+  - id: verify
+    kind: verify
+    title: 独立验证
+    checks:
+      - type: verification-complete
+    instructions: |
+      进入独立验证：由非 owner 会话的验证者按 verification.tasks 物化并执行 VT 任务（critical-audit 覆盖六个关键域，rubric-review 评审质量 rubric）。
+      验证者不得修改生产文件；每份报告必须有 scope、subjects、verdict、findings 与 acceptance/keyClaims 结论。
+      存在 open blocking/major、verdict=revise、关键结论或验收缺 verdict、rubric 不达阈值时 verify 不能通过。
+  - id: approval
+    kind: approval
+    title: 最终确认门
+    gate: final
+    confirms: [final]
+    policy: human
+    onReject: {action: reopen, stage: draft}
+    contextArtifacts:
+      - "{{candidate}}"
+      - 40_verify/report.json
+      - 50_final/traceability.json
+    question: 请确认最终交付物、独立验证结论、未达成验收与缺口披露、clean 结果后再批准发布。驳回将回到草稿阶段并重新验证。
+  - id: publish
+    kind: builtin-publish
+    title: 发布与证据封存

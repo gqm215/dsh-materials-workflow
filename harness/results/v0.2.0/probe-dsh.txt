@@ -1,0 +1,94 @@
+dsh-materials-workflow v0.2.0 DSH 0.4.0-rc.1 adapter probe
+install: C:\Users\Geqim\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh
+mode: static-source + pure-local self-tests (NOT a Desktop E2E)
+asar readable: yes
+
+[confirmed-static] A1 — commands registry: single-object handler, rawInput, scoped layers, list(agent); agent.ctx scope; serial agent/created
+    source-confirmed; Desktop E2E pending: live / menu refresh, agent/created → agent.ctx.inject registration, agent-preset switch
+    · dsh-commands/src/index.ts:77 — handler: (invocation
+    · dsh-commands/src/index.ts:47 — rawInput
+    · dsh-commands/src/index.ts:43 — commandId
+    · dsh-commands/src/index.ts:12 — ScopedLayers
+    · dsh-commands/src/index.ts:285 — register(definition
+    · dsh-commands/src/index.ts:315 — list(agent: Agent)
+    · … 6 more evidence lines
+[confirmed-static] A2 — UserMessage shape: id/role/content/source; createUserMessage fills id+role and freezes
+    source-confirmed; Desktop E2E pending: real followup turn / wake message delivery
+    · dsh-llm/src/message.ts:271 — export function createUserMessage
+    · dsh-llm/src/message.ts:188 — role: 'user'
+    · dsh-llm/src/message.ts:3 — randomUUID
+    · dsh-agent-loop/src/agent.ts:454 — user/message
+    · dsh-agent-loop/src/agent.ts:370 — surfaceOp
+    · dsh-agent/src/runtime-types.ts:295 — followup(message: UserMessage)
+[confirmed-static] A3 — tools receive the executing Agent (agent: this); child sessions have their own session id (parentSession link)
+    source-confirmed; Desktop E2E pending: real subagent exec.agent.session.id vs owner; materials_* available inside subagent sessions
+    · dsh-tools/src/contracts.ts:253 — readonly callId: ToolCallId
+    · dsh-tools/src/contracts.ts:269 — readonly agent?: Agent
+    · dsh-agent-loop/src/agent.ts:595 — agent: this
+    · dsh-subagent/src/child-agent.ts:115 — parentSession: parentHeader.id
+    · dsh-subagent/src/child-agent.ts:80 — parent.model.current()
+[confirmed-static] A4 — workingDirectory.get(session) / ensure(agent) / host(session); agents.list()
+    source-confirmed; Desktop E2E pending: cwd available inside agent/created and workspace-root/change behavior
+    · dsh-working-directory/src/index.ts:178 — get(session
+    · dsh-working-directory/src/index.ts:204 — ensure(agent
+    · dsh-working-directory/src/index.ts:189 — host(session
+    · dsh-agent/src/index.ts:552 — list()
+[confirmed-static] A5 — userQuestions.ask(request) answer shape {answers:[{id, selected(labels), custom?}]} + error codes
+    source-confirmed; Desktop E2E pending: interactive approval question in Desktop (options/labels, cancel/timeout)
+    · dsh-user-questions/src/types.ts:11 — interface AskUserQuestionOption
+    · dsh-user-questions/src/types.ts:13 — label: string
+    · dsh-user-questions/src/types.ts:78 — selected: string[]
+    · dsh-user-questions/src/types.ts:80 — custom?: string
+    · dsh-user-questions/src/types.ts:74 — interface AskUserQuestionAnswerItem
+    · dsh-user-questions/src/index.ts:365 — async ask(request
+    · … 6 more evidence lines
+[confirmed-static] A7 — subagent inherits parent.model.current(); modelSelection/modelDiscovery config
+    source-confirmed; Desktop E2E pending: runtime child-agent model equals main session model (evidence: configured-not-verified)
+    · dsh-subagent/src/child-agent.ts:80 — parent.model.current()
+    · dsh-tool-subagent/src/index.ts:61 — modelSelection
+    · dsh-tool-subagent/src/index.ts:67 — modelDiscovery
+    · dsh-tool-subagent/src/index.ts:58 — agentOptions
+[confirmed-static] A8 — Session.readEvents/snapshotEvents; user/message + tool/call + tool/result event shapes; tool/call appended before dispatch
+    source-confirmed; Desktop E2E pending: installed plugin reading a REAL Desktop session log for NL authority / ask answers
+    · dsh-session/src/session.ts:99 — readEvents(
+    · dsh-session/src/session.ts:90 — snapshotEvents(
+    · dsh-session/src/types.ts:311 — 'user/message': UserMessage
+    · dsh-session/src/types.ts:362 — 'tool/call':
+    · dsh-session/src/types.ts:376 — 'tool/result':
+    · dsh-tools/src/batch.ts:242 — session.append('tool/call'
+    · … 6 more evidence lines
+[confirmed-static] GUARD-TOOLS — write/edit file_path; apply_patch input; str_replace_editor command+path
+    source-confirmed
+    · dsh-tool-fs/src/apply-patch.ts:22 — name: 'apply_patch'
+    · dsh-tool-fs/src/apply-patch.ts:12 — input: string
+    · dsh-tool-fs/src/apply-patch.ts:35 — *** Update File:
+    · dsh-tool-fs/src/apply-patch.ts:35 — *** Move to:
+    · dsh-tool-fs/src/write.ts:67 — name: 'write'
+    · dsh-tool-fs/src/write.ts:22 — file_path
+    · … 8 more evidence lines
+[passed-local] LOCAL-A2/A5/A8 — adapter pure-local self-tests (wake message, approval mapping, session authority collector)
+    all local assertions passed
+    · buildWakeMessage → {id, role, content, source} frozen
+    · mapApprovalAnswer → 批准并继续=approve / 驳回并修改=reject / free text=reject
+    · collectAuthorityFromEvents → utterance=真实用户话语, ask answers=[faithful(label), 说明]
+[passed-local] PRESET — cordis.patch.yml: 资料工坊 preset, modelSelection/modelDiscovery false, no agentOptions/agentPreset/allowedAgentPresets, tools kept
+    all preset config checks passed
+    · presetName
+    · hostPluginRow
+    · subagentSpawn
+    · modelSelectionFalse
+    · modelDiscoveryFalse
+    · noAgentOptions
+    · … 6 more evidence lines
+
+Not verified in this process (Desktop E2E pending — do not claim as tested):
+  - A1: live / menu visibility and commands/change refresh of agent-scoped workspace commands; agent-preset switch
+  - A2: real Desktop agent.followup wake turn delivery
+  - A3: real subagent tool call — exec.agent.session.id ≠ owner; materials_* availability in subagent sessions
+  - A4: workingDirectory.get inside agent/created; workspace-root/change
+  - A5: interactive userQuestions approval UI (submit/cancel/timeout) in Desktop
+  - A7: runtime subagent model inheritance (report modelInheritance as configured-not-verified until measured)
+  - A8: installed plugin reading a real Desktop session log for NL authority / ask_user_question answers
+  - TEST-WF-06: clean-profile install, preset/tools/commands visible, /ppt2book --yes, approval, publish; headless commands-absent activation
+
+Summary: confirmed-static=8, passed-local=2, skipped=0, failed=0

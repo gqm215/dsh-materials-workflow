@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/coverage",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "revision": 0,
+  "unitTypes": {},
+  "units": [],
+  "stats": {
+    "total": 0,
+    "pending": 0,
+    "used": 0,
+    "cited": 0,
+    "uncertain": 0,
+    "failed": 0,
+    "excluded": 0,
+    "covered": 0
+  },
+  "note": "v0.1 迁移归档：v0.1 无覆盖账本，未枚举单元；不代表已覆盖。"
+}

@@ -1,0 +1,2188 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/run",
+  "runId": "digest-card-20261230-e54d",
+  "requirementId": "digest-card-20261230-e54d",
+  "workflow": {
+    "id": "general-refine",
+    "version": "0.2.0",
+    "sha256": "a8364a3ea60f4cfcae273e59e541e41290e92c4cb20005f8b44f2dc85b5511cd"
+  },
+  "preset": {
+    "id": "digest-card",
+    "version": "0.2.0",
+    "sha256": "a2f66f29a73806e52cdc76ff18f2212b84c8e0f749db1775ff012f9adc3c5088"
+  },
+  "hashes": {
+    "definition": "a8364a3ea60f4cfcae273e59e541e41290e92c4cb20005f8b44f2dc85b5511cd",
+    "preset": "a2f66f29a73806e52cdc76ff18f2212b84c8e0f749db1775ff012f9adc3c5088",
+    "rubric": "3f9a8d62996427aa47c8605e26f9b343f97f7a361ba97db70b4ade45ed542c9e",
+    "requirement": "45e0a1cf9585d69c22eefff94918318fd362cd9d5dac9f824a5b685919f3fdd4",
+    "manifest": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+    "request": "6ecfc6040fe5f4845907239c52b1b1911ca44586a296f17f5220afb2babe381e",
+    "templatesSnapshot": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52"
+  },
+  "status": "completed",
+  "revision": 10,
+  "createdAt": "2026-12-30T06:31:38.485Z",
+  "updatedAt": "2026-12-30T06:32:38.810Z",
+  "completedAt": "2026-12-30T06:32:38.810Z",
+  "currentStageIndex": 11,
+  "stages": [
+    {
+      "id": "intake",
+      "kind": "builtin-intake",
+      "title": "来源冻结与预检",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:38.485Z",
+      "completedAt": "2026-12-30T06:31:38.485Z",
+      "artifacts": [
+        {
+          "path": "00_intake/manifest.jsonl",
+          "bytes": 196,
+          "sha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008"
+        }
+      ],
+      "lastChecks": [],
+      "lastSummary": "registered 1 source file(s)",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "confirm-requirement",
+      "kind": "approval",
+      "title": "需求确认门",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:38.485Z",
+      "completedAt": "2026-12-30T06:31:41.711Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "approved by human (APR-0001)",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "extract",
+      "kind": "work",
+      "title": "来源提取与需求简报",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:41.711Z",
+      "completedAt": "2026-12-30T06:31:42.013Z",
+      "artifacts": [
+        {
+          "path": "10_brief/brief.md",
+          "bytes": 654,
+          "sha256": "a19d866b0e077769da309b8a140c195487dd189a5d398c5e37d124b7c4748f0e"
+        }
+      ],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-extract-01",
+          "stageId": "extract",
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "changed": 0,
+            "added": 0,
+            "removed": 0,
+            "manifestDeclared": 1,
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "expectedManifestSha": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "missingDirs": [],
+            "files": [
+              {
+                "path": "sources/lecture.md",
+                "bytes": 950,
+                "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+              }
+            ]
+          },
+          "evidence": {
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "files": {
+              "sources/lecture.md": "sha256:b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:42.201Z",
+          "durationMs": 9
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-extract-02",
+          "stageId": "extract",
+          "type": "extraction-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "ok": 1,
+            "partial": 0,
+            "lowQuality": 0,
+            "doubtful": 0,
+            "failed": 0,
+            "missing": 0
+          },
+          "evidence": {
+            "index": {
+              "sources": 1,
+              "counts": {
+                "ok": 1,
+                "partial": 0,
+                "lowQuality": 0,
+                "doubtful": 0,
+                "failed": 0
+              }
+            }
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:42.201Z",
+          "durationMs": 15
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-extract-03",
+          "stageId": "extract",
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 218,
+            "chars": 218,
+            "min": 150,
+            "file": "10_brief/brief.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:42.201Z",
+          "durationMs": 2
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-extract-04",
+          "stageId": "extract",
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "declared": 1,
+            "present": 1,
+            "missing": [],
+            "empty": []
+          },
+          "evidence": {
+            "artifacts": {
+              "10_brief/brief.md": "a19d866b0e077769da309b8a140c195487dd189a5d398c5e37d124b7c4748f0e"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:42.201Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-extract-05",
+          "stageId": "extract",
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "files": 3,
+            "mismatched": 0
+          },
+          "evidence": {
+            "files": 3
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:42.201Z",
+          "durationMs": 9
+        }
+      ],
+      "lastSummary": "提取与需求简报完成",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "corpus",
+      "kind": "work",
+      "title": "语料、主张与冲突",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:42.013Z",
+      "completedAt": "2026-12-30T06:31:42.516Z",
+      "artifacts": [
+        {
+          "path": "20_corpus/claims.jsonl",
+          "bytes": 1689,
+          "sha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227"
+        },
+        {
+          "path": "20_corpus/conflicts.jsonl",
+          "bytes": 1,
+          "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        {
+          "path": "20_corpus/taxonomy.md",
+          "bytes": 1002,
+          "sha256": "616205ccc9cb61f6798dd5c9a8f4cff6226e5142a6b7e7c3eb40b6b3b3ba679b"
+        }
+      ],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-01",
+          "stageId": "corpus",
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "changed": 0,
+            "added": 0,
+            "removed": 0,
+            "manifestDeclared": 1,
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "expectedManifestSha": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "missingDirs": [],
+            "files": [
+              {
+                "path": "sources/lecture.md",
+                "bytes": 950,
+                "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+              }
+            ]
+          },
+          "evidence": {
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "files": {
+              "sources/lecture.md": "sha256:b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 9
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-02",
+          "stageId": "corpus",
+          "type": "claims-sources",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 4,
+            "claims": 4,
+            "labels": {
+              "原文事实": 4
+            },
+            "examinedSources": 1,
+            "mode": "faithful",
+            "keyClaims": 4,
+            "singleSourceKeyClaims": [
+              "C001",
+              "C002",
+              "C003",
+              "C004"
+            ],
+            "inferenceKeyClaims": [],
+            "blocksAvailable": 1
+          },
+          "evidence": {
+            "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+            "labels": {
+              "原文事实": 4
+            },
+            "keyClaims": [
+              "C001",
+              "C002",
+              "C003",
+              "C004"
+            ],
+            "singleSourceKeyClaims": [
+              "C001",
+              "C002",
+              "C003",
+              "C004"
+            ],
+            "inferenceKeyClaims": []
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 11
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-03",
+          "stageId": "corpus",
+          "type": "triangulation",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 4,
+            "keyClaims": 4,
+            "multiSource": 0,
+            "singleSource": [
+              "C001",
+              "C002",
+              "C003",
+              "C004"
+            ],
+            "inference": [],
+            "claims": 4,
+            "mode": "faithful",
+            "file": "20_corpus/claims.jsonl"
+          },
+          "evidence": {
+            "keyClaims": [
+              "C001",
+              "C002",
+              "C003",
+              "C004"
+            ]
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 8
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-04",
+          "stageId": "corpus",
+          "type": "conflicts-adjudicated",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 0,
+            "conflicts": 0,
+            "resolved": 0,
+            "open": 0,
+            "gapsCreated": 0,
+            "file": "20_corpus/conflicts.jsonl",
+            "emptyReason": "已显式 allowEmpty:true：conflicts.jsonl 为 0 条（已检查 claims 的冲突字段=0）"
+          },
+          "evidence": {
+            "conflictsSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 25
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-05",
+          "stageId": "corpus",
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 334,
+            "chars": 334,
+            "min": 150,
+            "file": "20_corpus/taxonomy.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 3
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-06",
+          "stageId": "corpus",
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "declared": 3,
+            "present": 3,
+            "missing": [],
+            "empty": []
+          },
+          "evidence": {
+            "artifacts": {
+              "20_corpus/claims.jsonl": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+              "20_corpus/conflicts.jsonl": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+              "20_corpus/taxonomy.md": "616205ccc9cb61f6798dd5c9a8f4cff6226e5142a6b7e7c3eb40b6b3b3ba679b"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-corpus-07",
+          "stageId": "corpus",
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "files": 3,
+            "mismatched": 0
+          },
+          "evidence": {
+            "files": 3
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:42.571Z",
+          "durationMs": 10
+        }
+      ],
+      "lastSummary": "语料、主张与冲突台账完成",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "plan",
+      "kind": "work",
+      "title": "计划与 WBS",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:42.516Z",
+      "completedAt": "2026-12-30T06:31:43.230Z",
+      "artifacts": [
+        {
+          "path": "25_plan/plan.md",
+          "bytes": 654,
+          "sha256": "e127ddeafa3fa6e9f44553b7f07717a102eebc3f84b1b694a8e59f20121732b1"
+        }
+      ],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-plan-01",
+          "stageId": "plan",
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "changed": 0,
+            "added": 0,
+            "removed": 0,
+            "manifestDeclared": 1,
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "expectedManifestSha": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "missingDirs": [],
+            "files": [
+              {
+                "path": "sources/lecture.md",
+                "bytes": 950,
+                "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+              }
+            ]
+          },
+          "evidence": {
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "files": {
+              "sources/lecture.md": "sha256:b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:43.266Z",
+          "durationMs": 8
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-plan-02",
+          "stageId": "plan",
+          "type": "plan-board",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "tasks": 1,
+            "totalTasks": 1,
+            "scopeHash": "0361266910cfb01e6b6e8550a5bdce7476f52ee7da55193c5e90e3f3bbe3bdf3"
+          },
+          "evidence": {
+            "scopeHash": "0361266910cfb01e6b6e8550a5bdce7476f52ee7da55193c5e90e3f3bbe3bdf3",
+            "taskIds": [
+              "T-0001"
+            ]
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:43.266Z",
+          "durationMs": 2
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-plan-03",
+          "stageId": "plan",
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 218,
+            "chars": 218,
+            "min": 150,
+            "file": "25_plan/plan.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:43.266Z",
+          "durationMs": 2
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-plan-04",
+          "stageId": "plan",
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "declared": 1,
+            "present": 1,
+            "missing": [],
+            "empty": []
+          },
+          "evidence": {
+            "artifacts": {
+              "25_plan/plan.md": "e127ddeafa3fa6e9f44553b7f07717a102eebc3f84b1b694a8e59f20121732b1"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:43.266Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-plan-05",
+          "stageId": "plan",
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "files": 3,
+            "mismatched": 0
+          },
+          "evidence": {
+            "files": 3
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:43.266Z",
+          "durationMs": 5
+        }
+      ],
+      "lastSummary": "计划与 WBS 完成",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "confirm-plan",
+      "kind": "approval",
+      "title": "计划确认门",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:43.230Z",
+      "completedAt": "2026-12-30T06:31:43.552Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "approved by human (APR-0002)",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "draft",
+      "kind": "work",
+      "title": "正文草稿",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:43.552Z",
+      "completedAt": "2026-12-30T06:31:44.738Z",
+      "artifacts": [
+        {
+          "path": "30_draft/draft.md",
+          "bytes": 1987,
+          "sha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62"
+        },
+        {
+          "path": "30_draft/traceability.json",
+          "bytes": 2652,
+          "sha256": "fc981aab48c15112c4c382ff948798297fe65aabbb77b3c4c2841972d51e8276"
+        }
+      ],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-01",
+          "stageId": "draft",
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "changed": 0,
+            "added": 0,
+            "removed": 0,
+            "manifestDeclared": 1,
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "expectedManifestSha": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "missingDirs": [],
+            "files": [
+              {
+                "path": "sources/lecture.md",
+                "bytes": 950,
+                "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+              }
+            ]
+          },
+          "evidence": {
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "files": {
+              "sources/lecture.md": "sha256:b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 7
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-02",
+          "stageId": "draft",
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 766,
+            "chars": 766,
+            "min": 600,
+            "file": "30_draft/draft.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 2
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-03",
+          "stageId": "draft",
+          "type": "required-sections",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 4,
+            "found": [
+              "核心结论",
+              "关键要点",
+              "依据与来源",
+              "适用边界与待确认"
+            ],
+            "missing": [],
+            "file": "30_draft/draft.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 4
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-04",
+          "stageId": "draft",
+          "type": "internal-markers-valid",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 12,
+            "markers": 8,
+            "srcRefs": 4,
+            "claimRefs": 4,
+            "keyClaims": 4,
+            "keyClaimsMarked": 4,
+            "file": "30_draft/draft.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 18
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-05",
+          "stageId": "draft",
+          "type": "forbidden-patterns",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 15,
+            "hits": 0,
+            "file": "30_draft/draft.md"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 4
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-06",
+          "stageId": "draft",
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 5,
+            "units": 5,
+            "unitTypes": {
+              "file": {
+                "total": 1,
+                "pending": 0,
+                "used": 1,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              },
+              "section": {
+                "total": 4,
+                "pending": 0,
+                "used": 4,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              }
+            },
+            "covered": 5,
+            "total": 5,
+            "allowGaps": true,
+            "failedUncertain": 0,
+            "pending": 0,
+            "refsChecked": 5,
+            "file": "ledger/coverage.json"
+          },
+          "evidence": {
+            "coverageRevision": 2,
+            "allowGaps": true,
+            "openGapIds": [],
+            "acceptedGapIds": []
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 18
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-07",
+          "stageId": "draft",
+          "type": "traceability-valid",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 8,
+            "rows": 8,
+            "met": 8,
+            "partial": 0,
+            "unmet": 0,
+            "acceptance": 4,
+            "structure": 4,
+            "final": false,
+            "mode": "draft",
+            "file": "30_draft/traceability.json"
+          },
+          "evidence": {
+            "traceabilitySha256": "fc981aab48c15112c4c382ff948798297fe65aabbb77b3c4c2841972d51e8276"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 21
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-08",
+          "stageId": "draft",
+          "type": "tasks-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "tasks": 1,
+            "done": 1,
+            "failed": 0,
+            "required": false
+          },
+          "evidence": {
+            "tasks": [
+              {
+                "id": "T-0001",
+                "status": "done",
+                "result": "model-attested"
+              }
+            ]
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 5
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-09",
+          "stageId": "draft",
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 2,
+            "declared": 2,
+            "present": 2,
+            "missing": [],
+            "empty": []
+          },
+          "evidence": {
+            "artifacts": {
+              "30_draft/draft.md": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+              "30_draft/traceability.json": "fc981aab48c15112c4c382ff948798297fe65aabbb77b3c4c2841972d51e8276"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-10",
+          "stageId": "draft",
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "files": 3,
+            "mismatched": 0
+          },
+          "evidence": {
+            "files": 3
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 9
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-draft-11",
+          "stageId": "draft",
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 5,
+            "units": 5,
+            "unitTypes": {
+              "file": {
+                "total": 1,
+                "pending": 0,
+                "used": 1,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              },
+              "section": {
+                "total": 4,
+                "pending": 0,
+                "used": 4,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              }
+            },
+            "covered": 5,
+            "total": 5,
+            "allowGaps": true,
+            "failedUncertain": 0,
+            "pending": 0,
+            "refsChecked": 5,
+            "file": "ledger/coverage.json"
+          },
+          "evidence": {
+            "coverageRevision": 2,
+            "allowGaps": true,
+            "openGapIds": [],
+            "acceptedGapIds": []
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:44.794Z",
+          "durationMs": 9
+        }
+      ],
+      "lastSummary": "草稿与追踪矩阵完成",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "render",
+      "kind": "render",
+      "title": "渲染候选",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:44.738Z",
+      "completedAt": "2026-12-30T06:31:45.409Z",
+      "artifacts": [
+        {
+          "path": "50_final/candidate/deliverable.md",
+          "bytes": 2263,
+          "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+        }
+      ],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-01",
+          "stageId": "render",
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "changed": 0,
+            "added": 0,
+            "removed": 0,
+            "manifestDeclared": 1,
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "expectedManifestSha": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "missingDirs": [],
+            "files": [
+              {
+                "path": "sources/lecture.md",
+                "bytes": 950,
+                "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+              }
+            ]
+          },
+          "evidence": {
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "files": {
+              "sources/lecture.md": "sha256:b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 11
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-02",
+          "stageId": "render",
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 5,
+            "adapter": "builtin-md",
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "writer": "engine",
+            "draftRel": "30_draft/draft.md",
+            "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+            "templateSha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52",
+            "tool": {
+              "name": "builtin-md",
+              "version": "0.2.0"
+            }
+          },
+          "evidence": {
+            "renderJsonSha256": "1137bbc667a7fccd56f9d73490cbff1c1b64210bee349ceeb5b18a4fb9394da1"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 26
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-03",
+          "stageId": "render",
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 10,
+            "adapter": "builtin-md",
+            "writer": "engine",
+            "claims": 4,
+            "keyClaims": 4,
+            "acceptance": 4,
+            "citations": 4,
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+          },
+          "evidence": {
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 40
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-04",
+          "stageId": "render",
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 4,
+            "keyClaims": 4,
+            "mapped": 4,
+            "missing": 0,
+            "file": "50_final/final-map.json"
+          },
+          "evidence": {
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 33
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-05",
+          "stageId": "render",
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 906,
+            "scanned": "md",
+            "chars": 906,
+            "hits": [],
+            "policy": "references",
+            "externalLinks": "forbid",
+            "adapter": "builtin-md",
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0",
+            "html": null
+          },
+          "evidence": {
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 19
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-06",
+          "stageId": "render",
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 906,
+            "policy": "references",
+            "citations": 4,
+            "references": 4,
+            "dangling": 0
+          },
+          "evidence": {
+            "policy": "references",
+            "citations": 4
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 16
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-07",
+          "stageId": "render",
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 8,
+            "rows": 8,
+            "met": 8,
+            "partial": 0,
+            "unmet": 0,
+            "acceptance": 4,
+            "structure": 4,
+            "final": true,
+            "mode": "final",
+            "file": "50_final/traceability.json"
+          },
+          "evidence": {
+            "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 26
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-08",
+          "stageId": "render",
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "declared": 1,
+            "present": 1,
+            "missing": [],
+            "empty": []
+          },
+          "evidence": {
+            "artifacts": {
+              "50_final/candidate/deliverable.md": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-09",
+          "stageId": "render",
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 5,
+            "adapter": "builtin-md",
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "writer": "engine",
+            "draftRel": "30_draft/draft.md",
+            "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+            "templateSha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52",
+            "tool": {
+              "name": "builtin-md",
+              "version": "0.2.0"
+            }
+          },
+          "evidence": {
+            "renderJsonSha256": "1137bbc667a7fccd56f9d73490cbff1c1b64210bee349ceeb5b18a4fb9394da1"
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 37
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-10",
+          "stageId": "render",
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 10,
+            "adapter": "builtin-md",
+            "writer": "engine",
+            "claims": 4,
+            "keyClaims": 4,
+            "acceptance": 4,
+            "citations": 4,
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+          },
+          "evidence": {
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9"
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 31
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-11",
+          "stageId": "render",
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 4,
+            "keyClaims": 4,
+            "mapped": 4,
+            "missing": 0,
+            "file": "50_final/final-map.json"
+          },
+          "evidence": {
+            "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 34
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-12",
+          "stageId": "render",
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 906,
+            "scanned": "md",
+            "chars": 906,
+            "hits": [],
+            "policy": "references",
+            "externalLinks": "forbid",
+            "adapter": "builtin-md",
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0",
+            "html": null
+          },
+          "evidence": {
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0"
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 23
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-13",
+          "stageId": "render",
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 906,
+            "policy": "references",
+            "citations": 4,
+            "references": 4,
+            "dangling": 0
+          },
+          "evidence": {
+            "policy": "references",
+            "citations": 4
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 41
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-14",
+          "stageId": "render",
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 8,
+            "rows": 8,
+            "met": 8,
+            "partial": 0,
+            "unmet": 0,
+            "acceptance": 4,
+            "structure": 4,
+            "final": true,
+            "mode": "final",
+            "file": "50_final/traceability.json"
+          },
+          "evidence": {
+            "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+            "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 49
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-15",
+          "stageId": "render",
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "files": 3,
+            "mismatched": 0
+          },
+          "evidence": {
+            "files": 3
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 11
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-render-16",
+          "stageId": "render",
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 5,
+            "units": 5,
+            "unitTypes": {
+              "file": {
+                "total": 1,
+                "pending": 0,
+                "used": 1,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              },
+              "section": {
+                "total": 4,
+                "pending": 0,
+                "used": 4,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              }
+            },
+            "covered": 5,
+            "total": 5,
+            "allowGaps": true,
+            "failedUncertain": 0,
+            "pending": 0,
+            "refsChecked": 5,
+            "file": "ledger/coverage.json"
+          },
+          "evidence": {
+            "coverageRevision": 2,
+            "allowGaps": true,
+            "openGapIds": [],
+            "acceptedGapIds": []
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:31:45.485Z",
+          "durationMs": 10
+        }
+      ],
+      "lastSummary": "引擎内置渲染候选完成",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "verify",
+      "kind": "verify",
+      "title": "独立验证",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:31:45.409Z",
+      "completedAt": "2026-12-30T06:32:19.753Z",
+      "artifacts": [
+        {
+          "path": "40_verify/report.json",
+          "bytes": 5658,
+          "sha256": "32d90fdd42d7218ce0446d736ad013a5c5aa3a2361eb7b57796673b65ac0c490"
+        }
+      ],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-verify-01",
+          "stageId": "verify",
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 1,
+            "sources": 1,
+            "changed": 0,
+            "added": 0,
+            "removed": 0,
+            "manifestDeclared": 1,
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "expectedManifestSha": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "missingDirs": [],
+            "files": [
+              {
+                "path": "sources/lecture.md",
+                "bytes": 950,
+                "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+              }
+            ]
+          },
+          "evidence": {
+            "manifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+            "files": {
+              "sources/lecture.md": "sha256:b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+            }
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:32:20.492Z",
+          "durationMs": 218
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-verify-02",
+          "stageId": "verify",
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 11,
+            "tasks": 2,
+            "expectedTasks": 2,
+            "done": 2,
+            "blocking": 0,
+            "major": 0,
+            "domainsCovered": [
+              "claims",
+              "coverage",
+              "traceability",
+              "citations",
+              "clean-deliverable",
+              "source-integrity"
+            ],
+            "keyClaims": 4,
+            "keyClaimsConfirmed": 4,
+            "acceptance": 4,
+            "rubric": {
+              "rubricId": "rubric-digest-v1",
+              "rubricVersion": "1.0.0",
+              "thresholds": {
+                "minDimension": 3,
+                "weightedAverage": 4,
+                "blockingFindings": 0,
+                "requireAllDimensions": true
+              },
+              "thresholdSource": "engine-rubric-snapshot",
+              "reportedThresholds": null,
+              "scores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "reportedScores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "weightedAverage": 5,
+              "reportedWeightedAverage": 5,
+              "minScore": 5,
+              "openBlocking": 0,
+              "reportedVerdict": "pass",
+              "verdict": "pass",
+              "enginePass": true,
+              "recomputed": true,
+              "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+            },
+            "rubricApplied": true,
+            "rubricSnapshotSha256": "3f9a8d62996427aa47c8605e26f9b343f97f7a361ba97db70b4ade45ed542c9e",
+            "staleTaskIds": [],
+            "tamperedTaskIds": [],
+            "reportBinding": [
+              {
+                "id": "VT-001",
+                "status": "done",
+                "reportSha256": "ed60b25a0d06521b786b27236aa6de192245026aa867828c6fcb9357d76c60c9",
+                "boardReportSha256": "ed60b25a0d06521b786b27236aa6de192245026aa867828c6fcb9357d76c60c9",
+                "boardVerdict": "pass",
+                "reportVerdict": "pass",
+                "boardSessionId": "e2e-verifier-0001",
+                "reportSessionId": "e2e-verifier-0001",
+                "subjectMatches": true,
+                "binding": "ok",
+                "currentSubject": {
+                  "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "deliverableFile": "deliverable.md",
+                  "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+                  "draftFile": "30_draft/draft.md",
+                  "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+                  "traceabilitySha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+                  "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+                  "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+                  "coverageRevision": 2,
+                  "boardRevision": 4
+                }
+              },
+              {
+                "id": "VT-002",
+                "status": "done",
+                "reportSha256": "539abb2f1be050021ecb0b41d24b5bd2b2d4ad3be2854412e5b559c4d113888d",
+                "boardReportSha256": "539abb2f1be050021ecb0b41d24b5bd2b2d4ad3be2854412e5b559c4d113888d",
+                "boardVerdict": "pass",
+                "reportVerdict": "pass",
+                "boardSessionId": "e2e-reviewer-0001",
+                "reportSessionId": "e2e-reviewer-0001",
+                "subjectMatches": true,
+                "binding": "ok",
+                "currentSubject": {
+                  "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "deliverableFile": "deliverable.md",
+                  "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+                  "draftFile": "30_draft/draft.md",
+                  "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+                  "traceabilitySha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+                  "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+                  "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+                  "coverageRevision": 2,
+                  "boardRevision": 6
+                }
+              }
+            ],
+            "reports": [
+              "VT-001",
+              "VT-002"
+            ]
+          },
+          "evidence": {
+            "reports": {
+              "VT-001": "e2e-verifier-0001",
+              "VT-002": "e2e-reviewer-0001"
+            },
+            "staleTaskIds": [],
+            "rubric": {
+              "rubricId": "rubric-digest-v1",
+              "rubricVersion": "1.0.0",
+              "thresholds": {
+                "minDimension": 3,
+                "weightedAverage": 4,
+                "blockingFindings": 0,
+                "requireAllDimensions": true
+              },
+              "thresholdSource": "engine-rubric-snapshot",
+              "reportedThresholds": null,
+              "scores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "reportedScores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "weightedAverage": 5,
+              "reportedWeightedAverage": 5,
+              "minScore": 5,
+              "openBlocking": 0,
+              "reportedVerdict": "pass",
+              "verdict": "pass",
+              "enginePass": true,
+              "recomputed": true,
+              "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+            }
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:32:20.492Z",
+          "durationMs": 781
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-verify-03",
+          "stageId": "verify",
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 0,
+            "declared": 0,
+            "present": 0,
+            "missing": [],
+            "empty": [],
+            "emptyReason": "verify 阶段不声明产物"
+          },
+          "provenance": "engine-verified",
+          "implicit": true,
+          "engine": true,
+          "at": "2026-12-30T06:32:20.492Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-verify-04",
+          "stageId": "verify",
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 11,
+            "tasks": 2,
+            "expectedTasks": 2,
+            "done": 2,
+            "blocking": 0,
+            "major": 0,
+            "domainsCovered": [
+              "claims",
+              "coverage",
+              "traceability",
+              "citations",
+              "clean-deliverable",
+              "source-integrity"
+            ],
+            "keyClaims": 4,
+            "keyClaimsConfirmed": 4,
+            "acceptance": 4,
+            "rubric": {
+              "rubricId": "rubric-digest-v1",
+              "rubricVersion": "1.0.0",
+              "thresholds": {
+                "minDimension": 3,
+                "weightedAverage": 4,
+                "blockingFindings": 0,
+                "requireAllDimensions": true
+              },
+              "thresholdSource": "engine-rubric-snapshot",
+              "reportedThresholds": null,
+              "scores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "reportedScores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "weightedAverage": 5,
+              "reportedWeightedAverage": 5,
+              "minScore": 5,
+              "openBlocking": 0,
+              "reportedVerdict": "pass",
+              "verdict": "pass",
+              "enginePass": true,
+              "recomputed": true,
+              "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+            },
+            "rubricApplied": true,
+            "rubricSnapshotSha256": "3f9a8d62996427aa47c8605e26f9b343f97f7a361ba97db70b4ade45ed542c9e",
+            "staleTaskIds": [],
+            "tamperedTaskIds": [],
+            "reportBinding": [
+              {
+                "id": "VT-001",
+                "status": "done",
+                "reportSha256": "ed60b25a0d06521b786b27236aa6de192245026aa867828c6fcb9357d76c60c9",
+                "boardReportSha256": "ed60b25a0d06521b786b27236aa6de192245026aa867828c6fcb9357d76c60c9",
+                "boardVerdict": "pass",
+                "reportVerdict": "pass",
+                "boardSessionId": "e2e-verifier-0001",
+                "reportSessionId": "e2e-verifier-0001",
+                "subjectMatches": true,
+                "binding": "ok",
+                "currentSubject": {
+                  "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "deliverableFile": "deliverable.md",
+                  "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+                  "draftFile": "30_draft/draft.md",
+                  "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+                  "traceabilitySha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+                  "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+                  "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+                  "coverageRevision": 2,
+                  "boardRevision": 4
+                }
+              },
+              {
+                "id": "VT-002",
+                "status": "done",
+                "reportSha256": "539abb2f1be050021ecb0b41d24b5bd2b2d4ad3be2854412e5b559c4d113888d",
+                "boardReportSha256": "539abb2f1be050021ecb0b41d24b5bd2b2d4ad3be2854412e5b559c4d113888d",
+                "boardVerdict": "pass",
+                "reportVerdict": "pass",
+                "boardSessionId": "e2e-reviewer-0001",
+                "reportSessionId": "e2e-reviewer-0001",
+                "subjectMatches": true,
+                "binding": "ok",
+                "currentSubject": {
+                  "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "deliverableFile": "deliverable.md",
+                  "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+                  "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+                  "draftFile": "30_draft/draft.md",
+                  "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+                  "traceabilitySha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+                  "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+                  "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+                  "coverageRevision": 2,
+                  "boardRevision": 6
+                }
+              }
+            ],
+            "reports": [
+              "VT-001",
+              "VT-002"
+            ]
+          },
+          "evidence": {
+            "reports": {
+              "VT-001": "e2e-verifier-0001",
+              "VT-002": "e2e-reviewer-0001"
+            },
+            "staleTaskIds": [],
+            "rubric": {
+              "rubricId": "rubric-digest-v1",
+              "rubricVersion": "1.0.0",
+              "thresholds": {
+                "minDimension": 3,
+                "weightedAverage": 4,
+                "blockingFindings": 0,
+                "requireAllDimensions": true
+              },
+              "thresholdSource": "engine-rubric-snapshot",
+              "reportedThresholds": null,
+              "scores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "reportedScores": {
+                "structure": 5,
+                "completeness": 5,
+                "accuracy": 5,
+                "language": 5,
+                "accessibility": 5,
+                "clarity": 5,
+                "lookup": 5
+              },
+              "weightedAverage": 5,
+              "reportedWeightedAverage": 5,
+              "minScore": 5,
+              "openBlocking": 0,
+              "reportedVerdict": "pass",
+              "verdict": "pass",
+              "enginePass": true,
+              "recomputed": true,
+              "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+            }
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:32:20.492Z",
+          "durationMs": 1071
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-verify-05",
+          "stageId": "verify",
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 3,
+            "files": 3,
+            "mismatched": 0
+          },
+          "evidence": {
+            "files": 3
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:32:20.492Z",
+          "durationMs": 79
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-verify-06",
+          "stageId": "verify",
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok",
+          "scope": {
+            "examined": 5,
+            "units": 5,
+            "unitTypes": {
+              "file": {
+                "total": 1,
+                "pending": 0,
+                "used": 1,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              },
+              "section": {
+                "total": 4,
+                "pending": 0,
+                "used": 4,
+                "cited": 0,
+                "uncertain": 0,
+                "failed": 0,
+                "excluded": 0
+              }
+            },
+            "covered": 5,
+            "total": 5,
+            "allowGaps": true,
+            "failedUncertain": 0,
+            "pending": 0,
+            "refsChecked": 5,
+            "file": "ledger/coverage.json"
+          },
+          "evidence": {
+            "coverageRevision": 2,
+            "allowGaps": true,
+            "openGapIds": [],
+            "acceptedGapIds": []
+          },
+          "provenance": "engine-verified",
+          "engine": true,
+          "at": "2026-12-30T06:32:20.492Z",
+          "durationMs": 38
+        }
+      ],
+      "lastSummary": "独立验证完成",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "approval",
+      "kind": "approval",
+      "title": "最终确认门",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:32:19.753Z",
+      "completedAt": "2026-12-30T06:32:38.810Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "approved by e2e-owner-0001 (APR-0003)",
+      "lastOutcome": "passed"
+    },
+    {
+      "id": "publish",
+      "kind": "builtin-publish",
+      "title": "发布与证据封存",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-30T06:32:38.810Z",
+      "completedAt": "2026-12-30T06:32:38.810Z",
+      "artifacts": [],
+      "lastChecks": [
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-publish-01",
+          "stageId": "publish",
+          "type": "publish-integrity",
+          "ok": true,
+          "detail": "approval subject == current candidate; target absent; dest hash verified",
+          "scope": {
+            "examined": 1,
+            "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+            "targetExists": false
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:32:38.810Z",
+          "durationMs": 0
+        },
+        {
+          "schemaVersion": 2,
+          "kind": "materials-workflow/check",
+          "checkId": "VG-publish-02",
+          "stageId": "publish",
+          "type": "cleanup-check",
+          "ok": true,
+          "detail": "deliverables clean; evidence sealed at final revision; requirement hash matches",
+          "scope": {
+            "examined": 1,
+            "deliverables": 1
+          },
+          "provenance": "engine-verified",
+          "at": "2026-12-30T06:32:38.810Z",
+          "durationMs": 0
+        }
+      ],
+      "lastSummary": "published deliverables/digest-card-20261230-e54d/deliverable.md (2263 bytes)",
+      "lastOutcome": "passed"
+    }
+  ],
+  "deliverable": {
+    "file": "deliverable.md",
+    "path": "deliverables/digest-card-20261230-e54d/deliverable.md",
+    "bytes": 2263,
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "format": "md"
+  },
+  "approvalRecords": [
+    {
+      "id": "APR-0001",
+      "stageId": "confirm-requirement",
+      "gate": "requirement",
+      "confirms": [
+        "requirement"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": "e2e-owner-0001",
+        "via": "test-double"
+      },
+      "question": "请确认需求单的字段、来源、默认值、验收标准与预检告警是否正确？确认后进入提取与整理。",
+      "rawAnswer": "批准并继续",
+      "optionId": "approve",
+      "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）",
+      "at": "2026-12-30T06:31:41.711Z",
+      "subjectHash": "15a4ce480d2da5f2bcbd7176b77117cdc0799c9fc46c2a00f5922e302da84998",
+      "subjects": {
+        "requirement": "45e0a1cf9585d69c22eefff94918318fd362cd9d5dac9f824a5b685919f3fdd4"
+      }
+    },
+    {
+      "id": "APR-0002",
+      "stageId": "confirm-plan",
+      "gate": "plan",
+      "confirms": [
+        "plan"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": "e2e-owner-0001",
+        "via": "test-double"
+      },
+      "question": "请确认执行计划（章节结构、来源映射、WBS 任务、验证安排与缺口策略）是否可行？驳回将回到计划阶段重做。",
+      "rawAnswer": "批准并继续",
+      "optionId": "approve",
+      "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）",
+      "at": "2026-12-30T06:31:43.552Z",
+      "subjectHash": "851d722a3f5fcbd90275399741488d6bf285217f0ab8e514dd69c571b3502415",
+      "subjects": {
+        "plan": "e127ddeafa3fa6e9f44553b7f07717a102eebc3f84b1b694a8e59f20121732b1",
+        "boardScopeHash": "0361266910cfb01e6b6e8550a5bdce7476f52ee7da55193c5e90e3f3bbe3bdf3",
+        "boardTaskCount": 1,
+        "gapStrategyHash": "66b2b94f26e7eac444d1a0e35a65d4d6a46d6a7fe6db694cc3d9609808da8373",
+        "budgetHash": "5b36fd8b5e2289453859ebefabfb5626bac84b5ff4e2117f79e1f5c8927d864e",
+        "verificationPlanHash": "668e58c68e6599b4efa364abaca17a15405248b4078ced8db31a1c59123f7d64"
+      }
+    },
+    {
+      "id": "APR-0003",
+      "stageId": "approval",
+      "gate": "final",
+      "confirms": [
+        "final"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": "e2e-owner-0001",
+        "via": "test-double"
+      },
+      "question": "请确认最终交付物、独立验证结论、未达成验收与缺口披露、clean 结果后再批准发布。驳回将回到草稿阶段并重新验证。",
+      "rawAnswer": "批准并继续",
+      "optionId": "approve",
+      "note": "harness proof crash test-double；askHuman 未声明 via（按 test-double 记，不计为人工批准）",
+      "at": "2026-12-30T06:32:38.810Z",
+      "subjectHash": "567a7898968fe671dbaad06601ae0e2ac8658f2a669a8a14ac2821aa6a10afb8",
+      "subjects": {
+        "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "deliverableFile": "deliverable.md",
+        "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+        "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+        "verificationReportSha256": "32d90fdd42d7218ce0446d736ad013a5c5aa3a2361eb7b57796673b65ac0c490",
+        "gapsDigest": "4a68cc9284385af9717fb44860f54c80fa3c61c98ff06c94a0d614d2b5c2f204",
+        "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0",
+        "cleanOk": true,
+        "vtDigest": "67704fc478d315064872eb6d373ff7ef2e025f1dd0ac4c64f52b2d6074633ab0",
+        "vtCount": 2
+      }
+    }
+  ],
+  "confirmations": {
+    "requirement": {
+      "status": "confirmed",
+      "approvalId": "APR-0001",
+      "at": "2026-12-30T06:31:41.711Z",
+      "subjectHash": "15a4ce480d2da5f2bcbd7176b77117cdc0799c9fc46c2a00f5922e302da84998"
+    },
+    "plan": {
+      "status": "confirmed",
+      "approvalId": "APR-0002",
+      "at": "2026-12-30T06:31:43.552Z",
+      "subjectHash": "851d722a3f5fcbd90275399741488d6bf285217f0ab8e514dd69c571b3502415"
+    },
+    "final": {
+      "status": "confirmed",
+      "approvalId": "APR-0003",
+      "at": "2026-12-30T06:32:38.810Z",
+      "subjectHash": "567a7898968fe671dbaad06601ae0e2ac8658f2a669a8a14ac2821aa6a10afb8"
+    }
+  },
+  "reconfirm": null,
+  "changeRecords": [],
+  "ownerSessionId": "e2e-owner-0001",
+  "ownershipHistory": [
+    {
+      "sessionId": "e2e-owner-0001",
+      "at": "2026-12-30T06:31:38.485Z",
+      "via": "start"
+    }
+  ],
+  "actors": {
+    "producerSessionIds": [
+      "e2e-owner-0001"
+    ],
+    "verifierSessionIds": [
+      "e2e-verifier-0001",
+      "e2e-reviewer-0001"
+    ]
+  },
+  "budget": {
+    "maxWallMs": 7200000,
+    "maxSubagents": 6,
+    "startedAt": "2026-12-30T06:31:38.485Z",
+    "softExceeded": false
+  },
+  "outcome": {
+    "acceptanceMet": true,
+    "acceptance": {
+      "met": 8,
+      "partial": 0,
+      "unmet": 0
+    },
+    "gaps": 0,
+    "humanApproval": "none",
+    "evidenceDir": "evidence/digest-card-20261230-e54d",
+    "verifiedAt": "2026-12-30T06:32:38.810Z",
+    "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "deliverableSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "acceptedGapIds": []
+  },
+  "dataRevisions": {
+    "coverage": 2,
+    "board": 8,
+    "evidence": 9
+  },
+  "startRequest": {
+    "idempotencyKey": null,
+    "source": "tool",
+    "requestFile": ".workflow/request.json"
+  },
+  "migratedFrom": null
+}

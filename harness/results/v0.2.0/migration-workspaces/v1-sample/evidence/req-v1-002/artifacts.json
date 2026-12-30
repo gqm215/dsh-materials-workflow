@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/artifacts",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "candidate": null,
+  "deliverable": null,
+  "candidateMatchesDeliverable": null,
+  "sidecarSha256": null,
+  "traceabilityFinalSha256": null,
+  "finalMapSha256": null,
+  "renderSha256": null,
+  "draftSha256": null,
+  "claimsSha256": null,
+  "verificationReportSha256": null,
+  "render": null,
+  "hashes": {
+    "definition": "bc38acc86781edeae6c9fcbbbb13756cad749b7fbfb0e5ef25b73d9f328ac0ff",
+    "preset": null,
+    "rubric": null,
+    "requirement": "cef96256b420a8c0e981c0d0729d1698123e05616aad19653c6928b1cd539844",
+    "manifest": "93d63f23df99b3016dc5cf862402addd807f56c202d1c46033760db970729e07",
+    "request": null,
+    "templatesSnapshot": null
+  },
+  "note": "v0.1 迁移归档：deliverable 为 v1 交付物原样复制（如发布）；candidate/sidecar/final-map 不适用。",
+  "provenance": "legacy-archive"
+}

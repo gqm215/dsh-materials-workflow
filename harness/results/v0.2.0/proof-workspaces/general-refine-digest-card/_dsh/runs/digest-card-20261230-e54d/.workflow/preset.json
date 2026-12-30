@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/preset",
+  "id": "digest-card",
+  "version": "0.2.0",
+  "title": "严格摘要卡",
+  "description": "把来源压缩为一页式严格摘要卡：核心结论、关键要点、依据与来源、适用边界与待确认。 只压缩不新增事实；默认 faithful（也可 synthesize）；默认 md，引用策略 references。",
+  "workflow": "general-refine",
+  "commands": [
+    "digest-card"
+  ],
+  "defaults": {
+    "mode": "faithful",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "digest"
+    ],
+    "deliverable": {
+      "format": "md",
+      "structure": [
+        "核心结论",
+        "关键要点",
+        "依据与来源",
+        "适用边界与待确认"
+      ],
+      "minChars": 600,
+      "minBytes": 512,
+      "citationPolicy": "references"
+    },
+    "sources": {
+      "dirs": [
+        "sources"
+      ]
+    },
+    "acceptance": [
+      "核心结论精炼且每条有来源依据，不新增源外事实",
+      "关键要点覆盖全部验收标准与核心概念",
+      "依据与来源可追溯，引用编号与参考文献一致",
+      "适用边界、待确认事项与来源缺口已明确披露"
+    ],
+    "audience": "",
+    "language": "zh-CN",
+    "depth": "overview",
+    "granularity": "brief"
+  },
+  "formats": [
+    "md",
+    "docx",
+    "html"
+  ],
+  "modes": [
+    "faithful",
+    "synthesize"
+  ],
+  "parameters": {
+    "depth": {
+      "type": "enum",
+      "description": "讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）",
+      "values": [
+        "overview",
+        "standard",
+        "deep"
+      ],
+      "default": "overview"
+    },
+    "granularity": {
+      "type": "enum",
+      "description": "展开细度（brief 要点式 / standard 小节+段落+例子 / detailed 逐条展开、对照表、完整例题/自测）",
+      "values": [
+        "brief",
+        "standard",
+        "detailed"
+      ],
+      "default": "brief"
+    }
+  },
+  "template": {
+    "name": "digest-card"
+  },
+  "rubric": "rubric-digest-v1",
+  "rubricOverrides": {
+    "weights": {
+      "structure": 0.15,
+      "completeness": 0.15,
+      "accuracy": 0.25,
+      "language": 0.1,
+      "accessibility": 0.1,
+      "clarity": 0.15,
+      "lookup": 0.1
+    },
+    "thresholds": {
+      "minDimension": 3,
+      "weightedAverage": 4,
+      "blockingFindings": 0,
+      "requireAllDimensions": true
+    },
+    "notes": {
+      "accuracy": "摘要只压缩不新增事实；关键结论必须有来源依据，模型推断须标注"
+    }
+  },
+  "externalLinks": "forbid"
+}

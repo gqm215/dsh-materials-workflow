@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/claims",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "claims": [],
+  "stats": {
+    "total": 0,
+    "key": 0,
+    "singleSource": [],
+    "byLabel": {}
+  },
+  "note": "v0.1 迁移归档：无 claims.jsonl；未做锚点/引文校验。",
+  "provenance": {
+    "textAndLabels": "not-applicable (legacy)",
+    "anchorsAndQuotes": "not-applicable (legacy)"
+  }
+}

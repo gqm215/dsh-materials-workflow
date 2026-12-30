@@ -1,0 +1,2204 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-proof-facts",
+  "caseId": "q-03-research-synthesize-md",
+  "title": "企业级检索增强生成（RAG）落地调研报告",
+  "generatedAt": "2026-12-30T07:25:24.128Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "workflow": {
+    "id": "general-refine",
+    "version": "0.2.0"
+  },
+  "preset": {
+    "id": "research-report",
+    "version": "0.2.0"
+  },
+  "mode": "synthesize",
+  "operations": [
+    "understand",
+    "organize",
+    "induce",
+    "refine",
+    "digest",
+    "explain"
+  ],
+  "format": "md",
+  "citationPolicy": "references",
+  "externalLinks": "forbid",
+  "requirement": {
+    "title": "企业级检索增强生成（RAG）落地调研报告",
+    "minChars": 4000,
+    "minBytes": 4096,
+    "structure": [
+      "执行摘要",
+      "背景与范围",
+      "调研方法",
+      "发现与分析",
+      "风险与不确定性",
+      "结论与建议",
+      "参考文献"
+    ],
+    "structureSource": "explicit",
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "执行摘要给出核心发现、结论与关键建议",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "调研方法、范围与来源边界清晰，发现可追溯至来源锚点",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "关键结论均有来源依据，跨源归纳至少 2 个独立来源",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "风险、不确定性与来源缺口明确披露",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A5",
+        "text": "结论与建议回应验收标准，引用编号与参考文献一致",
+        "verify": "deliverable"
+      }
+    ],
+    "parameters": {},
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/research-report-20261230-f5ec",
+      "evidence": "evidence/research-report-20261230-f5ec"
+    },
+    "depth": "deep",
+    "granularity": "detailed",
+    "sources": {
+      "dirs": [
+        "sources"
+      ]
+    }
+  },
+  "deliverable": {
+    "file": "deliverable.md",
+    "format": "md",
+    "bytes": 13598,
+    "sourcePath": "deliverables/research-report-20261230-f5ec/deliverable.md",
+    "sha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a"
+  },
+  "candidateMatchesDeliverable": true,
+  "render": {
+    "adapter": "builtin-md",
+    "tool": {
+      "name": "builtin-md",
+      "version": "0.2.0"
+    },
+    "draftSha256": "a58090aacb4b5e9fa5c9f689ee1c05257e5484607ac5f2d48bb759e37380f5d6",
+    "candidate": {
+      "path": "50_final/candidate/deliverable.md",
+      "bytes": 13598,
+      "sha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a"
+    },
+    "finalMap": {
+      "path": "50_final/final-map.json",
+      "sha256": "abe24ad5952626b9739481ab6f8a8051d1a84fb246e0fc51ae15aa11bcd93906",
+      "writer": "engine"
+    },
+    "sidecar": {
+      "sha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+      "source": "candidate-text"
+    },
+    "template": {
+      "name": "research-report",
+      "path": ".workflow/templates/research-report.md",
+      "sha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52",
+      "source": null,
+      "sourcePath": null
+    }
+  },
+  "humanApproval": "none",
+  "approvals": {
+    "recorded": "none",
+    "confirmations": {
+      "requirement": {
+        "status": "confirmed",
+        "approvalId": "APR-0001",
+        "at": "2026-12-30T07:25:20.011Z",
+        "subjectHash": "712d27fcd4adfc90dec3a0b45b7b2809a826a47fef0911e2ef7cb3901d10eb42"
+      },
+      "plan": {
+        "status": "confirmed",
+        "approvalId": "APR-0002",
+        "at": "2026-12-30T07:25:21.228Z",
+        "subjectHash": "1f150e888159a587f50e0c92a4fff0785b09122d73eda82398466628b871e000"
+      },
+      "final": {
+        "status": "confirmed",
+        "approvalId": "APR-0003",
+        "at": "2026-12-30T07:25:23.897Z",
+        "subjectHash": "531b6ae5298977aa73d3cb2cb2371ba0762907db310bf3eddcdda2eb5c987216"
+      }
+    },
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:20.011Z",
+        "subjectHash": "712d27fcd4adfc90dec3a0b45b7b2809a826a47fef0911e2ef7cb3901d10eb42",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:21.228Z",
+        "subjectHash": "1f150e888159a587f50e0c92a4fff0785b09122d73eda82398466628b871e000",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:23.897Z",
+        "subjectHash": "531b6ae5298977aa73d3cb2cb2371ba0762907db310bf3eddcdda2eb5c987216",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      }
+    ],
+    "truthfulnessNote": "All gate approvals were supplied by the E2E test-double (approveAnswer -> actor.via=\"test-double\"). They are NOT real human signoffs; the evidence report records humanApproval=none."
+  },
+  "sources": {
+    "manifestSha256": "079edb3d3c74904bbaef243d4df118c5c7d0f6be9b205b6695c794e6536cff31",
+    "manifestActualSha256": "079edb3d3c74904bbaef243d4df118c5c7d0f6be9b205b6695c794e6536cff31",
+    "extractionIndexSha256": "ff276bc5a9d666d45de695515aa5ac51893299a575d4e81407bf57aaa960ddd7",
+    "authority": {
+      "schemaVersion": 2,
+      "kind": "materials-workflow/authority",
+      "order": [
+        "S001",
+        "S002",
+        "S003"
+      ],
+      "rule": "earlier-wins",
+      "origin": "requirement",
+      "declaredOrigin": "requirement",
+      "supplemented": false,
+      "rationale": "来源顺序取自 requirement 的 authority 配置",
+      "updatedAt": "2026-12-30T07:25:18.338Z"
+    },
+    "rows": [
+      {
+        "id": "S001",
+        "path": "sources/01-industry-report.md",
+        "bytes": 1725,
+        "sha256": "17ebfd8d02b081e1e867bcec86a285c1340c69d882c8e914e3039df62a96d324",
+        "extractor": "builtin-text",
+        "status": "ok",
+        "blocks": 9,
+        "anchorKinds": [
+          "heading",
+          "text"
+        ],
+        "images": 0,
+        "metaSha256": "e4705d726248200670b97651ede7af1ea9f5d2a90ee8886b9ce7d74023993bda",
+        "blocksPath": "extraction/S001/blocks.jsonl",
+        "blocksSha256": "d609971d89945584c8c5e167711a1db6b68700a8d91e6c57882fedf6dcf0d9f7"
+      },
+      {
+        "id": "S002",
+        "path": "sources/02-vendor-whitepaper.md",
+        "bytes": 1581,
+        "sha256": "f40c9102da15bd2271031b9182a48b691ec1d826a76849ad91fe2f3de99806df",
+        "extractor": "builtin-text",
+        "status": "ok",
+        "blocks": 8,
+        "anchorKinds": [
+          "heading",
+          "text"
+        ],
+        "images": 0,
+        "metaSha256": "30b89a4dc5aae0f51e2e7c8d63f7096f3e677622f81031f861b828f75f42a73f",
+        "blocksPath": "extraction/S002/blocks.jsonl",
+        "blocksSha256": "aed3ed4c1c29d072e78564ba2f6dce79396f4be8ce6167ea6a311c4c1f1a82bb"
+      },
+      {
+        "id": "S003",
+        "path": "sources/03-practitioner-interviews.md",
+        "bytes": 1602,
+        "sha256": "b944c89f1cb40b56b1b0770bb29ce2c2fb80e9d2f21ea26bbcfc5c0e8e99f437",
+        "extractor": "builtin-text",
+        "status": "ok",
+        "blocks": 7,
+        "anchorKinds": [
+          "heading",
+          "text"
+        ],
+        "images": 0,
+        "metaSha256": "f870abf30d697128838a1414cb6cc117566869bfbfc0eaa03860cf715269f6f9",
+        "blocksPath": "extraction/S003/blocks.jsonl",
+        "blocksSha256": "1789465b3f3ffba4067c5fe336b76a086b9e30908cd9d2ec48a53b6553a20949"
+      }
+    ]
+  },
+  "deliverableArchived": {
+    "artifactPath": "harness/quality/artifacts/v0.2.0/q-03-research-synthesize-md/artifact.md",
+    "artifactSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a"
+  },
+  "coverage": {
+    "revision": 2,
+    "stats": {
+      "total": 9,
+      "pending": 0,
+      "used": 9,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 0,
+      "covered": 9
+    },
+    "units": [
+      {
+        "unitId": "SRC-001",
+        "type": "file",
+        "label": "01-industry-report.md",
+        "sourceId": "S001",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SRC-002",
+        "type": "file",
+        "label": "02-vendor-whitepaper.md",
+        "sourceId": "S002",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SRC-003",
+        "type": "file",
+        "label": "03-practitioner-interviews.md",
+        "sourceId": "S003",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-001",
+        "type": "section",
+        "label": "企业检索增强生成采用现状",
+        "sourceId": "S001",
+        "anchor": "L1-L1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-002",
+        "type": "section",
+        "label": "成本结构与组织投入",
+        "sourceId": "S001",
+        "anchor": "L11-L11",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-003",
+        "type": "section",
+        "label": "检索增强生成的技术架构",
+        "sourceId": "S002",
+        "anchor": "L1-L1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-004",
+        "type": "section",
+        "label": "效果评估与运维",
+        "sourceId": "S002",
+        "anchor": "L9-L9",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-005",
+        "type": "section",
+        "label": "一线访谈：收益、障碍与风险",
+        "sourceId": "S003",
+        "anchor": "L1-L1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-006",
+        "type": "section",
+        "label": "给实施团队的建议",
+        "sourceId": "S003",
+        "anchor": "L11-L11",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      }
+    ],
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0,
+      "items": []
+    }
+  },
+  "conflicts": {
+    "stats": {
+      "total": 0,
+      "resolved": 0,
+      "open": 0
+    },
+    "items": []
+  },
+  "claims": {
+    "stats": {
+      "total": 17,
+      "key": 16,
+      "keyClaimIds": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008",
+        "C009",
+        "C010",
+        "C011",
+        "C012",
+        "C013",
+        "C014",
+        "C015",
+        "C016"
+      ],
+      "singleSource": [
+        "C001",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008",
+        "C009",
+        "C011",
+        "C012",
+        "C013",
+        "C014",
+        "C015"
+      ],
+      "byLabel": {
+        "原文事实": 13,
+        "跨源归纳": 3,
+        "模型推断": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "C001",
+        "label": "原文事实",
+        "key": true,
+        "text": "在已开展大模型应用的企业中，约 61% 将检索增强生成（RAG）列为优先试点方向。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L5-L5",
+            "quote": "在已开展大模型应用的企业中，约 61% 将检索增强生成（RAG）列为优先试点方向。"
+          }
+        ]
+      },
+      {
+        "id": "C002",
+        "label": "跨源归纳",
+        "key": true,
+        "text": "企业采用 RAG 的首要动因是知识更新频繁与需要给出处，而项目能否从试点扩展，主要受数据治理、权限与评估体系制约。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L5-L5",
+            "quote": "选择 RAG 的主要原因依次是：知识更新频繁（74%）、需要给出处（68%）、希望复用现有文档资产（57%）、降低微调成本（49%）。"
+          },
+          {
+            "source": "S001",
+            "anchor": "L7-L7",
+            "quote": "扩展较慢的企业通常受限于文档权限治理、标注评估体系缺失与业务部门参与不足。"
+          },
+          {
+            "source": "S002",
+            "anchor": "L11-L11",
+            "quote": "离线指标与线上满意度之间常常只存在弱相关，因此必须建立线上反馈闭环。"
+          }
+        ]
+      },
+      {
+        "id": "C003",
+        "label": "原文事实",
+        "key": true,
+        "text": "多数受访者认为，RAG 能降低“凭空编造”的概率，但不能消除错误。",
+        "sources": [
+          {
+            "source": "S003",
+            "anchor": "L3-L3",
+            "quote": "多数受访者认为，RAG 能降低“凭空编造”的概率，但不能消除错误"
+          }
+        ]
+      },
+      {
+        "id": "C004",
+        "label": "原文事实",
+        "key": true,
+        "text": "本报告基于 2025 年至 2026 年间对 42 家企业的访谈与问卷整理，样本覆盖金融、制造、互联网与专业服务四个行业。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L3-L3",
+            "quote": "本报告基于 2025 年至 2026 年间对 42 家企业的访谈与问卷整理，样本覆盖金融、制造、互联网与专业服务四个行业。"
+          }
+        ]
+      },
+      {
+        "id": "C005",
+        "label": "原文事实",
+        "key": true,
+        "text": "报告中的比例数据仅代表本次样本，不代表全行业总体。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L3-L3",
+            "quote": "报告中的比例数据仅代表本次样本，不代表全行业总体。"
+          }
+        ]
+      },
+      {
+        "id": "C006",
+        "label": "原文事实",
+        "key": true,
+        "text": "收益最明确的场景是高频、答案相对稳定的内部知识与客服问答；开放式写作、跨部门复杂决策等场景的收益不稳定，往往需要人工复核。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L9-L9",
+            "quote": "报告观察到，收益最明确的场景是高频、答案相对稳定的内部知识与客服问答；开放式写作、跨部门复杂决策等场景的收益不稳定，往往需要人工复核。"
+          }
+        ]
+      },
+      {
+        "id": "C007",
+        "label": "原文事实",
+        "key": true,
+        "text": "本报告访谈了 12 位负责 RAG 项目的技术负责人与知识运营人员。",
+        "sources": [
+          {
+            "source": "S003",
+            "anchor": "L3-L3",
+            "quote": "我们访谈了 12 位负责 RAG 项目的技术负责人与知识运营人员。"
+          }
+        ]
+      },
+      {
+        "id": "C008",
+        "label": "原文事实",
+        "key": true,
+        "text": "样本企业的首年成本大致由四部分构成：检索与向量基础设施约占 25%，模型推理与调用约占 30%，数据清洗、切块与标注约占 30%，运维、监控与安全合规约占 15%。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L13-L13",
+            "quote": "样本企业的首年成本大致由四部分构成：检索与向量基础设施约占 25%，模型推理与调用约占 30%，数据清洗、切块与标注约占 30%，运维、监控与安全合规约占 15%。"
+          }
+        ]
+      },
+      {
+        "id": "C009",
+        "label": "原文事实",
+        "key": true,
+        "text": "切块策略直接影响召回质量，固定长度切块容易切断语义，按标题或段落切块可保留结构信息。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L5-L5",
+            "quote": "切块策略直接影响召回质量。"
+          }
+        ]
+      },
+      {
+        "id": "C010",
+        "label": "跨源归纳",
+        "key": true,
+        "text": "检索召回、重排与生成共同决定答案质量：混合检索与重排提升片段相关性，权限过滤与来源回溯决定系统能否真正上线。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L7-L7",
+            "quote": "向量检索擅长语义相似，关键词检索（如 BM25）擅长精确术语与编号；混合检索结合二者通常比单一方式稳定。"
+          },
+          {
+            "source": "S003",
+            "anchor": "L5-L5",
+            "quote": "第一是权限，员工只能看到自己有权访问的文档，检索层必须在召回前完成权限过滤"
+          }
+        ]
+      },
+      {
+        "id": "C011",
+        "label": "原文事实",
+        "key": true,
+        "text": "离线评估常用召回率、上下文相关性、答案忠实性与答案正确性四类指标。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L11-L11",
+            "quote": "离线评估常用召回率、上下文相关性、答案忠实性与答案正确性四类指标。"
+          }
+        ]
+      },
+      {
+        "id": "C012",
+        "label": "原文事实",
+        "key": true,
+        "text": "受访者最担心的是权限越界与敏感信息泄露，其次是引用不可核验、供应商锁定以及过度依赖单一模型。",
+        "sources": [
+          {
+            "source": "S003",
+            "anchor": "L7-L7",
+            "quote": "在风险方面，受访者最担心的是权限越界与敏感信息泄露，其次是引用不可核验、供应商锁定以及过度依赖单一模型。"
+          }
+        ]
+      },
+      {
+        "id": "C013",
+        "label": "原文事实",
+        "key": true,
+        "text": "离线指标与线上满意度之间常常只存在弱相关，因此必须建立线上反馈闭环。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L11-L11",
+            "quote": "离线指标与线上满意度之间常常只存在弱相关，因此必须建立线上反馈闭环。"
+          }
+        ]
+      },
+      {
+        "id": "C014",
+        "label": "原文事实",
+        "key": true,
+        "text": "数据治理成本容易被低估，文档格式混乱、版本重复与权限边界不清会显著增加切块、索引与评测工作量。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L15-L15",
+            "quote": "数据治理成本容易被低估"
+          }
+        ]
+      },
+      {
+        "id": "C015",
+        "label": "原文事实",
+        "key": true,
+        "text": "对于长上下文模型与检索的关系，受访者看法不一，更稳妥的做法是先明确任务需要多大的上下文，再决定检索深度。",
+        "sources": [
+          {
+            "source": "S003",
+            "anchor": "L9-L9",
+            "quote": "对于长上下文模型与检索的关系，受访者看法不一。"
+          }
+        ]
+      },
+      {
+        "id": "C016",
+        "label": "跨源归纳",
+        "key": true,
+        "text": "落地路径应从单一高价值场景起步，把预算优先投向评测集、权限治理与知识运营，而不是单纯的模型选型。",
+        "sources": [
+          {
+            "source": "S003",
+            "anchor": "L13-L13",
+            "quote": "受访者建议从单一高价值场景起步，建立小规模评测集，再逐步扩展。"
+          },
+          {
+            "source": "S002",
+            "anchor": "L13-L13",
+            "quote": "建议为知识库设置负责人、更新频率与抽检机制，并对高风险场景保留人工复核。"
+          }
+        ]
+      },
+      {
+        "id": "C017",
+        "label": "模型推断",
+        "key": false,
+        "text": "对计划在明年启动试点的企业，建议先用 4 至 6 周建立包含 100 至 200 条问题的评测集，再决定是否扩大范围（整理者推断，非样本数据）。",
+        "sources": []
+      }
+    ]
+  },
+  "acceptance": {
+    "requirement": [
+      {
+        "id": "A1",
+        "text": "执行摘要给出核心发现、结论与关键建议",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "调研方法、范围与来源边界清晰，发现可追溯至来源锚点",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "关键结论均有来源依据，跨源归纳至少 2 个独立来源",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "风险、不确定性与来源缺口明确披露",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A5",
+        "text": "结论与建议回应验收标准，引用编号与参考文献一致",
+        "verify": "deliverable"
+      }
+    ],
+    "met": {
+      "met": 12,
+      "partial": 0,
+      "unmet": 0,
+      "total": 12,
+      "metAll": true
+    },
+    "acceptanceMet": true,
+    "rows": [
+      {
+        "id": "A1",
+        "text": "执行摘要给出核心发现、结论与关键建议",
+        "status": "met",
+        "location": "## 执行摘要",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "A2",
+        "text": "调研方法、范围与来源边界清晰，发现可追溯至来源锚点",
+        "status": "met",
+        "location": "## 调研方法",
+        "evidence": [
+          "claim:C006"
+        ]
+      },
+      {
+        "id": "A3",
+        "text": "关键结论均有来源依据，跨源归纳至少 2 个独立来源",
+        "status": "met",
+        "location": "## 发现与分析",
+        "evidence": [
+          "claim:C010"
+        ]
+      },
+      {
+        "id": "A4",
+        "text": "风险、不确定性与来源缺口明确披露",
+        "status": "met",
+        "location": "## 风险与不确定性",
+        "evidence": [
+          "claim:C013"
+        ]
+      },
+      {
+        "id": "A5",
+        "text": "结论与建议回应验收标准，引用编号与参考文献一致",
+        "status": "met",
+        "location": "## 结论与建议",
+        "evidence": [
+          "claim:C016"
+        ]
+      }
+    ],
+    "structureRows": [
+      {
+        "id": "S1",
+        "text": "执行摘要",
+        "status": "met",
+        "location": "## 执行摘要",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "S2",
+        "text": "背景与范围",
+        "status": "met",
+        "location": "## 背景与范围",
+        "evidence": [
+          "claim:C004"
+        ]
+      },
+      {
+        "id": "S3",
+        "text": "调研方法",
+        "status": "met",
+        "location": "## 调研方法",
+        "evidence": [
+          "claim:C006"
+        ]
+      },
+      {
+        "id": "S4",
+        "text": "发现与分析",
+        "status": "met",
+        "location": "## 发现与分析",
+        "evidence": [
+          "claim:C010"
+        ]
+      },
+      {
+        "id": "S5",
+        "text": "风险与不确定性",
+        "status": "met",
+        "location": "## 风险与不确定性",
+        "evidence": [
+          "claim:C013"
+        ]
+      },
+      {
+        "id": "S6",
+        "text": "结论与建议",
+        "status": "met",
+        "location": "## 结论与建议",
+        "evidence": [
+          "claim:C016"
+        ]
+      },
+      {
+        "id": "S7",
+        "text": "参考文献",
+        "status": "met",
+        "location": "## 参考文献",
+        "evidence": [
+          "claim:C016"
+        ]
+      }
+    ]
+  },
+  "finalMap": {
+    "schemaVersion": 2,
+    "kind": "materials-workflow/final-map",
+    "writer": "engine",
+    "adapter": "builtin-md",
+    "candidate": {
+      "file": "deliverable.md",
+      "sha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a"
+    },
+    "claims": [
+      {
+        "claimId": "C001",
+        "section": "## 执行摘要",
+        "excerpt": "在已开展大模型应用的企业中,约 61% 将检索增强生成(RAG)列为优先试点方向。[1]",
+        "paragraphIndex": 5
+      },
+      {
+        "claimId": "C002",
+        "section": "## 执行摘要",
+        "excerpt": "企业采用 RAG 的首要动因是知识更新频繁与需要给出处,而项目能否从试点扩展,主要受数据治理、权限与评估体系制约。[1][2][3]",
+        "paragraphIndex": 6
+      },
+      {
+        "claimId": "C003",
+        "section": "## 执行摘要",
+        "excerpt": "多数受访者认为,RAG 能降低“凭空编造”的概率,但不能消除错误。[4]",
+        "paragraphIndex": 7
+      },
+      {
+        "claimId": "C004",
+        "section": "## 背景与范围",
+        "excerpt": "本报告基于 2025 年至 2026 年间对 42 家企业的访谈与问卷整理,样本覆盖金融、制造、互联网与专业服务四个行业。[5]",
+        "paragraphIndex": 13
+      },
+      {
+        "claimId": "C005",
+        "section": "## 背景与范围",
+        "excerpt": "报告中的比例数据仅代表本次样本,不代表全行业总体。[5]",
+        "paragraphIndex": 14
+      },
+      {
+        "claimId": "C006",
+        "section": "## 调研方法",
+        "excerpt": "收益最明确的场景是高频、答案相对稳定的内部知识与客服问答;开放式写作、跨部门复杂决策等场景的收益不稳定,往往需要人工复核。[6]",
+        "paragraphIndex": 22
+      },
+      {
+        "claimId": "C007",
+        "section": "## 调研方法",
+        "excerpt": "本报告访谈了 12 位负责 RAG 项目的技术负责人与知识运营人员。[4]",
+        "paragraphIndex": 23
+      },
+      {
+        "claimId": "C008",
+        "section": "## 发现与分析",
+        "excerpt": "样本企业的首年成本大致由四部分构成:检索与向量基础设施约占 25%,模型推理与调用约占 30%,数据清洗、切块与标注约占 30%,运维、监控与安全合规约占 15%。[7]",
+        "paragraphIndex": 31
+      },
+      {
+        "claimId": "C009",
+        "section": "## 发现与分析",
+        "excerpt": "切块策略直接影响召回质量,固定长度切块容易切断语义,按标题或段落切块可保留结构信息。[8]",
+        "paragraphIndex": 33
+      },
+      {
+        "claimId": "C010",
+        "section": "## 发现与分析",
+        "excerpt": "检索召回、重排与生成共同决定答案质量:混合检索与重排提升片段相关性,权限过滤与来源回溯决定系统能否真正上线。[9][10]",
+        "paragraphIndex": 35
+      },
+      {
+        "claimId": "C011",
+        "section": "## 发现与分析",
+        "excerpt": "离线评估常用召回率、上下文相关性、答案忠实性与答案正确性四类指标。[3]",
+        "paragraphIndex": 36
+      },
+      {
+        "claimId": "C012",
+        "section": "## 发现与分析",
+        "excerpt": "受访者最担心的是权限越界与敏感信息泄露,其次是引用不可核验、供应商锁定以及过度依赖单一模型。[11]",
+        "paragraphIndex": 38
+      },
+      {
+        "claimId": "C013",
+        "section": "## 风险与不确定性",
+        "excerpt": "离线指标与线上满意度之间常常只存在弱相关,因此必须建立线上反馈闭环。[3]",
+        "paragraphIndex": 47
+      },
+      {
+        "claimId": "C014",
+        "section": "## 风险与不确定性",
+        "excerpt": "数据治理成本容易被低估,文档格式混乱、版本重复与权限边界不清会显著增加切块、索引与评测工作量。[12]",
+        "paragraphIndex": 48
+      },
+      {
+        "claimId": "C015",
+        "section": "## 风险与不确定性",
+        "excerpt": "对于长上下文模型与检索的关系,受访者看法不一,更稳妥的做法是先明确任务需要多大的上下文,再决定检索深度。[13]",
+        "paragraphIndex": 50
+      },
+      {
+        "claimId": "C016",
+        "section": "## 结论与建议",
+        "excerpt": "落地路径应从单一高价值场景起步,把预算优先投向评测集、权限治理与知识运营,而不是单纯的模型选型。[14][15]",
+        "paragraphIndex": 59
+      },
+      {
+        "claimId": "C017",
+        "section": "## 结论与建议",
+        "excerpt": "对计划在明年启动试点的企业,建议先用 4 至 6 周建立包含 100 至 200 条问题的评测集,再决定是否扩大范围(整理者推断,非样本数据)。",
+        "paragraphIndex": 60
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "section": "## 执行摘要",
+        "excerpt": "在已开展大模型应用的企业中,约 61% 将检索增强生成(RAG)列为优先试点方向。[1]"
+      },
+      {
+        "id": "A2",
+        "section": "## 调研方法",
+        "excerpt": "本报告采用三种材料交叉印证:行业问卷与访谈汇总、供应商技术白皮书、以及一线项目负责人的半结构化访谈。材料整理时先按主题编码,再对同一主题下不同来源的表述做对照,冲突处保留原样并在风险部分披露。"
+      },
+      {
+        "id": "A3",
+        "section": "## 发现与分析",
+        "excerpt": "样本企业的首年成本大致由四部分构成:检索与向量基础设施约占 25%,模型推理与调用约占 30%,数据清洗、切块与标注约占 30%,运维、监控与安全合规约占 15%。[7]"
+      },
+      {
+        "id": "A4",
+        "section": "## 风险与不确定性",
+        "excerpt": "离线指标与线上满意度之间常常只存在弱相关,因此必须建立线上反馈闭环。[3]"
+      },
+      {
+        "id": "A5",
+        "section": "## 结论与建议",
+        "excerpt": "综合三类材料,我们给出以下建议:"
+      }
+    ],
+    "citations": [
+      {
+        "n": 1,
+        "source": "S001",
+        "anchor": "L5-L5",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 2
+      },
+      {
+        "n": 2,
+        "source": "S001",
+        "anchor": "L7-L7",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 3,
+        "source": "S002",
+        "anchor": "L11-L11",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 3
+      },
+      {
+        "n": 4,
+        "source": "S003",
+        "anchor": "L3-L3",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 2
+      },
+      {
+        "n": 5,
+        "source": "S001",
+        "anchor": "L3-L3",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 2
+      },
+      {
+        "n": 6,
+        "source": "S001",
+        "anchor": "L9-L9",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 7,
+        "source": "S001",
+        "anchor": "L13-L13",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 8,
+        "source": "S002",
+        "anchor": "L5-L5",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 9,
+        "source": "S002",
+        "anchor": "L7-L7",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 10,
+        "source": "S003",
+        "anchor": "L5-L5",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 11,
+        "source": "S003",
+        "anchor": "L7-L7",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 12,
+        "source": "S001",
+        "anchor": "L15-L15",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 13,
+        "source": "S003",
+        "anchor": "L9-L9",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 14,
+        "source": "S003",
+        "anchor": "L13-L13",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 15,
+        "source": "S002",
+        "anchor": "L13-L13",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      }
+    ]
+  },
+  "verification": {
+    "verdict": "pass",
+    "verdictSemantics": "model-attested (derived from VT reports; engine only checks structural binding/findings enum/rubric thresholds)",
+    "stats": {
+      "total": 2,
+      "done": 2,
+      "openBlocking": 0,
+      "openMajor": 0,
+      "openBlockingMajor": 0,
+      "invalidFindings": 0
+    },
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "reportSha256": "15a086b8f4a9e75f1b5bc92862524e18d719d08a4ebef5dc19b5ed5a31ae7308",
+        "boardReportSha256": "15a086b8f4a9e75f1b5bc92862524e18d719d08a4ebef5dc19b5ed5a31ae7308",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "covers": [
+          "rubric"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "reportSha256": "3a912d8e7e775b5e635a56bb85c84da28da9277e2498461db39ab94b58232538",
+        "boardReportSha256": "3a912d8e7e775b5e635a56bb85c84da28da9277e2498461db39ab94b58232538",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      }
+    ],
+    "openBlocking": 0,
+    "openMajor": 0,
+    "openBlockingMajor": 0,
+    "findings": [],
+    "keyClaims": [
+      {
+        "claimId": "C001",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L5-L5"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C002",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L5-L5",
+              "S001#L7-L7",
+              "S002#L11-L11"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C003",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S003#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C004",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C005",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C006",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L9-L9"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C007",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S003#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C008",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L13-L13"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C009",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L5-L5"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C010",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L7-L7",
+              "S003#L5-L5"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C011",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L11-L11"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C012",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S003#L7-L7"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C013",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L11-L11"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C014",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L15-L15"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C015",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S003#L9-L9"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C016",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S003#L13-L13",
+              "S002#L13-L13"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A1 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A2",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A2 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A3",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A3 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A4",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A4 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A5",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A5 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      }
+    ],
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "15a086b8f4a9e75f1b5bc92862524e18d719d08a4ebef5dc19b5ed5a31ae7308"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "3a912d8e7e775b5e635a56bb85c84da28da9277e2498461db39ab94b58232538"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    },
+    "humanReview": "final-approval",
+    "modelInheritance": "configured-not-verified",
+    "rubric": {
+      "id": "rubric-research-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "47a0d82ce81614c3ef8320307694e3c7d80cb7158208de0503bc0ef817046c9c",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 3.8,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "truthfulnessNote": "Independent verification was executed by E2E helper verifier/reviewer sessions (non-owner, test-double actors) with model-attested pass reports. The rubric 5/5 dimension scores are E2E placeholders and are NOT the G5 judge/human scores."
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "d0483ec941aa763d8ba6717eb2390bb85b6639ce8f00d841eab94fe8014d1c2e",
+    "candidateSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+    "deliverableSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+    "candidateMatchesDeliverable": true,
+    "sidecarSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+    "policy": "references",
+    "externalLinks": "forbid",
+    "adapter": "builtin-md",
+    "hits": 0,
+    "hitRules": [],
+    "failures": [],
+    "scope": {
+      "scanned": "md",
+      "chars": 5207,
+      "citations": 20,
+      "references": 15,
+      "dangling": [],
+      "html": null
+    }
+  },
+  "workBoard": {
+    "revision": 8,
+    "tasks": [
+      {
+        "id": "T-0001",
+        "kind": "write",
+        "role": "producer",
+        "title": "撰写正文草稿",
+        "status": "done",
+        "taskDefId": null,
+        "covers": null,
+        "bySessionId": "e2e-owner-0001"
+      },
+      {
+        "id": "VT-001",
+        "kind": "verify",
+        "role": "verifier",
+        "title": "关键结论与来源一致性审计",
+        "status": "done",
+        "taskDefId": "critical-audit",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "bySessionId": "e2e-verifier-0001"
+      },
+      {
+        "id": "VT-002",
+        "kind": "verify",
+        "role": "reviewer",
+        "title": "成稿质量 rubric 评审",
+        "status": "done",
+        "taskDefId": "rubric-review",
+        "covers": [
+          "rubric"
+        ],
+        "bySessionId": "e2e-reviewer-0001"
+      }
+    ]
+  },
+  "stageChecks": [
+    {
+      "stageId": "intake",
+      "kind": "builtin-intake",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "registered 3 source file(s)",
+      "checks": []
+    },
+    {
+      "stageId": "confirm-requirement",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0001)",
+      "checks": []
+    },
+    {
+      "stageId": "extract",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "提取与需求简报完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "corpus",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "语料、主张与冲突台账完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "claims-sources",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "triangulation",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "conflicts-adjudicated",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "plan",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "计划与 WBS 完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "plan-board",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "confirm-plan",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0002)",
+      "checks": []
+    },
+    {
+      "stageId": "draft",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "草稿与追踪矩阵完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-sections",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "internal-markers-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "forbidden-patterns",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "tasks-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "render",
+      "kind": "render",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "引擎内置渲染候选完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "verify",
+      "kind": "verify",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "独立验证完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "approval",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by e2e-owner-0001 (APR-0003)",
+      "checks": []
+    },
+    {
+      "stageId": "publish",
+      "kind": "builtin-publish",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "published deliverables/research-report-20261230-f5ec/deliverable.md (13598 bytes)",
+      "checks": [
+        {
+          "type": "publish-integrity",
+          "ok": true,
+          "detail": "approval subject == current candidate; target absent; dest hash verified"
+        },
+        {
+          "type": "cleanup-check",
+          "ok": true,
+          "detail": "deliverables clean; evidence sealed at final revision; requirement hash matches"
+        }
+      ]
+    }
+  ],
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 16,
+        "gates": 52,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 5545,
+      "sha256": "79ce22bec272f51cc55f040679fe3ec3e83e2a2ed656657f20724677d505fac7",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 7452,
+      "sha256": "1264dfcf64f13eb1998f48da2bd7a0b5b4b34c149920faf5f3374dd7293f639a",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 9592,
+      "sha256": "7b1a6b39b709e77c1fc4806ea8eb3c9e7dfae0435d0ed0133ffbb58c78965739",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 4981,
+      "sha256": "6b29bcae185674ef5ff573f426d60c1ee064c3d0a2da4350c223111473f9f378",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 326,
+      "sha256": "b721f3df529c3b3df1687062240dafe2d3ffff407265154bc0fec6726a545cb3",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 365,
+      "sha256": "6048c3a5128ab793ae938aeb143d8b42ba97118b0dc04d7f75e3fd5d00c87baa",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 122567,
+      "sha256": "bbce2115c51bf3706680344db7b17c5dd1a5c48c9fab9b24f87370d7f39d0283",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 16106,
+      "sha256": "0cebeb2767108649606e2e1cfc95307b0120e437611ed803d0066d070a98a78a",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 4926,
+      "sha256": "3ea61b896d17254a6d062733942145b061d1aa7ac608903b450e6c194c2c71cd",
+      "provenance": "human-attested"
+    },
+    {
+      "path": "board.json",
+      "bytes": 11472,
+      "sha256": "dfdfc7a3e1dff1de4193ad0ae02471c35d02bffc86e375809cb687a85e4f2f70",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 2505,
+      "sha256": "d7135645ebf0c12396225788a6b2c653672f57879fc1238a55dbd61a3213a94a",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 2965,
+      "sha256": "c87bcc12589f19865c0fa69d1ce58444084012af9c4e3ed718aba9d09f6e1db7",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 72117,
+      "sha256": "680eb40648b61ea3f6565974ab9b4755070d8e97cda5480d635aa49f494b104a",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.md",
+      "bytes": 12302,
+      "sha256": "406e93fc19782e58c36b4f82c381940e142f2ec3bd6b1f8b6da6f7f7ce0a5f00",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.html",
+      "bytes": 15229,
+      "sha256": "44d028cfda6e1474cc6bf1ef2f2b2bf62d4082600eefdfca9f23b99b7a9a64c3",
+      "provenance": "engine-verified"
+    }
+  ],
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.md",
+      "path": "deliverables/research-report-20261230-f5ec/deliverable.md",
+      "bytes": 13598,
+      "sha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+      "format": "md"
+    },
+    "completedAt": null
+  },
+  "caseMeta": {
+    "preset": "research-report",
+    "workflow": "general-refine",
+    "params": {
+      "mode": "synthesize",
+      "operations": [
+        "understand",
+        "organize",
+        "induce",
+        "refine",
+        "digest",
+        "explain"
+      ],
+      "format": "md"
+    },
+    "fixture": "sources-research",
+    "expectedFormat": "md",
+    "expectedStructure": [
+      "执行摘要",
+      "背景与范围",
+      "调研方法",
+      "发现与分析",
+      "风险与不确定性",
+      "结论与建议",
+      "参考文献"
+    ],
+    "rubric": {
+      "id": "rubric-research-v1",
+      "dimensions": [
+        "structure",
+        "completeness",
+        "accuracy",
+        "language",
+        "accessibility",
+        "clarity",
+        "lookup"
+      ],
+      "weights": {
+        "structure": 0.15,
+        "completeness": 0.15,
+        "accuracy": 0.2,
+        "language": 0.1,
+        "accessibility": 0.1,
+        "clarity": 0.15,
+        "lookup": 0.15
+      },
+      "weightedThreshold": 3.8
+    }
+  },
+  "wsRunId": "research-report-20261230-f5ec"
+}

@@ -1,0 +1,1844 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-proof-facts",
+  "caseId": "q-06-review-handbook-synthesize-md",
+  "title": "条件概率与贝叶斯公式复习手册",
+  "generatedAt": "2026-12-30T07:26:02.632Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "workflow": {
+    "id": "review-guide",
+    "version": "0.2.0"
+  },
+  "preset": {
+    "id": "review-handbook",
+    "version": "0.2.0"
+  },
+  "mode": "synthesize",
+  "operations": [
+    "understand",
+    "organize",
+    "induce",
+    "refine",
+    "digest",
+    "explain"
+  ],
+  "format": "md",
+  "citationPolicy": "none",
+  "externalLinks": "forbid",
+  "requirement": {
+    "title": "条件概率与贝叶斯公式复习手册",
+    "minChars": 3000,
+    "minBytes": 2048,
+    "structure": [
+      "学习目标",
+      "知识地图",
+      "核心概念",
+      "例题讲解",
+      "易错点",
+      "自测题"
+    ],
+    "structureSource": "explicit",
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "学习目标与知识地图清晰，章节结构完整",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "核心概念准确、分层讲解深入浅出",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "例题讲解含步骤与易错点分析，答案正确可复核",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "自测题附答案与解析，覆盖核心考点",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A5",
+        "text": "成稿无内部标记与引用痕迹",
+        "verify": "deliverable"
+      }
+    ],
+    "parameters": {},
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/review-handbook-20261230-c7d7",
+      "evidence": "evidence/review-handbook-20261230-c7d7"
+    },
+    "depth": "deep",
+    "granularity": "detailed",
+    "sources": {
+      "dirs": [
+        "sources"
+      ]
+    }
+  },
+  "deliverable": {
+    "file": "deliverable.md",
+    "format": "md",
+    "bytes": 9743,
+    "sourcePath": "deliverables/review-handbook-20261230-c7d7/deliverable.md",
+    "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29"
+  },
+  "candidateMatchesDeliverable": true,
+  "render": {
+    "adapter": "builtin-md",
+    "tool": {
+      "name": "builtin-md",
+      "version": "0.2.0"
+    },
+    "draftSha256": "18b8c13f2b2496b4299dcd6ca7bd83dc485125f0109d4c11b99271b314f89f42",
+    "candidate": {
+      "path": "50_final/candidate/deliverable.md",
+      "bytes": 9743,
+      "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29"
+    },
+    "finalMap": {
+      "path": "50_final/final-map.json",
+      "sha256": "ca720332756ee7f5f14e8289194670923b15da4bb4ada3187a59782516e7bc36",
+      "writer": "engine"
+    },
+    "sidecar": {
+      "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+      "source": "candidate-text"
+    },
+    "template": {
+      "name": "review-handbook",
+      "path": ".workflow/templates/review-handbook.md",
+      "sha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52",
+      "source": null,
+      "sourcePath": null
+    }
+  },
+  "humanApproval": "none",
+  "approvals": {
+    "recorded": "none",
+    "confirmations": {
+      "requirement": {
+        "status": "confirmed",
+        "approvalId": "APR-0001",
+        "at": "2026-12-30T07:25:58.278Z",
+        "subjectHash": "a046e91553251a57adcefcb60e246b1d8ec5bb727f42d16b450269d102f33430"
+      },
+      "plan": {
+        "status": "confirmed",
+        "approvalId": "APR-0002",
+        "at": "2026-12-30T07:25:59.858Z",
+        "subjectHash": "bc03125e0c5368dee7213423730de0081955c8c2e8e42859949167aa0df4aeb9"
+      },
+      "final": {
+        "status": "confirmed",
+        "approvalId": "APR-0003",
+        "at": "2026-12-30T07:26:02.391Z",
+        "subjectHash": "95a781ff75dae1683939356feb4de46daba69e957b247160ba0dcf7688cce785"
+      }
+    },
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:58.278Z",
+        "subjectHash": "a046e91553251a57adcefcb60e246b1d8ec5bb727f42d16b450269d102f33430",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:59.858Z",
+        "subjectHash": "bc03125e0c5368dee7213423730de0081955c8c2e8e42859949167aa0df4aeb9",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:26:02.391Z",
+        "subjectHash": "95a781ff75dae1683939356feb4de46daba69e957b247160ba0dcf7688cce785",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      }
+    ],
+    "truthfulnessNote": "All gate approvals were supplied by the E2E test-double (approveAnswer -> actor.via=\"test-double\"). They are NOT real human signoffs; the evidence report records humanApproval=none."
+  },
+  "sources": {
+    "manifestSha256": "c5b31c0d24217e5d972d46e4bee9413018e18375e3308ea1047d8cb53c6b1fe0",
+    "manifestActualSha256": "c5b31c0d24217e5d972d46e4bee9413018e18375e3308ea1047d8cb53c6b1fe0",
+    "extractionIndexSha256": "55869952ed910d39e1d79db7736fa0681cace44f2be5f4f924123887391146b6",
+    "authority": {
+      "schemaVersion": 2,
+      "kind": "materials-workflow/authority",
+      "order": [
+        "S001"
+      ],
+      "rule": "earlier-wins",
+      "origin": "requirement",
+      "declaredOrigin": "requirement",
+      "supplemented": false,
+      "rationale": "来源顺序取自 requirement 的 authority 配置",
+      "updatedAt": "2026-12-30T07:25:56.604Z"
+    },
+    "rows": [
+      {
+        "id": "S001",
+        "path": "sources/01-probability-review.md",
+        "bytes": 2882,
+        "sha256": "cf06a5715ff48d1666be06729db2d86e6082f862b8755ea34a9b2b2b597f2edc",
+        "extractor": "builtin-text",
+        "status": "ok",
+        "blocks": 14,
+        "anchorKinds": [
+          "heading",
+          "text"
+        ],
+        "images": 0,
+        "metaSha256": "1c954a1ca405d624408b92df22d89fc6fdbd5d50136f123f35ff8bb8cd10f6d8",
+        "blocksPath": "extraction/S001/blocks.jsonl",
+        "blocksSha256": "8ecbcea64349b952d536f6a15838a7db4f19e1b7a667abdf0a8f8d1e326fb5e5"
+      }
+    ]
+  },
+  "deliverableArchived": {
+    "artifactPath": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/artifact.md",
+    "artifactSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29"
+  },
+  "coverage": {
+    "revision": 2,
+    "stats": {
+      "total": 10,
+      "pending": 0,
+      "used": 10,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 0,
+      "covered": 10
+    },
+    "units": [
+      {
+        "unitId": "SRC-001",
+        "type": "file",
+        "label": "01-probability-review.md",
+        "sourceId": "S001",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-001",
+        "type": "section",
+        "label": "条件概率与乘法公式",
+        "sourceId": "S001",
+        "anchor": "L1-L1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-002",
+        "type": "section",
+        "label": "全概率公式与贝叶斯公式",
+        "sourceId": "S001",
+        "anchor": "L7-L7",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-003",
+        "type": "section",
+        "label": "例题",
+        "sourceId": "S001",
+        "anchor": "L13-L13",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-004",
+        "type": "section",
+        "label": "易错点",
+        "sourceId": "S001",
+        "anchor": "L21-L21",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-005",
+        "type": "section",
+        "label": "自测题",
+        "sourceId": "S001",
+        "anchor": "L27-L27",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "Q-001",
+        "type": "question",
+        "label": "例题 1：某工厂甲、乙两条生产线分别生产 60% 与 40% 的产品，次品率分别为 2% 与 5%。任取一件产品，求它是次品的概率；若已知是次品，求它来自乙线的概率。",
+        "sourceId": "S001",
+        "anchor": "L15-L16",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "Q-002",
+        "type": "question",
+        "label": "例题 2：某疾病在人群中的患病率为 1%，检测的灵敏度为 95%，特异度为 90%。某人检测结果为阳性，求其真正患病的概率。",
+        "sourceId": "S001",
+        "anchor": "L18-L19",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "Q-003",
+        "type": "question",
+        "label": "简答题 1：设 P(A)=0.4，P(B)=0.5，P(A|B)=0.6，求 P(AB) 与 P(A∪B)。",
+        "sourceId": "S001",
+        "anchor": "L29-L30",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "Q-004",
+        "type": "question",
+        "label": "简答题 2：某产品由三台机器生产，产量占比为 50%、30%、20%，次品率分别为 1%、2%、3%。求任取一件为次品的概率；若为次品，它来自第三台机器的概率。",
+        "sourceId": "S001",
+        "anchor": "L32-L33",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      }
+    ],
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0,
+      "items": []
+    }
+  },
+  "conflicts": {
+    "stats": {
+      "total": 0,
+      "resolved": 0,
+      "open": 0
+    },
+    "items": []
+  },
+  "claims": {
+    "stats": {
+      "total": 13,
+      "key": 12,
+      "keyClaimIds": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008",
+        "C009",
+        "C010",
+        "C011",
+        "C012"
+      ],
+      "singleSource": [
+        "C001",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008",
+        "C009",
+        "C010",
+        "C011",
+        "C012"
+      ],
+      "byLabel": {
+        "原文事实": 12,
+        "模型推断": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "C001",
+        "label": "原文事实",
+        "key": true,
+        "text": "条件概率把样本空间限制在事件 B 内，贝叶斯公式用于由结果反推原因。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L3-L3",
+            "quote": "条件概率把样本空间限制在 B 内"
+          }
+        ]
+      },
+      {
+        "id": "C002",
+        "label": "原文事实",
+        "key": true,
+        "text": "全概率公式按原因分类讨论，贝叶斯公式则把由因求果的计算反过来用于由果溯因。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L9-L9",
+            "quote": "全概率公式的核心是“按原因分类讨论”。"
+          },
+          {
+            "source": "S001",
+            "anchor": "L11-L11",
+            "quote": "它把“由因求果”的全概率计算反过来用于“由果溯因”"
+          }
+        ]
+      },
+      {
+        "id": "C003",
+        "label": "原文事实",
+        "key": true,
+        "text": "在事件 B 已发生的条件下，事件 A 的条件概率定义为 P(A|B)=P(AB)/P(B)，其中 P(B)>0。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L3-L3",
+            "quote": "在事件 B 已发生的条件下，事件 A 的条件概率定义为 P(A|B)=P(AB)/P(B)，其中 P(B)>0。"
+          }
+        ]
+      },
+      {
+        "id": "C004",
+        "label": "原文事实",
+        "key": true,
+        "text": "乘法公式为 P(AB)=P(B)P(A|B)=P(A)P(B|A)。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L5-L5",
+            "quote": "P(AB)=P(B)P(A|B)=P(A)P(B|A)"
+          }
+        ]
+      },
+      {
+        "id": "C005",
+        "label": "原文事实",
+        "key": true,
+        "text": "设 B1, B2, …, Bn 构成样本空间的一个划分，则全概率公式为 P(A)=Σ P(Bi)P(A|Bi)。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L9-L9",
+            "quote": "则对任意事件 A 有全概率公式 P(A)=Σ P(Bi)P(A|Bi)"
+          }
+        ]
+      },
+      {
+        "id": "C006",
+        "label": "原文事实",
+        "key": true,
+        "text": "贝叶斯公式为 P(Bj|A)=P(Bj)P(A|Bj)/Σ P(Bi)P(A|Bi)。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L11-L11",
+            "quote": "贝叶斯公式为 P(Bj|A)=P(Bj)P(A|Bj)/Σ P(Bi)P(A|Bi)。"
+          }
+        ]
+      },
+      {
+        "id": "C007",
+        "label": "原文事实",
+        "key": true,
+        "text": "例题 1 中，任取一件产品是次品的概率为 0.032，已知是次品时来自乙线的概率为 0.625。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L15-L16",
+            "quote": "由全概率公式 P(A)=0.6×0.02+0.4×0.05=0.012+0.020=0.032。"
+          }
+        ]
+      },
+      {
+        "id": "C008",
+        "label": "原文事实",
+        "key": true,
+        "text": "例题 2 中，检测结果为阳性者真正患病的概率约为 8.76%。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L18-L19",
+            "quote": "由贝叶斯公式 P(D|T)=0.01×0.95/(0.01×0.95+0.99×0.10)=0.0095/(0.0095+0.099)=0.0095/0.1085≈0.0876，即约 8.76%。"
+          }
+        ]
+      },
+      {
+        "id": "C009",
+        "label": "原文事实",
+        "key": true,
+        "text": "P(A|B) 与 P(B|A) 的分母不同，不能直接互换，必须通过贝叶斯公式转换。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L23-L25",
+            "quote": "两者分母不同，不能直接互换，必须通过贝叶斯公式转换。"
+          }
+        ]
+      },
+      {
+        "id": "C010",
+        "label": "原文事实",
+        "key": true,
+        "text": "使用全概率公式时，划分必须完整且事件两两互斥，否则会重复计算或遗漏。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L23-L25",
+            "quote": "常见错误二：使用全概率公式时划分不完整或事件之间不互斥，导致重复计算或遗漏。"
+          }
+        ]
+      },
+      {
+        "id": "C011",
+        "label": "原文事实",
+        "key": true,
+        "text": "自测题 1：已知 P(A)=0.4，P(B)=0.5，P(A|B)=0.6，则 P(AB)=0.3，P(A∪B)=0.6。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L29-L30",
+            "quote": "答案：P(AB)=P(B)P(A|B)=0.5×0.6=0.3；P(A∪B)=P(A)+P(B)-P(AB)=0.4+0.5-0.3=0.6。"
+          }
+        ]
+      },
+      {
+        "id": "C012",
+        "label": "原文事实",
+        "key": true,
+        "text": "自测题 2：三台机器产量占比 50%、30%、20%，次品率 1%、2%、3%，任取一件为次品的概率为 0.017，是次品时来自第三台机器的概率约为 0.3529。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L32-L33",
+            "quote": "答案：P(A)=0.5×0.01+0.3×0.02+0.2×0.03=0.005+0.006+0.006=0.017；P(B3|A)=0.2×0.03/0.017=0.006/0.017≈0.3529。"
+          }
+        ]
+      },
+      {
+        "id": "C013",
+        "label": "模型推断",
+        "key": false,
+        "text": "复习建议：先独立完成两道例题，再对照解析检查每一步分母与条件，最后用自测题限时检验（整理者建议）。",
+        "sources": []
+      }
+    ]
+  },
+  "acceptance": {
+    "requirement": [
+      {
+        "id": "A1",
+        "text": "学习目标与知识地图清晰，章节结构完整",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "核心概念准确、分层讲解深入浅出",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "例题讲解含步骤与易错点分析，答案正确可复核",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "自测题附答案与解析，覆盖核心考点",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A5",
+        "text": "成稿无内部标记与引用痕迹",
+        "verify": "deliverable"
+      }
+    ],
+    "met": {
+      "met": 11,
+      "partial": 0,
+      "unmet": 0,
+      "total": 11,
+      "metAll": true
+    },
+    "acceptanceMet": true,
+    "rows": [
+      {
+        "id": "A1",
+        "text": "学习目标与知识地图清晰，章节结构完整",
+        "status": "met",
+        "location": "## 学习目标",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "A2",
+        "text": "核心概念准确、分层讲解深入浅出",
+        "status": "met",
+        "location": "## 核心概念",
+        "evidence": [
+          "claim:C003"
+        ]
+      },
+      {
+        "id": "A3",
+        "text": "例题讲解含步骤与易错点分析，答案正确可复核",
+        "status": "met",
+        "location": "## 例题讲解",
+        "evidence": [
+          "claim:C007"
+        ]
+      },
+      {
+        "id": "A4",
+        "text": "自测题附答案与解析，覆盖核心考点",
+        "status": "met",
+        "location": "## 自测题",
+        "evidence": [
+          "claim:C011"
+        ]
+      },
+      {
+        "id": "A5",
+        "text": "成稿无内部标记与引用痕迹",
+        "status": "met",
+        "location": "## 易错点",
+        "evidence": [
+          "claim:C009"
+        ]
+      }
+    ],
+    "structureRows": [
+      {
+        "id": "S1",
+        "text": "学习目标",
+        "status": "met",
+        "location": "## 学习目标",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "S2",
+        "text": "知识地图",
+        "status": "met",
+        "location": "## 知识地图",
+        "evidence": [
+          "claim:C002"
+        ]
+      },
+      {
+        "id": "S3",
+        "text": "核心概念",
+        "status": "met",
+        "location": "## 核心概念",
+        "evidence": [
+          "claim:C003"
+        ]
+      },
+      {
+        "id": "S4",
+        "text": "例题讲解",
+        "status": "met",
+        "location": "## 例题讲解",
+        "evidence": [
+          "claim:C007"
+        ]
+      },
+      {
+        "id": "S5",
+        "text": "易错点",
+        "status": "met",
+        "location": "## 易错点",
+        "evidence": [
+          "claim:C009"
+        ]
+      },
+      {
+        "id": "S6",
+        "text": "自测题",
+        "status": "met",
+        "location": "## 自测题",
+        "evidence": [
+          "claim:C011"
+        ]
+      }
+    ]
+  },
+  "finalMap": {
+    "schemaVersion": 2,
+    "kind": "materials-workflow/final-map",
+    "writer": "engine",
+    "adapter": "builtin-md",
+    "candidate": {
+      "file": "deliverable.md",
+      "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29"
+    },
+    "claims": [
+      {
+        "claimId": "C001",
+        "section": "## 学习目标",
+        "excerpt": "条件概率把样本空间限制在事件 B 内,贝叶斯公式用于由结果反推原因。",
+        "paragraphIndex": 7
+      },
+      {
+        "claimId": "C013",
+        "section": "## 学习目标",
+        "excerpt": "复习建议:先独立完成两道例题,再对照解析检查每一步分母与条件,最后用自测题限时检验(整理者建议)。",
+        "paragraphIndex": 8
+      },
+      {
+        "claimId": "C002",
+        "section": "## 知识地图",
+        "excerpt": "全概率公式按原因分类讨论,贝叶斯公式则把由因求果的计算反过来用于由果溯因。",
+        "paragraphIndex": 11
+      },
+      {
+        "claimId": "C003",
+        "section": "## 核心概念",
+        "excerpt": "在事件 B 已发生的条件下,事件 A 的条件概率定义为 P(A|B)=P(AB)/P(B),其中 P(B)>0。",
+        "paragraphIndex": 17
+      },
+      {
+        "claimId": "C004",
+        "section": "## 核心概念",
+        "excerpt": "乘法公式为 P(AB)=P(B)P(A|B)=P(A)P(B|A)。",
+        "paragraphIndex": 19
+      },
+      {
+        "claimId": "C005",
+        "section": "## 核心概念",
+        "excerpt": "设 B1, B2, ..., Bn 构成样本空间的一个划分,则全概率公式为 P(A)=Σ P(Bi)P(A|Bi)。",
+        "paragraphIndex": 20
+      },
+      {
+        "claimId": "C006",
+        "section": "## 核心概念",
+        "excerpt": "贝叶斯公式为 P(Bj|A)=P(Bj)P(A|Bj)/Σ P(Bi)P(A|Bi)。",
+        "paragraphIndex": 22
+      },
+      {
+        "claimId": "C007",
+        "section": "## 例题讲解",
+        "excerpt": "例题 1 中,任取一件产品是次品的概率为 0.032,已知是次品时来自乙线的概率为 0.625。",
+        "paragraphIndex": 29
+      },
+      {
+        "claimId": "C008",
+        "section": "## 例题讲解",
+        "excerpt": "例题 2 中,检测结果为阳性者真正患病的概率约为 8.76%。",
+        "paragraphIndex": 35
+      },
+      {
+        "claimId": "C009",
+        "section": "## 易错点",
+        "excerpt": "P(A|B) 与 P(B|A) 的分母不同,不能直接互换,必须通过贝叶斯公式转换。",
+        "paragraphIndex": 40
+      },
+      {
+        "claimId": "C010",
+        "section": "## 易错点",
+        "excerpt": "使用全概率公式时,划分必须完整且事件两两互斥,否则会重复计算或遗漏。",
+        "paragraphIndex": 42
+      },
+      {
+        "claimId": "C011",
+        "section": "## 自测题",
+        "excerpt": "自测题 1:已知 P(A)=0.4,P(B)=0.5,P(A|B)=0.6,则 P(AB)=0.3,P(A∪B)=0.6。",
+        "paragraphIndex": 49
+      },
+      {
+        "claimId": "C012",
+        "section": "## 自测题",
+        "excerpt": "自测题 2:三台机器产量占比 50%、30%、20%,次品率 1%、2%、3%,任取一件为次品的概率为 0.017,是次品时来自第三台机器的概率约为 0.3529。",
+        "paragraphIndex": 52
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "section": "## 学习目标",
+        "excerpt": "学完本手册,你应当能够:"
+      },
+      {
+        "id": "A2",
+        "section": "## 核心概念",
+        "excerpt": "在事件 B 已发生的条件下,事件 A 的条件概率定义为 P(A|B)=P(AB)/P(B),其中 P(B)>0。"
+      },
+      {
+        "id": "A3",
+        "section": "## 例题讲解",
+        "excerpt": "例题 1(全概率公式 + 贝叶斯公式):甲、乙两条生产线分别生产 60% 与 40% 的产品,次品率分别为 2% 与 5%。任取一件产品,求它是次品的概率;若已知是次品,求它来自乙线的概率。"
+      },
+      {
+        "id": "A4",
+        "section": "## 自测题",
+        "excerpt": "自测题 1:设 P(A)=0.4,P(B)=0.5,P(A|B)=0.6,求 P(AB) 与 P(A∪B)。"
+      },
+      {
+        "id": "A5",
+        "section": "## 易错点",
+        "excerpt": "P(A|B) 与 P(B|A) 的分母不同,不能直接互换,必须通过贝叶斯公式转换。"
+      }
+    ],
+    "citations": []
+  },
+  "verification": {
+    "verdict": "pass",
+    "verdictSemantics": "model-attested (derived from VT reports; engine only checks structural binding/findings enum/rubric thresholds)",
+    "stats": {
+      "total": 2,
+      "done": 2,
+      "openBlocking": 0,
+      "openMajor": 0,
+      "openBlockingMajor": 0,
+      "invalidFindings": 0
+    },
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "reportSha256": "3ca7ae4aee8c163bed931cd5da3f3e0d7600c94c3d2e568c653d0005591c957e",
+        "boardReportSha256": "3ca7ae4aee8c163bed931cd5da3f3e0d7600c94c3d2e568c653d0005591c957e",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "covers": [
+          "rubric"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "reportSha256": "d36755354cb3a1de8cdbb661a410c12d1f3b2c60da607d03e11d8ffcf78ce8f2",
+        "boardReportSha256": "d36755354cb3a1de8cdbb661a410c12d1f3b2c60da607d03e11d8ffcf78ce8f2",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      }
+    ],
+    "openBlocking": 0,
+    "openMajor": 0,
+    "openBlockingMajor": 0,
+    "findings": [],
+    "keyClaims": [
+      {
+        "claimId": "C001",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C002",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L9-L9",
+              "S001#L11-L11"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C003",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C004",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L5-L5"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C005",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L9-L9"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C006",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L11-L11"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C007",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L15-L16"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C008",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L18-L19"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C009",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L23-L25"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C010",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L23-L25"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C011",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L29-L30"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C012",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L32-L33"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A1 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A2",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A2 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A3",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A3 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A4",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A4 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A5",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A5 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      }
+    ],
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "3ca7ae4aee8c163bed931cd5da3f3e0d7600c94c3d2e568c653d0005591c957e"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "d36755354cb3a1de8cdbb661a410c12d1f3b2c60da607d03e11d8ffcf78ce8f2"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    },
+    "humanReview": "final-approval",
+    "modelInheritance": "configured-not-verified",
+    "rubric": {
+      "id": "rubric-review-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "a587bfa45b72b3fd79f0b60be08ab752a83f835f061c22a7c044e6d98ee84b0d",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 3.8,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "truthfulnessNote": "Independent verification was executed by E2E helper verifier/reviewer sessions (non-owner, test-double actors) with model-attested pass reports. The rubric 5/5 dimension scores are E2E placeholders and are NOT the G5 judge/human scores."
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "cbd9eaf43c35fe9a4ffb55306f54b67e0706bc2b86b61f12eba5a5880e00fcd6",
+    "candidateSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+    "deliverableSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+    "candidateMatchesDeliverable": true,
+    "sidecarSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+    "policy": "none",
+    "externalLinks": "forbid",
+    "adapter": "builtin-md",
+    "hits": 0,
+    "hitRules": [],
+    "failures": [],
+    "scope": {
+      "scanned": "md",
+      "chars": 4189,
+      "citations": 0,
+      "references": 0,
+      "dangling": [],
+      "html": null
+    }
+  },
+  "workBoard": {
+    "revision": 8,
+    "tasks": [
+      {
+        "id": "T-0001",
+        "kind": "write",
+        "role": "producer",
+        "title": "撰写正文草稿",
+        "status": "done",
+        "taskDefId": null,
+        "covers": null,
+        "bySessionId": "e2e-owner-0001"
+      },
+      {
+        "id": "VT-001",
+        "kind": "verify",
+        "role": "verifier",
+        "title": "复习/开卷资料关键结论与覆盖审计",
+        "status": "done",
+        "taskDefId": "critical-audit",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "bySessionId": "e2e-verifier-0001"
+      },
+      {
+        "id": "VT-002",
+        "kind": "verify",
+        "role": "reviewer",
+        "title": "复习/开卷资料质量 rubric 评审",
+        "status": "done",
+        "taskDefId": "rubric-review",
+        "covers": [
+          "rubric"
+        ],
+        "bySessionId": "e2e-reviewer-0001"
+      }
+    ]
+  },
+  "stageChecks": [
+    {
+      "stageId": "intake",
+      "kind": "builtin-intake",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "registered 1 source file(s)",
+      "checks": []
+    },
+    {
+      "stageId": "confirm-requirement",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0001)",
+      "checks": []
+    },
+    {
+      "stageId": "extract",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "提取与需求简报完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "corpus",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "语料、主张与冲突台账完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "claims-sources",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "triangulation",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "conflicts-adjudicated",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "plan",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "计划与 WBS 完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "plan-board",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "confirm-plan",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0002)",
+      "checks": []
+    },
+    {
+      "stageId": "draft",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "草稿与追踪矩阵完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-sections",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "internal-markers-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "forbidden-patterns",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "tasks-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "render",
+      "kind": "render",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "引擎内置渲染候选完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "verify",
+      "kind": "verify",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "独立验证完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "approval",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by e2e-owner-0001 (APR-0003)",
+      "checks": []
+    },
+    {
+      "stageId": "publish",
+      "kind": "builtin-publish",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "published deliverables/review-handbook-20261230-c7d7/deliverable.md (9743 bytes)",
+      "checks": [
+        {
+          "type": "publish-integrity",
+          "ok": true,
+          "detail": "approval subject == current candidate; target absent; dest hash verified"
+        },
+        {
+          "type": "cleanup-check",
+          "ok": true,
+          "detail": "deliverables clean; evidence sealed at final revision; requirement hash matches"
+        }
+      ]
+    }
+  ],
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 12,
+        "gates": 52,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 4974,
+      "sha256": "64d49c85e4eb436797cb87325dc581ffa10750b25da0ecaa11c57dee033970ee",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 8866,
+      "sha256": "ba12096941cd861876f4bfba85cd288ea64d159fca1a0f0d232388694a957e35",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 6029,
+      "sha256": "e5b3aa7caed9a721df9942993a57aaec55fa1794995fda99dbf50d276ff4f20f",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 2338,
+      "sha256": "4b9ae60f46ee02faebe2d0647460d54bfd3da3ca72993e240240caa1bd094da5",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 326,
+      "sha256": "96dfbbc6f87153521ccd3d819b68887408284a0f0f34e262b9a3d6e82cb60293",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 365,
+      "sha256": "ad888f6d5b9d82dd92585578ee6e7b93d9ea4cd0b8d48bfc886e8add736c9af7",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 117385,
+      "sha256": "4d554ffe075376bf2536705fc0ed95d73772a2252977d8966fabfdfbc835ec13",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 14610,
+      "sha256": "d7dc803b86f0200e2f139ed29f6fca1fd8aa8868289accb24db0260a3a1597a1",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 4943,
+      "sha256": "e35a9e785226c1eacaad9c543d5fbc16b0b0dfdf3af8760ae0317912c59f5716",
+      "provenance": "human-attested"
+    },
+    {
+      "path": "board.json",
+      "bytes": 11191,
+      "sha256": "897de3957cdde69b864cee56cea8ffb2c7d357702c01cdb2abb36eb7281aa784",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 2315,
+      "sha256": "c7002d11e4c1a3b52eb7d574999970f5c083f7c6968a0fba732f4ad91cdff5f3",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 2948,
+      "sha256": "9cfafc6482fe72ebd0221a7ce29c711a000b40bb1f5fedb70f4c2e25d54beaab",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 67194,
+      "sha256": "e214895fc6bd37d813dbe4f846678c72ce491341a688d32cf64ff28f5cd6db66",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.md",
+      "bytes": 12054,
+      "sha256": "446803a3b9dca93b41f542598befaf27f5d9c8a8f42da3c685bdf481af0d8fc0",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.html",
+      "bytes": 14880,
+      "sha256": "46bec638c001a5baeb4fd5a1676884022a737df17ed2b3d631612f69d2d7ce4b",
+      "provenance": "engine-verified"
+    }
+  ],
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.md",
+      "path": "deliverables/review-handbook-20261230-c7d7/deliverable.md",
+      "bytes": 9743,
+      "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+      "format": "md"
+    },
+    "completedAt": null
+  },
+  "caseMeta": {
+    "preset": "review-handbook",
+    "workflow": "review-guide",
+    "params": {
+      "mode": "synthesize",
+      "operations": [
+        "understand",
+        "organize",
+        "induce",
+        "refine",
+        "digest",
+        "explain"
+      ],
+      "format": "md"
+    },
+    "fixture": "sources-review",
+    "expectedFormat": "md",
+    "expectedStructure": [
+      "学习目标",
+      "知识地图",
+      "核心概念",
+      "例题讲解",
+      "易错点",
+      "自测题"
+    ],
+    "rubric": {
+      "id": "rubric-review-v1",
+      "dimensions": [
+        "structure",
+        "completeness",
+        "accuracy",
+        "language",
+        "accessibility",
+        "clarity",
+        "lookup"
+      ],
+      "weights": {
+        "structure": 0.15,
+        "completeness": 0.2,
+        "accuracy": 0.2,
+        "language": 0.1,
+        "accessibility": 0.1,
+        "clarity": 0.15,
+        "lookup": 0.1
+      },
+      "weightedThreshold": 3.8
+    }
+  },
+  "wsRunId": "review-handbook-20261230-c7d7"
+}

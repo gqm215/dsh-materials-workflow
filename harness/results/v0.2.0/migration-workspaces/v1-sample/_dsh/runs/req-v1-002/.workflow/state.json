@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/run",
+  "runId": "req-v1-002",
+  "requirementId": "req-v1-002",
+  "workflow": {
+    "id": "materials-refine",
+    "version": "1.0.0",
+    "sha256": "bc38acc86781edeae6c9fcbbbb13756cad749b7fbfb0e5ef25b73d9f328ac0ff"
+  },
+  "preset": {
+    "id": "legacy-v1",
+    "version": "0.1.0",
+    "sha256": null
+  },
+  "hashes": {
+    "definition": "bc38acc86781edeae6c9fcbbbb13756cad749b7fbfb0e5ef25b73d9f328ac0ff",
+    "preset": null,
+    "rubric": null,
+    "requirement": "cef96256b420a8c0e981c0d0729d1698123e05616aad19653c6928b1cd539844",
+    "manifest": "93d63f23df99b3016dc5cf862402addd807f56c202d1c46033760db970729e07",
+    "request": null,
+    "templatesSnapshot": null
+  },
+  "status": "completed",
+  "revision": 1,
+  "createdAt": "2026-12-29T10:00:00.000Z",
+  "updatedAt": "2026-12-30T05:03:10.391Z",
+  "completedAt": "2026-12-29T10:30:00.000Z",
+  "currentStageIndex": 6,
+  "stages": [
+    {
+      "id": "intake",
+      "kind": "builtin-intake",
+      "title": "登记素材",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [
+        {
+          "path": "00_intake/manifest.jsonl"
+        }
+      ],
+      "lastChecks": [],
+      "lastSummary": "registered 1 source file(s)",
+      "lastOutcome": null
+    },
+    {
+      "id": "understand",
+      "kind": "work",
+      "title": "理解",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok",
+      "lastOutcome": null
+    },
+    {
+      "id": "plan",
+      "kind": "work",
+      "title": "计划",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok",
+      "lastOutcome": null
+    },
+    {
+      "id": "draft",
+      "kind": "work",
+      "title": "草稿",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok",
+      "lastOutcome": null
+    },
+    {
+      "id": "approval",
+      "kind": "approval",
+      "title": "审批",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "approved",
+      "lastOutcome": null
+    },
+    {
+      "id": "finalize",
+      "kind": "work",
+      "title": "定稿",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok",
+      "lastOutcome": null
+    }
+  ],
+  "deliverable": null,
+  "approvalRecords": [
+    {
+      "id": "APR-0001",
+      "stageId": "approval",
+      "gate": "final",
+      "confirms": [
+        "final"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": null,
+        "via": "legacy"
+      },
+      "question": "确认？",
+      "rawAnswer": "v1 审批通过",
+      "note": "v1 审批通过",
+      "at": "2026-12-29T10:20:00.000Z",
+      "subjectHash": null,
+      "legacy": true
+    }
+  ],
+  "confirmations": {
+    "requirement": {
+      "status": "pending"
+    },
+    "plan": {
+      "status": "pending"
+    },
+    "final": {
+      "status": "pending"
+    }
+  },
+  "reconfirm": null,
+  "changeRecords": [],
+  "ownerSessionId": null,
+  "ownershipHistory": [],
+  "actors": {
+    "producerSessionIds": [],
+    "verifierSessionIds": []
+  },
+  "budget": {
+    "maxWallMs": 0,
+    "maxSubagents": 0,
+    "startedAt": null,
+    "softExceeded": false
+  },
+  "outcome": {
+    "acceptanceMet": false,
+    "acceptance": {
+      "met": 0,
+      "partial": 0,
+      "unmet": 0
+    },
+    "gaps": 0,
+    "humanApproval": "approved",
+    "evidenceDir": "evidence/req-v1-002",
+    "verifiedAt": "2026-12-30T05:03:10.391Z",
+    "candidateSha256": null,
+    "deliverableSha256": null,
+    "acceptedGapIds": [],
+    "legacy": true
+  },
+  "dataRevisions": {
+    "coverage": 0,
+    "board": 0,
+    "evidence": 0
+  },
+  "startRequest": null,
+  "migratedFrom": {
+    "runId": "REQ-V1-002",
+    "stateSha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da",
+    "requirementSha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19",
+    "definitionSha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8",
+    "legacyPath": "runs/REQ-V1-002",
+    "migratedAt": "2026-12-30T05:03:10.391Z",
+    "v1Status": "completed",
+    "v1Deliverable": {
+      "path": "50_final/score.xlsx",
+      "format": "xlsx",
+      "sha256": "a7f6d20d4a23ea2f50932c4e50b729706b43c66eea5277b17424dfb5ec2c085f"
+    }
+  },
+  "legacy": true,
+  "readOnly": true,
+  "cancelReason": null
+}

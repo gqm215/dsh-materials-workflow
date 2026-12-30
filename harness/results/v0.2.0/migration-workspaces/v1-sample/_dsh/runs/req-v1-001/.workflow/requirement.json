@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/requirement",
+  "id": "req-v1-001",
+  "title": "旧版需求",
+  "mode": "faithful",
+  "operations": [
+    "understand",
+    "organize",
+    "digest"
+  ],
+  "deliverable": {
+    "format": "md",
+    "file": "deliverable.md",
+    "structure": [
+      "要点"
+    ],
+    "minChars": 100,
+    "minBytes": 64,
+    "citationPolicy": "none"
+  },
+  "sources": {
+    "dirs": [
+      "sources"
+    ]
+  },
+  "acceptance": [],
+  "audience": "",
+  "language": "zh-CN",
+  "depth": "standard",
+  "granularity": "standard",
+  "rules": {
+    "forbiddenPatterns": [
+      "BEGIN SYSTEM PROMPT"
+    ]
+  },
+  "migrated": true,
+  "legacy": {
+    "fromRunId": "REQ-V1-001",
+    "sourceRequirementId": "REQ-V1-001",
+    "sourceRequirementSha256": "515815f6b22a5226e026f68ef6e6fbf29a52da31fc85c0a882a87670dc036939",
+    "note": "v0.1 迁移归档需求；不可用于启动新 run（acceptance 为空、无 provenance）"
+  },
+  "provenance": {
+    "legacy": "v0.1-migrated"
+  },
+  "revision": 1,
+  "createdAt": "2026-12-30T05:03:10.391Z",
+  "updatedAt": "2026-12-30T05:03:10.391Z"
+}

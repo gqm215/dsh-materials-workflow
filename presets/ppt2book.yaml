@@ -1,0 +1,73 @@
+schemaVersion: 2
+kind: materials-workflow/preset
+id: ppt2book
+version: 0.2.0
+title: PPT→教材
+description: >-
+  PPT/讲义 → 原汁原味教材：faithful 模式，默认 LaTeX PDF（--format md 走内置 Markdown 退路，不需 xelatex）。
+  结构默认按幻灯片大纲自动生成（slide-outline，--structure 可显式覆盖）；图片默认 imageMode=original；
+  citationPolicy none、externalLinks forbid。
+workflow: faithful-reconstruct
+commands:
+  - ppt2book
+modes: [faithful]
+formats: [pdf, md]
+defaults:
+  mode: faithful
+  operations: [understand, organize, refine]
+  deliverable:
+    format: pdf
+    structure: []
+    structureSource: slide-outline
+    minChars: 3000
+    minBytes: 4096
+    citationPolicy: none
+  sources:
+    dirs: [sources]
+  acceptance:
+    - 教材章节与幻灯片结构一一对应，每张幻灯片有归属或列入缺口
+    - 原文内容忠实重建，无源外事实、无内部标记与引用痕迹
+    - 图片全部按 imageMode 放置并与原幻灯片对应，原图保留对照
+    - 成稿满足最小长度/字节要求，PDF 文本层可读
+  audience: ""
+  language: zh-CN
+  depth: standard
+  granularity: detailed
+parameters:
+  depth:
+    type: enum
+    values: [overview, standard, deep]
+    default: standard
+    description: 讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）
+  granularity:
+    type: enum
+    values: [brief, standard, detailed]
+    default: detailed
+    description: 展开细度（brief 要点式 / standard 小节+段落+例子 / detailed 逐条展开、对照表、完整例题/自测）
+  imageMode:
+    type: enum
+    values: [original, redraw]
+    default: original
+    description: 图片策略（original 使用并保留原图 / redraw 转绘并保留原图对照，需可用提供方，默认关）
+template:
+  name: ppt2book
+rubric: rubric-textbook-v1
+rubricOverrides:
+  weights:
+    structure: 0.20
+    completeness: 0.15
+    accuracy: 0.20
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.10
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    structure: 幻灯结构对应：章节顺序与幻灯片顺序一致，每张幻灯片有归属
+    completeness: 图文对应：每张图片恰好放置一次且与原幻灯片对应
+    accuracy: 原文忠实：忠实重建原文、公式、表格与图注，无源外事实
+externalLinks: forbid

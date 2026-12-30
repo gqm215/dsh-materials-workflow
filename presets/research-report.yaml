@@ -1,0 +1,66 @@
+schemaVersion: 2
+kind: materials-workflow/preset
+id: research-report
+version: 0.2.0
+title: 调研/尽调报告
+description: >-
+  跨源综合的调研/尽调报告：执行摘要、背景与范围、调研方法、发现与分析、风险与不确定性、结论与建议、参考文献。
+  默认 synthesize（也允许 expand：外部补充须带 URL + accessedAt）；默认 docx（docx/pdf 走 Office，预检要求 office present）。
+workflow: general-refine
+commands:
+  - research-report
+modes: [synthesize, expand]
+formats: [md, docx, pdf, html]
+defaults:
+  mode: synthesize
+  operations: [understand, organize, induce, digest, explain, refine]
+  deliverable:
+    format: docx
+    structure: [执行摘要, 背景与范围, 调研方法, 发现与分析, 风险与不确定性, 结论与建议, 参考文献]
+    minChars: 4000
+    minBytes: 4096
+    citationPolicy: references
+  sources:
+    dirs: [sources]
+  acceptance:
+    - 执行摘要给出核心发现、结论与关键建议
+    - 调研方法、范围与来源边界清晰，发现可追溯至来源锚点
+    - 关键结论均有来源依据，跨源归纳至少 2 个独立来源
+    - 风险、不确定性与来源缺口明确披露
+    - 结论与建议回应验收标准，引用编号与参考文献一致
+  audience: ""
+  language: zh-CN
+  depth: deep
+  granularity: detailed
+parameters:
+  depth:
+    type: enum
+    values: [overview, standard, deep]
+    default: deep
+    description: 讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）
+  granularity:
+    type: enum
+    values: [brief, standard, detailed]
+    default: detailed
+    description: 展开细度（brief 要点式 / standard 小节+段落+例子 / detailed 逐条展开、对照表、完整例题/自测）
+template:
+  name: research-report
+rubric: rubric-research-v1
+rubricOverrides:
+  weights:
+    structure: 0.15
+    completeness: 0.15
+    accuracy: 0.20
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.15
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    accuracy: 关键事实有依据，无与来源矛盾或把推断写成事实
+    completeness: 覆盖全部来源与验收标准，无关键缺口未披露
+externalLinks: forbid

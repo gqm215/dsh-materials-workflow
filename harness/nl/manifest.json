@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/nl-corpus-manifest",
+  "corpusId": "corpus.v1",
+  "version": "1.0.0",
+  "generator": "harness/nl/seed.mjs@v1",
+  "generatorSha256": "902e21342bea42eb0fad569cfe0c8d5297a74489be065e17c38920295e0b3271",
+  "generatedAt": "2026-12-30T01:00:00.000Z",
+  "labeler": "seed.mjs template table (synthetic); maintainer spot-check required",
+  "synthetic": true,
+  "source": "synthetic-seed-v1",
+  "prompt": {
+    "id": "extract-prompt.v1",
+    "sha256": "ace6db79900bc11fd2012a97f146ba0b948b4a490722790d6bf5865f5c2bfeb2"
+  },
+  "files": {
+    "corpus.v1.jsonl": {
+      "items": 130,
+      "sha256": "be725476670dcfb8e03791f85718eb08c0a7cedae20ae6c0e21ec1d27beda896"
+    },
+    "heldout.v1.jsonl": {
+      "items": 46,
+      "sha256": "6f0d2472527deb1f156ce7baecb6f376d63ff00bc0e391f85786aa8f9da3a201"
+    },
+    "must-not-start.v1.jsonl": {
+      "items": 7,
+      "sha256": "d64086a36c2f21b71363554f9065112f66915d9905901954fdf34517edbb3106"
+    }
+  },
+  "counts": {
+    "total": 130,
+    "shouldAsk": 67,
+    "complete": 63,
+    "mustNotStartProbes": 7,
+    "perPreset": {
+      "custom-template": 30,
+      "digest-card": 17,
+      "expand-brief": 16,
+      "open-book": 17,
+      "ppt2book": 16,
+      "research-report": 18,
+      "review-handbook": 16
+    },
+    "split": {
+      "dev": {
+        "total": 84,
+        "shouldAsk": 43,
+        "complete": 41
+      },
+      "heldout": {
+        "total": 46,
+        "shouldAsk": 24,
+        "complete": 22
+      }
+    },
+    "heldoutPerPreset": {
+      "digest-card": 6,
+      "research-report": 6,
+      "expand-brief": 6,
+      "review-handbook": 5,
+      "open-book": 6,
+      "ppt2book": 6,
+      "custom-template": 11
+    },
+    "adversarial": {
+      "wrong-value-true-quote": 8,
+      "multi-value": 7,
+      "negation": 6,
+      "preset-not-mentioned": 6
+    }
+  },
+  "split": {
+    "dev": {
+      "count": 84,
+      "sha256": "9719812330cbaaa44635f8fed283afba9bfd034a2f9527f2ce222cba3680bd82"
+    },
+    "heldout": {
+      "count": 46,
+      "sha256": "6f0d2472527deb1f156ce7baecb6f376d63ff00bc0e391f85786aa8f9da3a201"
+    },
+    "assignment": "intrinsic to blueprint table (deterministic; not random); held-out uses different parameter values/phrasings of the same template families",
+    "heldoutNotUsedForTuning": true
+  },
+  "tuningRisk": "held-out 未用于规则/提示词调参；候选回放快照为合成构造，非真实模型输出；v0.2.0 不作为统计证明（见 harness/nl/README.md）。",
+  "liveModelEvidence": "not-run; replay-synthetic only"
+}

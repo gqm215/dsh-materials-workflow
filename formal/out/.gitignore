@@ -1,0 +1,3 @@
+# Generated TLC output (logs + summary.json) is never committed.
+*
+!.gitignore

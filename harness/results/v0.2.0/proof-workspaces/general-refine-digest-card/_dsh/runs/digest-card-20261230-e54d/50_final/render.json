@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/render-record",
+  "runId": "digest-card-20261230-e54d",
+  "adapter": "builtin-md",
+  "source": {
+    "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62"
+  },
+  "template": {
+    "name": "digest-card",
+    "path": ".workflow/templates/digest-card.md",
+    "sha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52",
+    "source": null,
+    "sourcePath": null
+  },
+  "candidate": {
+    "path": "50_final/candidate/deliverable.md",
+    "bytes": 2263,
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+  },
+  "sidecar": {
+    "path": "50_final/deliverable.txt",
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "source": "candidate-text"
+  },
+  "finalMap": {
+    "path": "50_final/final-map.json",
+    "sha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+    "writer": "engine"
+  },
+  "tool": {
+    "name": "builtin-md",
+    "version": "0.2.0"
+  },
+  "startedAt": "2026-12-30T06:31:45.328Z",
+  "finishedAt": "2026-12-30T06:31:45.392Z"
+}

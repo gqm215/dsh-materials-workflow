@@ -1,0 +1,24 @@
+schemaVersion: 2
+kind: materials-workflow/rubric
+id: rubric-standard-v1
+version: 1.0.0
+title: 通用质量 rubric（standard）
+description: base-v1 + custom-template overrides；通用 7 维评分，minDim 3、加权 ≥3.8、blocking 0。
+extends: base-v1
+overrides:
+  weights:
+    structure: 0.15
+    completeness: 0.15
+    accuracy: 0.20
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.15
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    structure: 章节顺序与层次清晰，符合预设/自定义模板结构，无跳级或重复
+    lookup: 目录/标题可检索，便于定位核心内容

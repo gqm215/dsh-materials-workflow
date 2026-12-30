@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/proof-pack",
+  "reqId": "req-v1-001",
+  "runId": "req-v1-001",
+  "status": "legacy",
+  "generatedAt": "2026-12-30T05:03:10.391Z",
+  "generatedFromRevision": 1,
+  "dataRevisions": {
+    "coverage": 0,
+    "board": 0
+  },
+  "workflow": {
+    "id": "materials-refine",
+    "version": "1.0.0",
+    "sha256": "8713f74806f95c12b04f5a1479ba6d4120065382267b09809223c685d6ff05bd",
+    "scope": null,
+    "path": null
+  },
+  "preset": {
+    "id": "legacy-v1",
+    "version": "0.1.0",
+    "sha256": null
+  },
+  "rubric": null,
+  "requirementSha256": "d8c9fb424bcd6b676b34916a7c53bb8c6d2d469032aba6c901c214a02332dbd9",
+  "sourcesManifestSha256": "93d63f23df99b3016dc5cf862402addd807f56c202d1c46033760db970729e07",
+  "deliverable": {
+    "path": "deliverables/req-v1-001/deliverable.md",
+    "file": "deliverable.md",
+    "bytes": 77,
+    "sha256": "99c0d46555c2427dc016a485fce0628e5a0da2135b808625dbb95c54acc89911",
+    "format": "md"
+  },
+  "candidate": null,
+  "humanApproval": "approved",
+  "acceptance": {
+    "met": 0,
+    "partial": 0,
+    "unmet": 0,
+    "metAll": false
+  },
+  "gaps": {
+    "open": 0,
+    "accepted": 0,
+    "resolved": 0
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 496,
+      "sha256": "414e0d636e91f509ddbae94a0b00622a1dd9c03e3e380a80f53299200537cb79",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 412,
+      "sha256": "4c5e258487c2a8473ea39c36559a9bd0a1709fbfc134139129b8f0bd4b9a23d9",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 415,
+      "sha256": "97d3548d5d2f89eceb8a56a5113b976b58a44d42a09085e7b5533e7778177538",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 868,
+      "sha256": "5c5dd170708bc7e7211a4a74c4d4045c22d564a9f394afc5c5f952e2e244694f",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 275,
+      "sha256": "e081ec1de34f755a62d402751317362898cd44a3de1d4f1b6a75d820f0c9ac79",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 284,
+      "sha256": "1c5f52a79a8ae64752ce815d0130da77ca5a2385c49b277e7d5241d78c6c631b",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 1338,
+      "sha256": "96ef5e03923394be3ef7697b65930bcaf58a7e2e6a64ac1668d9f10cd1cb1930",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 473,
+      "sha256": "6e4e11e7eb96d5793918a2a49aabc1c359babbd62fd0c35a3a868f6dbd8caf30",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 979,
+      "sha256": "a8c9e5145e0131873959cf1bce866784a36af3b6d26e9afe7b7d79379b5a5515",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "board.json",
+      "bytes": 286,
+      "sha256": "b3e882e94a0faed8f99a86105d18ec811c9d6799762b8d6ebc5fcadf359d9817",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 391,
+      "sha256": "a2b91f9b7c534f958cdf36cf6c7a40611551b25f2b8987f91ba40288665522d8",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 1140,
+      "sha256": "63467700528fb16d7811a557835aacad006a417e34bc7f88b02d3ac59ac3fc2f",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 310,
+      "sha256": "968c2ddcf1c44671eb6237dbaa13936d81396af17812e45b4427db8022335656",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "report.md",
+      "bytes": 2609,
+      "sha256": "cd0c6978fa6ea8b1071462a08937170fa99ddb1247ca8b707d0dd693ef1cc1d5",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "report.html",
+      "bytes": 3812,
+      "sha256": "9d0ad4fe1e4590daed1e5f0b6d4950dab7b2242cebc4c0e9f9a42f29ac71ac11",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "legacy/state.v1.json",
+      "bytes": 2647,
+      "sha256": "d57bb091bba5b0d9baaae936547b7381bd15f26232ccfb69484927c3e552e330",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    },
+    {
+      "path": "legacy/requirement.v1.json",
+      "bytes": 477,
+      "sha256": "515815f6b22a5226e026f68ef6e6fbf29a52da31fc85c0a882a87670dc036939",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    },
+    {
+      "path": "legacy/definition.v1.json",
+      "bytes": 760,
+      "sha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    },
+    {
+      "path": "legacy/VERIFICATION.json",
+      "bytes": 266,
+      "sha256": "170a2e0ff4e21578a5265f184b854b0fc1b923d0bfd7fb7337c60eec4e95217c",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    },
+    {
+      "path": "legacy/VERIFY.md",
+      "bytes": 85,
+      "sha256": "50bfb7b60e5f306a80529b9525d625005b446590d3ffd36795ce6ed7d3cf68ff",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    }
+  ],
+  "tool": {
+    "name": "dsh-materials-workflow",
+    "version": "0.2.0"
+  },
+  "dsh": {
+    "version": null
+  },
+  "node": "v24.16.0",
+  "sealedAt": "2026-12-30T05:03:10.391Z",
+  "legacy": {
+    "sourceRunId": "REQ-V1-001",
+    "legacyPath": "runs/REQ-V1-001",
+    "warning": "v0.1 迁移归档：未经 v0.2 独立验证，无覆盖账本/RTM/claims 校验；仅为历史记录",
+    "migratedAt": "2026-12-30T05:03:10.391Z",
+    "sourceStateSha256": "d57bb091bba5b0d9baaae936547b7381bd15f26232ccfb69484927c3e552e330",
+    "sourceRequirementSha256": "515815f6b22a5226e026f68ef6e6fbf29a52da31fc85c0a882a87670dc036939",
+    "unsupported": [],
+    "files": [
+      {
+        "path": "legacy/state.v1.json",
+        "bytes": 2647,
+        "sha256": "d57bb091bba5b0d9baaae936547b7381bd15f26232ccfb69484927c3e552e330"
+      },
+      {
+        "path": "legacy/requirement.v1.json",
+        "bytes": 477,
+        "sha256": "515815f6b22a5226e026f68ef6e6fbf29a52da31fc85c0a882a87670dc036939"
+      },
+      {
+        "path": "legacy/definition.v1.json",
+        "bytes": 760,
+        "sha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8"
+      },
+      {
+        "path": "legacy/VERIFICATION.json",
+        "bytes": 266,
+        "sha256": "170a2e0ff4e21578a5265f184b854b0fc1b923d0bfd7fb7337c60eec4e95217c"
+      },
+      {
+        "path": "legacy/VERIFY.md",
+        "bytes": 85,
+        "sha256": "50bfb7b60e5f306a80529b9525d625005b446590d3ffd36795ce6ed7d3cf68ff"
+      }
+    ],
+    "notPerformed": [
+      "coverage",
+      "rtm",
+      "claims-sources",
+      "conflicts-adjudicated",
+      "clean-deliverable",
+      "independent-verification",
+      "rubric",
+      "tla"
+    ]
+  },
+  "migration": {
+    "sourceRunId": "REQ-V1-001",
+    "targetId": "req-v1-001",
+    "migratedAt": "2026-12-30T05:03:10.391Z",
+    "toolVersion": "0.2.0"
+  }
+}

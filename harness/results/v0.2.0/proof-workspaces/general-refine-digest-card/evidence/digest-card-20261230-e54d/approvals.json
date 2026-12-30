@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/approvals",
+  "runId": "digest-card-20261230-e54d",
+  "humanApproval": "none",
+  "records": [
+    {
+      "id": "APR-0001",
+      "stageId": "confirm-requirement",
+      "gate": "requirement",
+      "confirms": [
+        "requirement"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": "e2e-owner-0001",
+        "via": "test-double"
+      },
+      "question": "请确认需求单的字段、来源、默认值、验收标准与预检告警是否正确？确认后进入提取与整理。",
+      "rawAnswer": "批准并继续",
+      "optionId": "approve",
+      "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）",
+      "at": "2026-12-30T06:31:41.711Z",
+      "subjectHash": "15a4ce480d2da5f2bcbd7176b77117cdc0799c9fc46c2a00f5922e302da84998",
+      "subjects": {
+        "requirement": "45e0a1cf9585d69c22eefff94918318fd362cd9d5dac9f824a5b685919f3fdd4"
+      }
+    },
+    {
+      "id": "APR-0002",
+      "stageId": "confirm-plan",
+      "gate": "plan",
+      "confirms": [
+        "plan"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": "e2e-owner-0001",
+        "via": "test-double"
+      },
+      "question": "请确认执行计划（章节结构、来源映射、WBS 任务、验证安排与缺口策略）是否可行？驳回将回到计划阶段重做。",
+      "rawAnswer": "批准并继续",
+      "optionId": "approve",
+      "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）",
+      "at": "2026-12-30T06:31:43.552Z",
+      "subjectHash": "851d722a3f5fcbd90275399741488d6bf285217f0ab8e514dd69c571b3502415",
+      "subjects": {
+        "plan": "e127ddeafa3fa6e9f44553b7f07717a102eebc3f84b1b694a8e59f20121732b1",
+        "boardScopeHash": "0361266910cfb01e6b6e8550a5bdce7476f52ee7da55193c5e90e3f3bbe3bdf3",
+        "boardTaskCount": 1,
+        "gapStrategyHash": "66b2b94f26e7eac444d1a0e35a65d4d6a46d6a7fe6db694cc3d9609808da8373",
+        "budgetHash": "5b36fd8b5e2289453859ebefabfb5626bac84b5ff4e2117f79e1f5c8927d864e",
+        "verificationPlanHash": "668e58c68e6599b4efa364abaca17a15405248b4078ced8db31a1c59123f7d64"
+      }
+    },
+    {
+      "id": "APR-0003",
+      "stageId": "approval",
+      "gate": "final",
+      "confirms": [
+        "final"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": "e2e-owner-0001",
+        "via": "test-double"
+      },
+      "question": "请确认最终交付物、独立验证结论、未达成验收与缺口披露、clean 结果后再批准发布。驳回将回到草稿阶段并重新验证。",
+      "rawAnswer": "批准并继续",
+      "optionId": "approve",
+      "note": "harness proof crash test-double；askHuman 未声明 via（按 test-double 记，不计为人工批准）",
+      "at": "2026-12-30T06:32:38.810Z",
+      "subjectHash": "567a7898968fe671dbaad06601ae0e2ac8658f2a669a8a14ac2821aa6a10afb8",
+      "subjects": {
+        "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "deliverableFile": "deliverable.md",
+        "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "traceabilityFinalSha256": "fea55c79aa920f7148f6b87df4c41d373f55c590a94a979c6bab1b64e7a976e9",
+        "finalMapSha256": "2cdd0cd07d235862f80ebdac29e4ecd9557bbea4f959971ab527a23555003805",
+        "verificationReportSha256": "32d90fdd42d7218ce0446d736ad013a5c5aa3a2361eb7b57796673b65ac0c490",
+        "gapsDigest": "4a68cc9284385af9717fb44860f54c80fa3c61c98ff06c94a0d614d2b5c2f204",
+        "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0",
+        "cleanOk": true,
+        "vtDigest": "67704fc478d315064872eb6d373ff7ef2e025f1dd0ac4c64f52b2d6074633ab0",
+        "vtCount": 2
+      }
+    }
+  ],
+  "confirmations": {
+    "requirement": {
+      "status": "confirmed",
+      "approvalId": "APR-0001",
+      "at": "2026-12-30T06:31:41.711Z",
+      "subjectHash": "15a4ce480d2da5f2bcbd7176b77117cdc0799c9fc46c2a00f5922e302da84998"
+    },
+    "plan": {
+      "status": "confirmed",
+      "approvalId": "APR-0002",
+      "at": "2026-12-30T06:31:43.552Z",
+      "subjectHash": "851d722a3f5fcbd90275399741488d6bf285217f0ab8e514dd69c571b3502415"
+    },
+    "final": {
+      "status": "confirmed",
+      "approvalId": "APR-0003",
+      "at": "2026-12-30T06:32:38.810Z",
+      "subjectHash": "567a7898968fe671dbaad06601ae0e2ac8658f2a669a8a14ac2821aa6a10afb8"
+    }
+  },
+  "ownershipHistory": [
+    {
+      "sessionId": "e2e-owner-0001",
+      "at": "2026-12-30T06:31:38.485Z",
+      "via": "start"
+    }
+  ],
+  "provenance": {
+    "userQuestionsRecords": "human-attested",
+    "policyRecords": "workflow-declared",
+    "testDoubleRecords": "test-double (不得作为人工批准)"
+  }
+}

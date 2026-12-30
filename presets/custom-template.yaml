@@ -1,0 +1,64 @@
+schemaVersion: 2
+kind: materials-workflow/preset
+id: custom-template
+version: 0.2.0
+title: 通用自定义模板
+description: >-
+  通用资料整理（/general-refine 默认预设）：结构由 --structure 指定，可套用自定义模板。
+  mode / operations / structure / acceptance 均无默认值，须由 flag、权威回答或已接地 NL 给出；
+  format 默认 md、sources 默认 [sources] 由预设提供。
+workflow: general-refine
+modes: [faithful, synthesize, expand]
+formats: [md, docx, html]
+defaults:
+  deliverable:
+    format: md
+    minChars: 800
+    minBytes: 512
+    citationPolicy: references
+  sources:
+    dirs: [sources]
+  audience: ""
+  language: zh-CN
+  depth: standard
+  granularity: standard
+parameters:
+  depth:
+    type: enum
+    values: [overview, standard, deep]
+    default: standard
+    description: 讲解深度（overview 结论与关键理由 / standard 概念+理由+例子 / deep 原理、推导、边界、反例、易错点）
+  granularity:
+    type: enum
+    values: [brief, standard, detailed]
+    default: standard
+    description: 展开细度（brief 要点式 / standard 小节+段落+例子 / detailed 逐条展开、对照表、完整例题/自测）
+  citationPolicy:
+    type: enum
+    values: [references, none]
+    default: references
+    target: deliverable.citationPolicy
+    description: 引用策略（references 允许引用/参考文献 / none 成稿不得残留锚点与来源记号）
+  externalLinks:
+    type: enum
+    values: [forbid, allow]
+    default: forbid
+    description: 正文外部链接策略（forbid 禁止正文 URL / allow 允许普通 http(s) 链接且不得与引用混用）
+template:
+  name: general-refine
+rubric: rubric-standard-v1
+rubricOverrides:
+  weights:
+    structure: 0.15
+    completeness: 0.15
+    accuracy: 0.20
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.15
+  thresholds:
+    minDimension: 3
+    weightedAverage: 3.8
+    blockingFindings: 0
+    requireAllDimensions: true
+externalLinks: forbid

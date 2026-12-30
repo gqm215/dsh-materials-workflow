@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "materials-refine",
+  "version": "1.0.0",
+  "title": "v0.1 资料整理",
+  "stages": [
+    {
+      "id": "intake",
+      "kind": "builtin-intake",
+      "title": "登记素材"
+    },
+    {
+      "id": "understand",
+      "kind": "work",
+      "title": "理解"
+    },
+    {
+      "id": "plan",
+      "kind": "work",
+      "title": "计划"
+    },
+    {
+      "id": "draft",
+      "kind": "work",
+      "title": "草稿"
+    },
+    {
+      "id": "approval",
+      "kind": "approval",
+      "title": "审批",
+      "gate": "final",
+      "policy": "human",
+      "confirms": [
+        "final"
+      ],
+      "question": "确认？"
+    },
+    {
+      "id": "finalize",
+      "kind": "work",
+      "title": "定稿"
+    }
+  ]
+}

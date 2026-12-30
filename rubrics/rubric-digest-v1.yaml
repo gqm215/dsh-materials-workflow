@@ -1,0 +1,24 @@
+schemaVersion: 2
+kind: materials-workflow/rubric
+id: rubric-digest-v1
+version: 1.0.0
+title: 严格摘要卡质量 rubric（digest-card）
+description: base-v1 + digest-card overrides；accuracy 加重到 0.25，加权阈值 4.0。
+extends: base-v1
+overrides:
+  weights:
+    structure: 0.15
+    completeness: 0.15
+    accuracy: 0.25
+    language: 0.10
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.10
+  thresholds:
+    minDimension: 3
+    weightedAverage: 4.0
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    accuracy: 摘要只压缩不新增事实；关键结论必须有来源依据，模型推断须标注
+    structure: 核心结论/关键要点/依据与来源/适用边界与待确认四段齐全

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/static-audit",
+  "generatedAt": "2026-12-30T05:35:31.212Z",
+  "scope": "runtime package surface only: index.js, cordis.patch.yml, bin/**, src/**",
+  "allPass": true,
+  "checks": {
+    "noNewServiceOrPort": {
+      "pass": true,
+      "hits": []
+    },
+    "noTelemetry": {
+      "pass": true,
+      "hits": []
+    },
+    "noUi": {
+      "pass": true,
+      "uiFiles": []
+    },
+    "noUserLevelSkills": {
+      "pass": true,
+      "hits": []
+    },
+    "yesDoesNotSkipGates": {
+      "pass": true,
+      "yesReferences": [
+        "cordis.patch.yml:23",
+        "cordis.patch.yml:25",
+        "src/dsh/args.js:16",
+        "src/dsh/commands.js:17",
+        "src/dsh/commands.js:18",
+        "src/dsh/commands.js:90",
+        "src/dsh/commands.js:182",
+        "src/dsh/commands.js:192",
+        "src/dsh/commands.js:213",
+        "src/dsh/commands.js:214",
+        "src/dsh/commands.js:219",
+        "src/dsh/commands.js:298"
+      ],
+      "approvalGateReferences": [
+        "src/errors.js:77",
+        "src/errors.js:205",
+        "src/evidence/build.js:143",
+        "src/evidence/build.js:147",
+        "src/gates/builtin/publish.js:29",
+        "src/gates/catalog.js:99",
+        "src/migrate/v1.js:269",
+        "src/run/publish.js:130"
+      ],
+      "note": "--yes only decides start vs preview (intake/commands); approval stages are enforced by the state machine (materials_approve only)."
+    },
+    "builtinIdsReserved": {
+      "pass": true,
+      "missing": []
+    },
+    "humanApprovalAssumptionDocumented": {
+      "pass": true,
+      "hits": [
+        "README.md:6",
+        "README.md:16",
+        "README.md:136",
+        "README.md:189",
+        "README.md:265",
+        "README.md:266",
+        "SECURITY.md:29",
+        "SECURITY.md:39",
+        "docs/DETAIL.md:9",
+        "docs/DETAIL.md:134",
+        "docs/DETAIL.md:191",
+        "docs/DETAIL.zh.md:3"
+      ]
+    },
+    "cutItemsNotRestored": {
+      "pass": true,
+      "cancelHits": [],
+      "note": "C-05: no run cancel/reopen; v0.2 states are active/completed/cancelled(legacy only)."
+    },
+    "staticAuditPerformed": {
+      "pass": true,
+      "runtimeFilesAudited": 122,
+      "generatedAt": "2026-12-30T05:35:31.201Z"
+    }
+  },
+  "note": "Machine-generated boundary audit evidence for G13; an independent reviewer must review and sign records/g13.json. No signing is fabricated here."
+}

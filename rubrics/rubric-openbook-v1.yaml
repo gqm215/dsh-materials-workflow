@@ -1,0 +1,28 @@
+schemaVersion: 2
+kind: materials-workflow/rubric
+id: rubric-openbook-v1
+version: 1.0.0
+title: 开卷资料质量 rubric（open-book）
+description: base-v1 + open-book overrides；lookup 0.20、clarity 0.15、accuracy 0.20，minDim 3（lookup 不得 <3）、加权 ≥4.0、blocking 0。
+extends: base-v1
+overrides:
+  weights:
+    structure: 0.12
+    completeness: 0.15
+    accuracy: 0.20
+    language: 0.08
+    accessibility: 0.10
+    clarity: 0.15
+    lookup: 0.20
+  thresholds:
+    minDimension: 3
+    weightedAverage: 4.0
+    blockingFindings: 0
+    requireAllDimensions: true
+  notes:
+    structure: 严格按 toc 目录组织（开卷使用说明与检索策略/知识地图与目录/核心概念与公式速查/分题型答题模板/典型例题与解析/易错点与辨析/开卷自测与答案）
+    completeness: 面面俱到又重点突出：覆盖全部来源、questionTypes 每类 ≥1 模板与 ≥1 例题、验收标准
+    accuracy: 公式、例题答案与自测解析准确，与来源一致；示例须标注且可复核
+    clarity: 条分缕析：分层讲解、答题模板步骤化、好找又好学
+    lookup: 开卷资料核心：目录/速查可快速定位全部核心概念与公式（权重 0.20，不得低于 3 分）
+    language: 术语统一、表述严谨，适合考场快速阅读

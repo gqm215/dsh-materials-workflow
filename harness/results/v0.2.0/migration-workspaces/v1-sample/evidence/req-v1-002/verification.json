@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/verification",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "tasks": [],
+  "keyClaims": [],
+  "acceptance": [],
+  "findings": [],
+  "rubric": null,
+  "independence": {
+    "producerSessionIds": [],
+    "verifierSessionIds": [],
+    "disjoint": true,
+    "note": "v0.1 无独立验证；非 v0.2 验证"
+  },
+  "modelInheritance": "configured-not-verified",
+  "note": "v0.1 迁移归档：未经 v0.2 独立验证。"
+}

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/proof-pack",
+  "reqId": "digest-card-20261230-e54d",
+  "runId": "digest-card-20261230-e54d",
+  "status": "complete",
+  "generatedAt": "2026-12-30T06:32:43.547Z",
+  "generatedFromRevision": 10,
+  "dataRevisions": {
+    "coverage": 2,
+    "board": 8
+  },
+  "workflow": {
+    "id": "general-refine",
+    "version": "0.2.0",
+    "sha256": "a8364a3ea60f4cfcae273e59e541e41290e92c4cb20005f8b44f2dc85b5511cd",
+    "scope": null,
+    "path": null
+  },
+  "preset": {
+    "id": "digest-card",
+    "version": "0.2.0",
+    "sha256": "a2f66f29a73806e52cdc76ff18f2212b84c8e0f749db1775ff012f9adc3c5088"
+  },
+  "rubric": {
+    "id": "rubric-digest-v1",
+    "version": "1.0.0",
+    "sha256": "3f9a8d62996427aa47c8605e26f9b343f97f7a361ba97db70b4ade45ed542c9e"
+  },
+  "requirementSha256": "45e0a1cf9585d69c22eefff94918318fd362cd9d5dac9f824a5b685919f3fdd4",
+  "sourcesManifestSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+  "deliverable": {
+    "path": "deliverables/digest-card-20261230-e54d/deliverable.md",
+    "file": "deliverable.md",
+    "bytes": 2263,
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "format": "md"
+  },
+  "candidate": {
+    "file": "deliverable.md",
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0",
+    "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "policy": "references",
+    "externalLinks": "forbid",
+    "adapter": "builtin-md"
+  },
+  "humanApproval": "none",
+  "acceptance": {
+    "met": 8,
+    "partial": 0,
+    "unmet": 0,
+    "metAll": true
+  },
+  "gaps": {
+    "open": 0,
+    "accepted": 0,
+    "resolved": 0
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 3911,
+      "sha256": "6624bcdfc1980b79846d684e0582c42c5d8d139ce6f99c95564e36e10584baf5",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 4317,
+      "sha256": "198a7b1140e0c669a67f8a2db57dfc142eea92a96467fd0f3c7d591cf0b82348",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 2656,
+      "sha256": "3828757a3de977df284b3069f4069e904fddfc91f90b427466c266e51235013f",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 2303,
+      "sha256": "86a5a8b2a51452f0ce274e9c756e78a6323e297f2726db028de320cf073b3b03",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 322,
+      "sha256": "f49523d796654177126e2b10515853afca7249903e8e1c186b532666935e2916",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 361,
+      "sha256": "8b9483cf4c4631f6bf1ba759a5ea0b1c8223aaa88c65ce7f06e43f8cf9f1ba52",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 113885,
+      "sha256": "ceeeb4de44981673bcf163e9a5332c52c6be9bf9e4d27cf1d441a4014e17d07b",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 11485,
+      "sha256": "df1524ff9fded5eaa5851ee01643b704b40bbe341159f89843822cf668856bff",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 4942,
+      "sha256": "98afe3b6b30df9e2012884ac85f4594b3337a85f696c48319b6a5acce996f660",
+      "provenance": "human-attested"
+    },
+    {
+      "path": "board.json",
+      "bytes": 11454,
+      "sha256": "db08a3c1864356fb31d7b4bb885b1c073daf0962f514d2f4401512d33fa72a54",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 2311,
+      "sha256": "04080fe77e99e9a3808d5d58a84975bc0a370519728dba9c4c30127326367a19",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 2951,
+      "sha256": "3843aa0742319edc6f66a551e87330047907969f0981f9002225883ab2be0604",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 58451,
+      "sha256": "4c64ba30923b92a86a60c435da3daa30ce73d12c0b4bdf47272ee81eeab02705",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.md",
+      "bytes": 11645,
+      "sha256": "04031839b6589977c5fd5373fc4c26bb1dfe46dc86b0452ea4798dd1f65295c1",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.html",
+      "bytes": 14258,
+      "sha256": "e6fd8b6ea3e8936b93fd2e0df520e313dd65216a8fa7b2c3c7c35adecd3fcd85",
+      "provenance": "engine-verified"
+    }
+  ],
+  "tool": {
+    "name": "dsh-materials-workflow",
+    "version": "0.2.0"
+  },
+  "dsh": {
+    "version": null
+  },
+  "node": "v24.16.0",
+  "sealedAt": "2026-12-30T06:32:43.547Z",
+  "provenance": {
+    "requirement-trace.json": "model-attested",
+    "coverage.json": "model-attested",
+    "claims.json": "model-attested",
+    "sources.json": "engine-verified",
+    "conflicts.json": "model-attested",
+    "gaps.json": "model-attested",
+    "checks.json": "engine-verified",
+    "verification.json": "model-attested",
+    "approvals.json": "human-attested",
+    "board.json": "engine-verified",
+    "commands.json": "engine-verified",
+    "artifacts.json": "engine-verified",
+    "reproductions.json": "engine-verified"
+  }
+}

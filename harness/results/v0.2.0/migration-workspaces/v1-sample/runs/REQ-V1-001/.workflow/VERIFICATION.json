@@ -1,0 +1,13 @@
+{
+  "schema": "materials-workflow/verification@1",
+  "runId": "REQ-V1-001",
+  "status": "completed",
+  "approvals": [
+    {
+      "stageId": "approval",
+      "decision": "approve",
+      "note": "v1 审批通过",
+      "at": "2026-12-29T10:20:00.000Z"
+    }
+  ]
+}

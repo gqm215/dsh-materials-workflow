@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "description": "Expected TLC outcomes for formal/StageMachine.tla and formal/ConcurrentCommit.tla (docs/specs/v0.2.md section 7.6, ADR-0008, and src/lock.js BL-2 takeover-claim/stale-observation protocol). scripts/formal.mjs and release-gate read this file. A negative control is only accepted when TLC exits non-zero AND its log names a violated invariant from the expected list.",
+  "positive": [
+    {
+      "id": "StageMachine",
+      "tla": "StageMachine.tla",
+      "cfg": "StageMachine.cfg",
+      "outcome": "pass",
+      "covers": ["TLA-01", "TLA-02", "TLA-03", "TLA-06", "TLA-07"]
+    },
+    {
+      "id": "ConcurrentCommit",
+      "tla": "ConcurrentCommit.tla",
+      "cfg": "ConcurrentCommit.cfg",
+      "outcome": "pass",
+      "covers": ["TLA-04", "TLA-05"],
+      "notes": "Phase 1 includes the BL-2 takeover claim (single claimHolder), under-claim re-read of the current owner (TakeoverCommit) and stale-observation abandonment, never-auto-broken stale claims, and observable lease loss; 3 writers make the stale-observation window reachable."
+    }
+  ],
+  "negative": [
+    {
+      "id": "neg-skip-gate",
+      "tla": "StageMachine.tla",
+      "cfg": "neg/neg-skip-gate.cfg",
+      "bug": "skip-gate",
+      "tlaId": "TLA-02",
+      "outcome": "fail",
+      "invariants": ["TLA02_GateBeforeAdvance", "TLA02_DoneWorkStagesPassedGate"],
+      "rationale": "Submit drops the gate check and advances a work/render/verify stage without its deterministic gate having passed."
+    },
+    {
+      "id": "neg-no-cas",
+      "tla": "ConcurrentCommit.tla",
+      "cfg": "neg/neg-no-cas.cfg",
+      "bug": "no-cas",
+      "tlaId": "TLA-04",
+      "outcome": "fail",
+      "invariants": ["TLA04_AtMostOneCommitPerRevision", "TLA04_NoDoubleAdvance"],
+      "rationale": "Commit drops the revision condition and writes the stale-snapshot newState; two commits from the same base revision become effective (lost update / double advance)."
+    },
+    {
+      "id": "neg-ttl-breaks-live",
+      "tla": "ConcurrentCommit.tla",
+      "cfg": "neg/neg-ttl-breaks-live.cfg",
+      "bug": "ttl-breaks-live",
+      "tlaId": "TLA-04",
+      "outcome": "fail",
+      "invariants": ["TLA04_LockMutualExclusion", "TLA04_InCSOwnsLock", "TLA04_InCSAliveValid"],
+      "rationale": "Old unsafe takeover restored: a waiter acts on its (possibly stale) dead-owner observation and blindly renames/steals the CURRENT lock directory without holding the takeover claim and without re-reading the current owner under the claim. It can move a new, live holder N's lock (or a half-written one); N stays in its critical section and the unsafe waiter also enters it, so two writers are in the critical section at once. This is the BL-2 stale-observation TOCTOU sequence."
+    }
+  ]
+}

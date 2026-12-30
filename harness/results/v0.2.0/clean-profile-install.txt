@@ -1,0 +1,66 @@
+Clean-profile install / composition evidence (isolated DSH_HOME, no user desktop profile touched)
+===============================================================================================
+Date: 2026-12-30 (Asia/Shanghai)
+Runtime: DeepSeek Harness desktop app's bundled `@deepseek-ai/dsh` CLI 0.4.0-rc.2
+         (app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js, run with ELECTRON_RUN_AS_NODE=1)
+DSH_HOME: D:\AI_Lab\dsh\agents\tmp-dsh-home (temporary isolated home, not user ~/.dsh)
+
+1) Create a clean custom profile from the shipped headless template
+   $env:DSH_HOME = <isolated temp home>
+   dsh --profile mw-smoke --from-default-profile headless --dump-config
+   -> profile created at <DSH_HOME>/profiles/mw-smoke with default package.json:
+      {
+        "name": "dsh-profile-mw-smoke",
+        "private": true,
+        "dependencies": {},
+        "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-headless"] } }
+      }
+
+2) Install this bundle into the clean profile through the official plugin CLI
+   dsh plugin --profile mw-smoke add "link:D:/AI_Lab/dsh/plugins/dsh-materials-workflow"
+   Output:
+      dependencies:
+      + dsh-materials-workflow link:D:/AI_Lab/dsh/plugins/dsh-materials-workflow
+      Already up to date
+      Done in 854ms using pnpm v11.24.0
+   Resulting profile package.json (excerpt):
+      "dependencies": { "dsh-materials-workflow": "link:D:/AI_Lab/dsh/plugins/dsh-materials-workflow" },
+      "dsh": { "profile": { "bundles": [
+        "@deepseek-ai/dsh-base", "@deepseek-ai/dsh-headless", "dsh-materials-workflow"
+      ] } }
+
+3) Compose the installed profile (dump-config, exit 0) and inspect the bundle rows
+   dsh --profile mw-smoke --dump-config
+   Output includes:
+      # == dsh-materials-workflow
+      - id: materials-workflow
+        name: dsh-materials-workflow
+      - id: preset-materials
+        name: '@deepseek-ai/dsh-agent-preset'
+        config:
+          id: materials
+          name: 资料工坊
+          description: 资料工坊：按需求把收集来的资料整理成成稿——冻结来源、阶段闸门、独立验证、人工审批与可复核证据。
+          order: 20
+          ...
+      ... tool-subagent:
+          modelSelection: false
+          modelDiscovery: false
+
+4) Scope / what this DOES and DOES NOT prove
+   - PROVEN: a clean profile created from the shipped template can install the
+     bundle through `dsh plugin add`, the profile bundle list is updated, and the
+     composed config contains the host plugin + 资料工坊 preset + unified-model
+     subagent setting.
+   - NOT PROVEN (G9 remains pending): booting the clean profile with real
+     credentials / a live model, live slash-command registration/refresh (A1),
+     real followup wake (A2), real subagent tool-call identity (A3),
+     interactive userQuestions approval/reject (A5), real session-log authority
+     (A8), Office tool surface present probe (A9), A10 topology probe, or a real
+     Desktop click-through. No human approval was performed or simulated here.
+   - The installed runtime used for this probe is DSH 0.4.0-rc.2; package.json
+     declares engines.dsh ^0.4.0-rc.1 and the spec baseline is rc.1. Clean-profile
+     interactive smoke on the exact rc.1 build remains part of G9.
+
+Existing adapter static/local probe evidence: harness/results/v0.2.0/probe-dsh.txt
+(confirmed-static=8, passed-local=2, failed=0; real Desktop E2E pending).

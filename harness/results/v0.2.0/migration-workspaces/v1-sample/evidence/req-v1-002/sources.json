@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/sources",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "manifest": [
+    {
+      "id": "S001",
+      "path": "sources/lecture-1.md",
+      "bytes": 50,
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "ext": "md",
+      "kind": "md",
+      "registeredAt": "2026-12-29T10:00:00.000Z"
+    }
+  ],
+  "extraction": [],
+  "authority": null,
+  "skipped": [],
+  "hashes": {
+    "manifest": "93d63f23df99b3016dc5cf862402addd807f56c202d1c46033760db970729e07",
+    "requirement": "cef96256b420a8c0e981c0d0729d1698123e05616aad19653c6928b1cd539844"
+  },
+  "note": "v0.1 迁移归档：manifest 原样保留；extraction index 未迁移。",
+  "provenance": {
+    "hashesAndIndex": "engine-verified (v1 manifest hash copied)",
+    "skillExtractionTools": "not-applicable (legacy)"
+  }
+}

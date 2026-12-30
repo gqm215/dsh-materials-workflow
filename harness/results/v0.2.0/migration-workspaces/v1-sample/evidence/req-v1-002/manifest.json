@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/proof-pack",
+  "reqId": "req-v1-002",
+  "runId": "req-v1-002",
+  "status": "legacy",
+  "generatedAt": "2026-12-30T05:03:10.391Z",
+  "generatedFromRevision": 1,
+  "dataRevisions": {
+    "coverage": 0,
+    "board": 0
+  },
+  "workflow": {
+    "id": "materials-refine",
+    "version": "1.0.0",
+    "sha256": "bc38acc86781edeae6c9fcbbbb13756cad749b7fbfb0e5ef25b73d9f328ac0ff",
+    "scope": null,
+    "path": null
+  },
+  "preset": {
+    "id": "legacy-v1",
+    "version": "0.1.0",
+    "sha256": null
+  },
+  "rubric": null,
+  "requirementSha256": "cef96256b420a8c0e981c0d0729d1698123e05616aad19653c6928b1cd539844",
+  "sourcesManifestSha256": "93d63f23df99b3016dc5cf862402addd807f56c202d1c46033760db970729e07",
+  "deliverable": null,
+  "candidate": null,
+  "humanApproval": "approved",
+  "acceptance": {
+    "met": 0,
+    "partial": 0,
+    "unmet": 0,
+    "metAll": false
+  },
+  "gaps": {
+    "open": 0,
+    "accepted": 0,
+    "resolved": 0
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 496,
+      "sha256": "f366ada0fc585db7dbc4bdb0dda60fffa2199fb66a281c9d8ccdb896439cf559",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 412,
+      "sha256": "332366331d9060c00feb5b666bc5ca9494041acdcaf94bc912a9c7247350261b",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 415,
+      "sha256": "d7d91e80cb7abc10a28c84082369baab7676741d957d1bb4a4005a54cd78780c",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 868,
+      "sha256": "7e3b92ba19b5321059e03f17b1f9611f09be8ce594ee389747f8ff14ca539f13",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 275,
+      "sha256": "0287a37a35dfb8600be4f333f850baf50545c0562d578a5d6d93bb3a612934f7",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 284,
+      "sha256": "2500e5d5a613ad17d6b87f56cabc18b0610386ea94d1c698fad92993b928fefd",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 1338,
+      "sha256": "c111bcf1202f68d0c6d12bf95724853051f24aebb2138af4f1099f9e43bab8a6",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 473,
+      "sha256": "97a46997bd45e7663f53be6fe2d6e4275ea26a6974794384c4fe3746fc36c52e",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 979,
+      "sha256": "3f497098ee0aea153a0b1b13736eccdad28c47fc21434613e7f82822ef9205fa",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "board.json",
+      "bytes": 286,
+      "sha256": "334e4e86c430e7fa0c51aa13ac962e0f3dec90fcfffed9ad427a8aa1aebe824f",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 391,
+      "sha256": "581e9ef24392b20fd1581fd1657389e789573b4ce07cac5746fa9fbc889377b7",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 937,
+      "sha256": "d884191f18fa39bd288132c6a6b434f150065da9ab486f31b1d7cb2f9c50fd46",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 310,
+      "sha256": "15d21a8044ac11a2da47fd606b0a530cd3a4fd8bc3d1913c4d45a82ac302ddb6",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "report.md",
+      "bytes": 2506,
+      "sha256": "b1f9b627137fcb0b7588a6c0bf175f3e7d66e0d49898f4cb30c371bd0eaa5b23",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "report.html",
+      "bytes": 3674,
+      "sha256": "b0cbd8a8bf26f42303dbaedcc731bc8d996569da4068bcff4d3327f9e25a2a86",
+      "provenance": "legacy-archive"
+    },
+    {
+      "path": "legacy/state.v1.json",
+      "bytes": 2645,
+      "sha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    },
+    {
+      "path": "legacy/requirement.v1.json",
+      "bytes": 475,
+      "sha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    },
+    {
+      "path": "legacy/definition.v1.json",
+      "bytes": 760,
+      "sha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8",
+      "provenance": "legacy-archive (byte-for-byte v0.1 copy)"
+    }
+  ],
+  "tool": {
+    "name": "dsh-materials-workflow",
+    "version": "0.2.0"
+  },
+  "dsh": {
+    "version": null
+  },
+  "node": "v24.16.0",
+  "sealedAt": "2026-12-30T05:03:10.391Z",
+  "legacy": {
+    "sourceRunId": "REQ-V1-002",
+    "legacyPath": "runs/REQ-V1-002",
+    "warning": "v0.1 迁移归档：未经 v0.2 独立验证，无覆盖账本/RTM/claims 校验；仅为历史记录",
+    "migratedAt": "2026-12-30T05:03:10.391Z",
+    "sourceStateSha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da",
+    "sourceRequirementSha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19",
+    "unsupported": [
+      {
+        "code": "DELIVERABLE_FORMAT_UNSUPPORTED",
+        "detail": "v1 交付物格式 xlsx 不受 v0.2 支持（支持 md/docx/pptx/pdf/html）；仅归档不发布"
+      }
+    ],
+    "files": [
+      {
+        "path": "legacy/state.v1.json",
+        "bytes": 2645,
+        "sha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da"
+      },
+      {
+        "path": "legacy/requirement.v1.json",
+        "bytes": 475,
+        "sha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19"
+      },
+      {
+        "path": "legacy/definition.v1.json",
+        "bytes": 760,
+        "sha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8"
+      }
+    ],
+    "notPerformed": [
+      "coverage",
+      "rtm",
+      "claims-sources",
+      "conflicts-adjudicated",
+      "clean-deliverable",
+      "independent-verification",
+      "rubric",
+      "tla"
+    ]
+  },
+  "migration": {
+    "sourceRunId": "REQ-V1-002",
+    "targetId": "req-v1-002",
+    "migratedAt": "2026-12-30T05:03:10.391Z",
+    "toolVersion": "0.2.0"
+  }
+}

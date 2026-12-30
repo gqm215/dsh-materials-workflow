@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-cases",
+  "casesId": "cases.v1",
+  "version": "0.2.0",
+  "note": "固定质量评测用例（规格 §10.4）：≥8 例，覆盖 7 预设 + open-book 变体 + faithful 教材（ppt2book）。权重/阈值复制自 presets/*.yaml 的 rubricOverrides（tests/unit/harn-04 会对照定义校验）。评的是实际交付物 + 证明摘要，不是参考文本；产物归档到 harness/quality/artifacts/v0.2.0/<case>/ 或由评测运行器重新生成并记录 commit/模型/提示词。",
+  "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+  "negativeControls": {
+    "boilerplate": {
+      "caseId": "neg-boilerplate",
+      "artifact": "neg/boilerplate/artifact.md",
+      "manifest": "neg/boilerplate/manifest.json",
+      "rule": "通用套话/模板空壳必须不通过 rubric（加权 <3.0 或 pass=false）；由模型评审按同一 judge-prompt 打分并记录在 result.negControls.boilerplate。"
+    }
+  },
+  "cases": [
+    {
+      "id": "q-01-digest-faithful-md",
+      "preset": "digest-card",
+      "workflow": "general-refine",
+      "title": "严格摘要卡（faithful / md）",
+      "params": { "mode": "faithful", "operations": ["understand", "organize", "induce", "digest"], "format": "md" },
+      "fixture": "sources-md-tiny",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["核心结论", "关键要点", "依据与来源", "适用边界与待确认"],
+      "rubric": {
+        "id": "rubric-digest-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.15, "completeness": 0.15, "accuracy": 0.25, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.10 },
+        "weightedThreshold": 4.0
+      },
+      "notes": "摘要只压缩不新增事实；关键结论必须有来源依据。"
+    },
+    {
+      "id": "q-02-digest-synthesize-html",
+      "preset": "digest-card",
+      "workflow": "general-refine",
+      "title": "严格摘要卡（synthesize / html 变体）",
+      "params": { "mode": "synthesize", "operations": ["understand", "organize", "induce", "digest"], "format": "html" },
+      "fixture": "sources-md-tiny",
+      "sources": ["sources"],
+      "expectedFormat": "html",
+      "expectedStructure": ["核心结论", "关键要点", "依据与来源", "适用边界与待确认"],
+      "rubric": {
+        "id": "rubric-digest-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.15, "completeness": 0.15, "accuracy": 0.25, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.10 },
+        "weightedThreshold": 4.0
+      },
+      "notes": "synthesize 模式：跨源归纳至少 2 个来源；html 单文件、离线、无脚本。"
+    },
+    {
+      "id": "q-03-research-synthesize-md",
+      "preset": "research-report",
+      "workflow": "general-refine",
+      "title": "调研/尽调报告（synthesize / md）",
+      "params": { "mode": "synthesize", "operations": ["understand", "organize", "induce", "refine", "digest", "explain"], "format": "md" },
+      "fixture": "sources-research",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["执行摘要", "背景与范围", "调研方法", "发现与分析", "风险与不确定性", "结论与建议", "参考文献"],
+      "rubric": {
+        "id": "rubric-research-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.15, "completeness": 0.15, "accuracy": 0.20, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.15 },
+        "weightedThreshold": 3.8
+      },
+      "notes": "质量用例以 md 归档（research-report 的 docx 真实 Office 路径由 G6 E2E 单独覆盖，不在此处替代）。"
+    },
+    {
+      "id": "q-04-expand-brief-expand-md",
+      "preset": "expand-brief",
+      "workflow": "general-refine",
+      "title": "拓展简报（expand / md）",
+      "params": { "mode": "expand", "operations": ["understand", "organize", "expand", "digest", "explain"], "format": "md" },
+      "fixture": "sources-expand",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["主题概览", "核心概念", "拓展知识", "应用与案例", "前沿与争议", "延伸阅读"],
+      "rubric": {
+        "id": "rubric-expand-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.12, "completeness": 0.15, "accuracy": 0.22, "language": 0.10, "accessibility": 0.13, "clarity": 0.13, "lookup": 0.15 },
+        "weightedThreshold": 3.8
+      },
+      "notes": "「外部补充」必须带 URL + accessedAt；不得把外部资料伪装成来源事实。"
+    },
+    {
+      "id": "q-05-custom-template-faithful-md",
+      "preset": "custom-template",
+      "workflow": "general-refine",
+      "title": "通用自定义模板（faithful / md）",
+      "params": {
+        "mode": "faithful",
+        "operations": ["understand", "organize"],
+        "format": "md",
+        "structure": ["第一部分 概述", "第二部分 分析", "第三部分 结论"],
+        "acceptance": ["覆盖核心结论", "结论有来源依据"]
+      },
+      "fixture": "sources-md-tiny",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["第一部分 概述", "第二部分 分析", "第三部分 结论"],
+      "rubric": {
+        "id": "rubric-standard-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.15, "completeness": 0.15, "accuracy": 0.20, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.15 },
+        "weightedThreshold": 3.8
+      },
+      "notes": "结构/验收来自用例参数（custom-template 关键字段无默认）。"
+    },
+    {
+      "id": "q-06-review-handbook-synthesize-md",
+      "preset": "review-handbook",
+      "workflow": "review-guide",
+      "title": "复习手册/讲解（synthesize / md）",
+      "params": { "mode": "synthesize", "operations": ["understand", "organize", "induce", "refine", "digest", "explain"], "format": "md" },
+      "fixture": "sources-review",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["学习目标", "知识地图", "核心概念", "例题讲解", "易错点", "自测题"],
+      "rubric": {
+        "id": "rubric-review-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.15, "completeness": 0.20, "accuracy": 0.20, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.10 },
+        "weightedThreshold": 3.8
+      },
+      "notes": "citationPolicy none；成稿无内部标记与引用痕迹。"
+    },
+    {
+      "id": "q-07-open-book-default-html",
+      "preset": "open-book",
+      "workflow": "review-guide",
+      "title": "开卷资料（默认 html / 全题型）",
+      "params": {
+        "mode": "synthesize",
+        "operations": ["understand", "organize", "induce", "refine", "digest", "explain"],
+        "format": "html",
+        "questionTypes": ["choice", "fill", "judge", "short-answer"],
+        "toc": ["开卷使用说明与检索策略", "知识地图与目录", "核心概念与公式速查", "分题型答题模板", "典型例题与解析", "易错点与辨析", "开卷自测与答案"],
+        "workDir": "_dsh"
+      },
+      "fixture": "sources-openbook",
+      "sources": ["sources"],
+      "expectedFormat": "html",
+      "expectedStructure": ["开卷使用说明与检索策略", "知识地图与目录", "核心概念与公式速查", "分题型答题模板", "典型例题与解析", "易错点与辨析", "开卷自测与答案"],
+      "rubric": {
+        "id": "rubric-openbook-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.12, "completeness": 0.15, "accuracy": 0.20, "language": 0.08, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.20 },
+        "weightedThreshold": 4.0
+      },
+      "notes": "open-book 默认 html：单文件、离线、无外链/脚本；lookup 权重 0.20。"
+    },
+    {
+      "id": "q-08-open-book-variant-html",
+      "preset": "open-book",
+      "workflow": "review-guide",
+      "title": "开卷资料（open-book 变体：questionTypes/toc 参数不同）",
+      "params": {
+        "mode": "synthesize",
+        "operations": ["understand", "organize", "induce", "refine", "digest", "explain"],
+        "format": "html",
+        "questionTypes": ["choice", "judge"],
+        "toc": ["知识地图与目录", "分题型答题模板", "典型例题与解析", "开卷自测与答案"],
+        "workDir": "_dsh"
+      },
+      "fixture": "sources-openbook",
+      "sources": ["sources"],
+      "expectedFormat": "html",
+      "expectedStructure": ["知识地图与目录", "分题型答题模板", "典型例题与解析", "开卷自测与答案"],
+      "rubric": {
+        "id": "rubric-openbook-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.12, "completeness": 0.15, "accuracy": 0.20, "language": 0.08, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.20 },
+        "weightedThreshold": 4.0
+      },
+      "notes": "两次不同 questionTypes/toc 参数必须实际生效：本变体只含 choice/judge 与 4 章目录，验收与评分按此范围评审，不得沿用默认模板蒙混。"
+    },
+    {
+      "id": "q-09-ppt2book-faithful-md",
+      "preset": "ppt2book",
+      "workflow": "faithful-reconstruct",
+      "title": "faithful 教材（PPT→教材 / md 退路）",
+      "params": { "mode": "faithful", "operations": ["understand", "organize", "refine"], "format": "md", "imageMode": "original" },
+      "fixture": "sources-pptx",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["第 1 章 课程导论", "第 2 章 核心方法", "第 3 章 实践与总结"],
+      "rubric": {
+        "id": "rubric-textbook-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.20, "completeness": 0.15, "accuracy": 0.20, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.10 },
+        "weightedThreshold": 3.8
+      },
+      "notes": "faithful 教材：章节与 3 张幻灯片一一对应，每图有归属；质量用例用 --format md（PDF/LaTeX 真实路径由 G6 E2E 覆盖）。"
+    },
+    {
+      "id": "q-10-research-expand-md",
+      "preset": "research-report",
+      "workflow": "general-refine",
+      "title": "调研报告（expand / md，外部补充须带 URL+日期）",
+      "params": { "mode": "expand", "operations": ["understand", "organize", "induce", "refine", "expand", "digest", "explain"], "format": "md" },
+      "fixture": "sources-research",
+      "sources": ["sources"],
+      "expectedFormat": "md",
+      "expectedStructure": ["执行摘要", "背景与范围", "调研方法", "发现与分析", "风险与不确定性", "结论与建议", "参考文献"],
+      "rubric": {
+        "id": "rubric-research-v1",
+        "dimensions": ["structure", "completeness", "accuracy", "language", "accessibility", "clarity", "lookup"],
+        "weights": { "structure": 0.15, "completeness": 0.15, "accuracy": 0.20, "language": 0.10, "accessibility": 0.10, "clarity": 0.15, "lookup": 0.15 },
+        "weightedThreshold": 3.8
+      },
+      "notes": "expand 模式：外部补充必须带 URL 与 accessedAt；不足 2 独立来源的跨源归纳不得冒充。"
+    }
+  ]
+}

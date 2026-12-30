@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/commands",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "preflight": null,
+  "validators": [],
+  "render": [],
+  "extraction": [],
+  "note": "v0.1 迁移归档：未记录 v0.2 工具/命令证据。",
+  "provenance": {
+    "argvExitCodeHashes": "not-applicable (legacy)",
+    "validatorScopeAndVerdict": "not-applicable (legacy)"
+  }
+}

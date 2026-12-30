@@ -1,0 +1,1899 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/reproductions",
+  "runId": "digest-card-20261230-e54d",
+  "mode": "shallow",
+  "note": "浅校验（shallow）：未重跑任何 claim/gate/外部校验器，也不重新执行验证结论；复跑条目仅为可复跑对象索引。深复跑（deep replay）是独立入口，当前未在此执行/未由本证明包声称。",
+  "entries": [
+    {
+      "kind": "gate",
+      "id": "VG-extract-01",
+      "name": "VG-extract-01",
+      "gateId": "VG-extract-01",
+      "stageId": "extract",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-02",
+      "name": "VG-extract-02",
+      "gateId": "VG-extract-02",
+      "stageId": "extract",
+      "type": "extraction-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-03",
+      "name": "VG-extract-03",
+      "gateId": "VG-extract-03",
+      "stageId": "extract",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-04",
+      "name": "VG-extract-04",
+      "gateId": "VG-extract-04",
+      "stageId": "extract",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-05",
+      "name": "VG-extract-05",
+      "gateId": "VG-extract-05",
+      "stageId": "extract",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-01",
+      "name": "VG-corpus-01",
+      "gateId": "VG-corpus-01",
+      "stageId": "corpus",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-02",
+      "name": "VG-corpus-02",
+      "gateId": "VG-corpus-02",
+      "stageId": "corpus",
+      "type": "claims-sources",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-03",
+      "name": "VG-corpus-03",
+      "gateId": "VG-corpus-03",
+      "stageId": "corpus",
+      "type": "triangulation",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-04",
+      "name": "VG-corpus-04",
+      "gateId": "VG-corpus-04",
+      "stageId": "corpus",
+      "type": "conflicts-adjudicated",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-05",
+      "name": "VG-corpus-05",
+      "gateId": "VG-corpus-05",
+      "stageId": "corpus",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-06",
+      "name": "VG-corpus-06",
+      "gateId": "VG-corpus-06",
+      "stageId": "corpus",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-07",
+      "name": "VG-corpus-07",
+      "gateId": "VG-corpus-07",
+      "stageId": "corpus",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-01",
+      "name": "VG-plan-01",
+      "gateId": "VG-plan-01",
+      "stageId": "plan",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-02",
+      "name": "VG-plan-02",
+      "gateId": "VG-plan-02",
+      "stageId": "plan",
+      "type": "plan-board",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-03",
+      "name": "VG-plan-03",
+      "gateId": "VG-plan-03",
+      "stageId": "plan",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-04",
+      "name": "VG-plan-04",
+      "gateId": "VG-plan-04",
+      "stageId": "plan",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-05",
+      "name": "VG-plan-05",
+      "gateId": "VG-plan-05",
+      "stageId": "plan",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-01",
+      "name": "VG-draft-01",
+      "gateId": "VG-draft-01",
+      "stageId": "draft",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-02",
+      "name": "VG-draft-02",
+      "gateId": "VG-draft-02",
+      "stageId": "draft",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-03",
+      "name": "VG-draft-03",
+      "gateId": "VG-draft-03",
+      "stageId": "draft",
+      "type": "required-sections",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-04",
+      "name": "VG-draft-04",
+      "gateId": "VG-draft-04",
+      "stageId": "draft",
+      "type": "internal-markers-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-05",
+      "name": "VG-draft-05",
+      "gateId": "VG-draft-05",
+      "stageId": "draft",
+      "type": "forbidden-patterns",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-06",
+      "name": "VG-draft-06",
+      "gateId": "VG-draft-06",
+      "stageId": "draft",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-07",
+      "name": "VG-draft-07",
+      "gateId": "VG-draft-07",
+      "stageId": "draft",
+      "type": "traceability-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-08",
+      "name": "VG-draft-08",
+      "gateId": "VG-draft-08",
+      "stageId": "draft",
+      "type": "tasks-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-09",
+      "name": "VG-draft-09",
+      "gateId": "VG-draft-09",
+      "stageId": "draft",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-10",
+      "name": "VG-draft-10",
+      "gateId": "VG-draft-10",
+      "stageId": "draft",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-11",
+      "name": "VG-draft-11",
+      "gateId": "VG-draft-11",
+      "stageId": "draft",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-01",
+      "name": "VG-render-01",
+      "gateId": "VG-render-01",
+      "stageId": "render",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-02",
+      "name": "VG-render-02",
+      "gateId": "VG-render-02",
+      "stageId": "render",
+      "type": "render-record-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-03",
+      "name": "VG-render-03",
+      "gateId": "VG-render-03",
+      "stageId": "render",
+      "type": "final-map-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-04",
+      "name": "VG-render-04",
+      "gateId": "VG-render-04",
+      "stageId": "render",
+      "type": "key-claim-locations",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-05",
+      "name": "VG-render-05",
+      "gateId": "VG-render-05",
+      "stageId": "render",
+      "type": "clean-deliverable",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-06",
+      "name": "VG-render-06",
+      "gateId": "VG-render-06",
+      "stageId": "render",
+      "type": "citation-policy",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-07",
+      "name": "VG-render-07",
+      "gateId": "VG-render-07",
+      "stageId": "render",
+      "type": "traceability-final",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-08",
+      "name": "VG-render-08",
+      "gateId": "VG-render-08",
+      "stageId": "render",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-09",
+      "name": "VG-render-09",
+      "gateId": "VG-render-09",
+      "stageId": "render",
+      "type": "render-record-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-10",
+      "name": "VG-render-10",
+      "gateId": "VG-render-10",
+      "stageId": "render",
+      "type": "final-map-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-11",
+      "name": "VG-render-11",
+      "gateId": "VG-render-11",
+      "stageId": "render",
+      "type": "key-claim-locations",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-12",
+      "name": "VG-render-12",
+      "gateId": "VG-render-12",
+      "stageId": "render",
+      "type": "clean-deliverable",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-13",
+      "name": "VG-render-13",
+      "gateId": "VG-render-13",
+      "stageId": "render",
+      "type": "citation-policy",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-14",
+      "name": "VG-render-14",
+      "gateId": "VG-render-14",
+      "stageId": "render",
+      "type": "traceability-final",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-15",
+      "name": "VG-render-15",
+      "gateId": "VG-render-15",
+      "stageId": "render",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-16",
+      "name": "VG-render-16",
+      "gateId": "VG-render-16",
+      "stageId": "render",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-01",
+      "name": "VG-verify-01",
+      "gateId": "VG-verify-01",
+      "stageId": "verify",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-02",
+      "name": "VG-verify-02",
+      "gateId": "VG-verify-02",
+      "stageId": "verify",
+      "type": "verification-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-03",
+      "name": "VG-verify-03",
+      "gateId": "VG-verify-03",
+      "stageId": "verify",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-04",
+      "name": "VG-verify-04",
+      "gateId": "VG-verify-04",
+      "stageId": "verify",
+      "type": "verification-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-05",
+      "name": "VG-verify-05",
+      "gateId": "VG-verify-05",
+      "stageId": "verify",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-06",
+      "name": "VG-verify-06",
+      "gateId": "VG-verify-06",
+      "stageId": "verify",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-publish-01",
+      "name": "VG-publish-01",
+      "gateId": "VG-publish-01",
+      "stageId": "publish",
+      "type": "publish-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-publish-02",
+      "name": "VG-publish-02",
+      "gateId": "VG-publish-02",
+      "stageId": "publish",
+      "type": "cleanup-check",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C001",
+      "name": "claim:C001",
+      "claimId": "C001",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L3-L3"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C002",
+      "name": "claim:C002",
+      "claimId": "C002",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L7-L7"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C003",
+      "name": "claim:C003",
+      "claimId": "C003",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L11-L11"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C004",
+      "name": "claim:C004",
+      "claimId": "C004",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L15-L15"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    }
+  ],
+  "rows": [
+    {
+      "kind": "gate",
+      "id": "VG-extract-01",
+      "name": "VG-extract-01",
+      "gateId": "VG-extract-01",
+      "stageId": "extract",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-02",
+      "name": "VG-extract-02",
+      "gateId": "VG-extract-02",
+      "stageId": "extract",
+      "type": "extraction-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-03",
+      "name": "VG-extract-03",
+      "gateId": "VG-extract-03",
+      "stageId": "extract",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-04",
+      "name": "VG-extract-04",
+      "gateId": "VG-extract-04",
+      "stageId": "extract",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-05",
+      "name": "VG-extract-05",
+      "gateId": "VG-extract-05",
+      "stageId": "extract",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-01",
+      "name": "VG-corpus-01",
+      "gateId": "VG-corpus-01",
+      "stageId": "corpus",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-02",
+      "name": "VG-corpus-02",
+      "gateId": "VG-corpus-02",
+      "stageId": "corpus",
+      "type": "claims-sources",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-03",
+      "name": "VG-corpus-03",
+      "gateId": "VG-corpus-03",
+      "stageId": "corpus",
+      "type": "triangulation",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-04",
+      "name": "VG-corpus-04",
+      "gateId": "VG-corpus-04",
+      "stageId": "corpus",
+      "type": "conflicts-adjudicated",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-05",
+      "name": "VG-corpus-05",
+      "gateId": "VG-corpus-05",
+      "stageId": "corpus",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-06",
+      "name": "VG-corpus-06",
+      "gateId": "VG-corpus-06",
+      "stageId": "corpus",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-07",
+      "name": "VG-corpus-07",
+      "gateId": "VG-corpus-07",
+      "stageId": "corpus",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-01",
+      "name": "VG-plan-01",
+      "gateId": "VG-plan-01",
+      "stageId": "plan",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-02",
+      "name": "VG-plan-02",
+      "gateId": "VG-plan-02",
+      "stageId": "plan",
+      "type": "plan-board",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-03",
+      "name": "VG-plan-03",
+      "gateId": "VG-plan-03",
+      "stageId": "plan",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-04",
+      "name": "VG-plan-04",
+      "gateId": "VG-plan-04",
+      "stageId": "plan",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-05",
+      "name": "VG-plan-05",
+      "gateId": "VG-plan-05",
+      "stageId": "plan",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-01",
+      "name": "VG-draft-01",
+      "gateId": "VG-draft-01",
+      "stageId": "draft",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-02",
+      "name": "VG-draft-02",
+      "gateId": "VG-draft-02",
+      "stageId": "draft",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-03",
+      "name": "VG-draft-03",
+      "gateId": "VG-draft-03",
+      "stageId": "draft",
+      "type": "required-sections",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-04",
+      "name": "VG-draft-04",
+      "gateId": "VG-draft-04",
+      "stageId": "draft",
+      "type": "internal-markers-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-05",
+      "name": "VG-draft-05",
+      "gateId": "VG-draft-05",
+      "stageId": "draft",
+      "type": "forbidden-patterns",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-06",
+      "name": "VG-draft-06",
+      "gateId": "VG-draft-06",
+      "stageId": "draft",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-07",
+      "name": "VG-draft-07",
+      "gateId": "VG-draft-07",
+      "stageId": "draft",
+      "type": "traceability-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-08",
+      "name": "VG-draft-08",
+      "gateId": "VG-draft-08",
+      "stageId": "draft",
+      "type": "tasks-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-09",
+      "name": "VG-draft-09",
+      "gateId": "VG-draft-09",
+      "stageId": "draft",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-10",
+      "name": "VG-draft-10",
+      "gateId": "VG-draft-10",
+      "stageId": "draft",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-11",
+      "name": "VG-draft-11",
+      "gateId": "VG-draft-11",
+      "stageId": "draft",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-01",
+      "name": "VG-render-01",
+      "gateId": "VG-render-01",
+      "stageId": "render",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-02",
+      "name": "VG-render-02",
+      "gateId": "VG-render-02",
+      "stageId": "render",
+      "type": "render-record-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-03",
+      "name": "VG-render-03",
+      "gateId": "VG-render-03",
+      "stageId": "render",
+      "type": "final-map-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-04",
+      "name": "VG-render-04",
+      "gateId": "VG-render-04",
+      "stageId": "render",
+      "type": "key-claim-locations",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-05",
+      "name": "VG-render-05",
+      "gateId": "VG-render-05",
+      "stageId": "render",
+      "type": "clean-deliverable",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-06",
+      "name": "VG-render-06",
+      "gateId": "VG-render-06",
+      "stageId": "render",
+      "type": "citation-policy",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-07",
+      "name": "VG-render-07",
+      "gateId": "VG-render-07",
+      "stageId": "render",
+      "type": "traceability-final",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-08",
+      "name": "VG-render-08",
+      "gateId": "VG-render-08",
+      "stageId": "render",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-09",
+      "name": "VG-render-09",
+      "gateId": "VG-render-09",
+      "stageId": "render",
+      "type": "render-record-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-10",
+      "name": "VG-render-10",
+      "gateId": "VG-render-10",
+      "stageId": "render",
+      "type": "final-map-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-11",
+      "name": "VG-render-11",
+      "gateId": "VG-render-11",
+      "stageId": "render",
+      "type": "key-claim-locations",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-12",
+      "name": "VG-render-12",
+      "gateId": "VG-render-12",
+      "stageId": "render",
+      "type": "clean-deliverable",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-13",
+      "name": "VG-render-13",
+      "gateId": "VG-render-13",
+      "stageId": "render",
+      "type": "citation-policy",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-14",
+      "name": "VG-render-14",
+      "gateId": "VG-render-14",
+      "stageId": "render",
+      "type": "traceability-final",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-15",
+      "name": "VG-render-15",
+      "gateId": "VG-render-15",
+      "stageId": "render",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-16",
+      "name": "VG-render-16",
+      "gateId": "VG-render-16",
+      "stageId": "render",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-01",
+      "name": "VG-verify-01",
+      "gateId": "VG-verify-01",
+      "stageId": "verify",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-02",
+      "name": "VG-verify-02",
+      "gateId": "VG-verify-02",
+      "stageId": "verify",
+      "type": "verification-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-03",
+      "name": "VG-verify-03",
+      "gateId": "VG-verify-03",
+      "stageId": "verify",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-04",
+      "name": "VG-verify-04",
+      "gateId": "VG-verify-04",
+      "stageId": "verify",
+      "type": "verification-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-05",
+      "name": "VG-verify-05",
+      "gateId": "VG-verify-05",
+      "stageId": "verify",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-06",
+      "name": "VG-verify-06",
+      "gateId": "VG-verify-06",
+      "stageId": "verify",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-publish-01",
+      "name": "VG-publish-01",
+      "gateId": "VG-publish-01",
+      "stageId": "publish",
+      "type": "publish-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-publish-02",
+      "name": "VG-publish-02",
+      "gateId": "VG-publish-02",
+      "stageId": "publish",
+      "type": "cleanup-check",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C001",
+      "name": "claim:C001",
+      "claimId": "C001",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L3-L3"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C002",
+      "name": "claim:C002",
+      "claimId": "C002",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L7-L7"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C003",
+      "name": "claim:C003",
+      "claimId": "C003",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L11-L11"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C004",
+      "name": "claim:C004",
+      "claimId": "C004",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L15-L15"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    }
+  ],
+  "reproductions": [
+    {
+      "kind": "gate",
+      "id": "VG-extract-01",
+      "name": "VG-extract-01",
+      "gateId": "VG-extract-01",
+      "stageId": "extract",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-02",
+      "name": "VG-extract-02",
+      "gateId": "VG-extract-02",
+      "stageId": "extract",
+      "type": "extraction-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-03",
+      "name": "VG-extract-03",
+      "gateId": "VG-extract-03",
+      "stageId": "extract",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-04",
+      "name": "VG-extract-04",
+      "gateId": "VG-extract-04",
+      "stageId": "extract",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-extract-05",
+      "name": "VG-extract-05",
+      "gateId": "VG-extract-05",
+      "stageId": "extract",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-01",
+      "name": "VG-corpus-01",
+      "gateId": "VG-corpus-01",
+      "stageId": "corpus",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-02",
+      "name": "VG-corpus-02",
+      "gateId": "VG-corpus-02",
+      "stageId": "corpus",
+      "type": "claims-sources",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-03",
+      "name": "VG-corpus-03",
+      "gateId": "VG-corpus-03",
+      "stageId": "corpus",
+      "type": "triangulation",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-04",
+      "name": "VG-corpus-04",
+      "gateId": "VG-corpus-04",
+      "stageId": "corpus",
+      "type": "conflicts-adjudicated",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-05",
+      "name": "VG-corpus-05",
+      "gateId": "VG-corpus-05",
+      "stageId": "corpus",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-06",
+      "name": "VG-corpus-06",
+      "gateId": "VG-corpus-06",
+      "stageId": "corpus",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-corpus-07",
+      "name": "VG-corpus-07",
+      "gateId": "VG-corpus-07",
+      "stageId": "corpus",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-01",
+      "name": "VG-plan-01",
+      "gateId": "VG-plan-01",
+      "stageId": "plan",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-02",
+      "name": "VG-plan-02",
+      "gateId": "VG-plan-02",
+      "stageId": "plan",
+      "type": "plan-board",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-03",
+      "name": "VG-plan-03",
+      "gateId": "VG-plan-03",
+      "stageId": "plan",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-04",
+      "name": "VG-plan-04",
+      "gateId": "VG-plan-04",
+      "stageId": "plan",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-plan-05",
+      "name": "VG-plan-05",
+      "gateId": "VG-plan-05",
+      "stageId": "plan",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-01",
+      "name": "VG-draft-01",
+      "gateId": "VG-draft-01",
+      "stageId": "draft",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-02",
+      "name": "VG-draft-02",
+      "gateId": "VG-draft-02",
+      "stageId": "draft",
+      "type": "min-chars",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-03",
+      "name": "VG-draft-03",
+      "gateId": "VG-draft-03",
+      "stageId": "draft",
+      "type": "required-sections",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-04",
+      "name": "VG-draft-04",
+      "gateId": "VG-draft-04",
+      "stageId": "draft",
+      "type": "internal-markers-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-05",
+      "name": "VG-draft-05",
+      "gateId": "VG-draft-05",
+      "stageId": "draft",
+      "type": "forbidden-patterns",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-06",
+      "name": "VG-draft-06",
+      "gateId": "VG-draft-06",
+      "stageId": "draft",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-07",
+      "name": "VG-draft-07",
+      "gateId": "VG-draft-07",
+      "stageId": "draft",
+      "type": "traceability-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-08",
+      "name": "VG-draft-08",
+      "gateId": "VG-draft-08",
+      "stageId": "draft",
+      "type": "tasks-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-09",
+      "name": "VG-draft-09",
+      "gateId": "VG-draft-09",
+      "stageId": "draft",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-10",
+      "name": "VG-draft-10",
+      "gateId": "VG-draft-10",
+      "stageId": "draft",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-draft-11",
+      "name": "VG-draft-11",
+      "gateId": "VG-draft-11",
+      "stageId": "draft",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-01",
+      "name": "VG-render-01",
+      "gateId": "VG-render-01",
+      "stageId": "render",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-02",
+      "name": "VG-render-02",
+      "gateId": "VG-render-02",
+      "stageId": "render",
+      "type": "render-record-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-03",
+      "name": "VG-render-03",
+      "gateId": "VG-render-03",
+      "stageId": "render",
+      "type": "final-map-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-04",
+      "name": "VG-render-04",
+      "gateId": "VG-render-04",
+      "stageId": "render",
+      "type": "key-claim-locations",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-05",
+      "name": "VG-render-05",
+      "gateId": "VG-render-05",
+      "stageId": "render",
+      "type": "clean-deliverable",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-06",
+      "name": "VG-render-06",
+      "gateId": "VG-render-06",
+      "stageId": "render",
+      "type": "citation-policy",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-07",
+      "name": "VG-render-07",
+      "gateId": "VG-render-07",
+      "stageId": "render",
+      "type": "traceability-final",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-08",
+      "name": "VG-render-08",
+      "gateId": "VG-render-08",
+      "stageId": "render",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-09",
+      "name": "VG-render-09",
+      "gateId": "VG-render-09",
+      "stageId": "render",
+      "type": "render-record-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-10",
+      "name": "VG-render-10",
+      "gateId": "VG-render-10",
+      "stageId": "render",
+      "type": "final-map-valid",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-11",
+      "name": "VG-render-11",
+      "gateId": "VG-render-11",
+      "stageId": "render",
+      "type": "key-claim-locations",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-12",
+      "name": "VG-render-12",
+      "gateId": "VG-render-12",
+      "stageId": "render",
+      "type": "clean-deliverable",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-13",
+      "name": "VG-render-13",
+      "gateId": "VG-render-13",
+      "stageId": "render",
+      "type": "citation-policy",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-14",
+      "name": "VG-render-14",
+      "gateId": "VG-render-14",
+      "stageId": "render",
+      "type": "traceability-final",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-15",
+      "name": "VG-render-15",
+      "gateId": "VG-render-15",
+      "stageId": "render",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-render-16",
+      "name": "VG-render-16",
+      "gateId": "VG-render-16",
+      "stageId": "render",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-01",
+      "name": "VG-verify-01",
+      "gateId": "VG-verify-01",
+      "stageId": "verify",
+      "type": "manifest-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-02",
+      "name": "VG-verify-02",
+      "gateId": "VG-verify-02",
+      "stageId": "verify",
+      "type": "verification-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-03",
+      "name": "VG-verify-03",
+      "gateId": "VG-verify-03",
+      "stageId": "verify",
+      "type": "required-artifacts",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-04",
+      "name": "VG-verify-04",
+      "gateId": "VG-verify-04",
+      "stageId": "verify",
+      "type": "verification-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-05",
+      "name": "VG-verify-05",
+      "gateId": "VG-verify-05",
+      "stageId": "verify",
+      "type": "extraction-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-verify-06",
+      "name": "VG-verify-06",
+      "gateId": "VG-verify-06",
+      "stageId": "verify",
+      "type": "coverage-complete",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-publish-01",
+      "name": "VG-publish-01",
+      "gateId": "VG-publish-01",
+      "stageId": "publish",
+      "type": "publish-integrity",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "gate",
+      "id": "VG-publish-02",
+      "name": "VG-publish-02",
+      "gateId": "VG-publish-02",
+      "stageId": "publish",
+      "type": "cleanup-check",
+      "ok": true,
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C001",
+      "name": "claim:C001",
+      "claimId": "C001",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L3-L3"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C002",
+      "name": "claim:C002",
+      "claimId": "C002",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L7-L7"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C003",
+      "name": "claim:C003",
+      "claimId": "C003",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L11-L11"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    },
+    {
+      "kind": "claim",
+      "id": "C004",
+      "name": "claim:C004",
+      "claimId": "C004",
+      "anchors": [
+        {
+          "source": "S001",
+          "anchor": "L15-L15"
+        }
+      ],
+      "executedByShallowVerify": false,
+      "note": "not re-executed by evidence verify (shallow); deep replay is a separate entry point"
+    }
+  ],
+  "knownDrift": [],
+  "provenance": "engine-verified (hash/anchor index only; no claim/gate re-executed)"
+}

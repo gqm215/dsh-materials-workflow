@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/requirement-trace",
+  "runId": "req-v1-001",
+  "legacy": true,
+  "source": null,
+  "isFinal": false,
+  "acceptance": {
+    "met": 0,
+    "partial": 0,
+    "unmet": 0,
+    "total": 0,
+    "metAll": false
+  },
+  "rows": [],
+  "note": "v0.1 迁移归档：无 v0.2 RTM/acceptance；不主张任何验收已满足。",
+  "provenance": {
+    "rowTextAndEvidence": "not-applicable (legacy)",
+    "locationsAndRefs": "not-applicable (legacy)"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/authority",
+  "order": [
+    "S001"
+  ],
+  "rule": "earlier-wins",
+  "origin": "requirement",
+  "declaredOrigin": "requirement",
+  "supplemented": false,
+  "rationale": "来源顺序取自 requirement 的 authority 配置",
+  "updatedAt": "2026-12-30T06:31:38.485Z"
+}

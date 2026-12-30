@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/approvals",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "humanApproval": "approved",
+  "records": [
+    {
+      "id": "APR-0001",
+      "stageId": "approval",
+      "gate": "final",
+      "confirms": [
+        "final"
+      ],
+      "decision": "approve",
+      "decidedBy": "human",
+      "actor": {
+        "sessionId": null,
+        "via": "legacy"
+      },
+      "question": "确认？",
+      "rawAnswer": "v1 审批通过",
+      "note": "v1 审批通过",
+      "at": "2026-12-29T10:20:00.000Z",
+      "subjectHash": null,
+      "legacy": true
+    }
+  ],
+  "confirmations": {
+    "requirement": {
+      "status": "pending"
+    },
+    "plan": {
+      "status": "pending"
+    },
+    "final": {
+      "status": "pending"
+    }
+  },
+  "ownershipHistory": [],
+  "provenance": {
+    "legacyApprovals": "legacy-archive (v0.1 human approvals, no subject binding)",
+    "userQuestionsRecords": "not-applicable (legacy)"
+  }
+}

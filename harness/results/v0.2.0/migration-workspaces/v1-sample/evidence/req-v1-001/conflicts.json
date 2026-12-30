@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/conflicts",
+  "runId": "req-v1-001",
+  "legacy": true,
+  "conflicts": [],
+  "stats": {
+    "total": 0,
+    "resolved": 0,
+    "open": 0
+  },
+  "note": "v0.1 迁移归档：无冲突台账；未做冲突裁定校验。"
+}

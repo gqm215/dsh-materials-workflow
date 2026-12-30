@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/sources",
+  "runId": "digest-card-20261230-e54d",
+  "manifest": [
+    {
+      "id": "S001",
+      "path": "sources/lecture.md",
+      "bytes": 950,
+      "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24",
+      "ext": ".md",
+      "kind": "md",
+      "registeredAt": "2026-12-30T06:31:38.485Z"
+    }
+  ],
+  "extraction": [
+    {
+      "sourceId": "S001",
+      "path": "sources/lecture.md",
+      "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24",
+      "bytes": 950,
+      "kind": "md",
+      "extractor": "builtin-text",
+      "tool": {
+        "name": "dsh-materials-builtin-text",
+        "version": "0.2.0"
+      },
+      "status": "ok",
+      "issues": [],
+      "blocks": {
+        "path": "extraction/S001/blocks.jsonl",
+        "sha256": "a1dae21f119486a382ff14995f6f9741fcea718ef909d6bb63141e4283bc0eb0",
+        "count": 8,
+        "anchors": {
+          "kinds": [
+            "heading",
+            "text"
+          ]
+        }
+      },
+      "metaSha256": "4fd5f17b26432e48e51d44c496d4e6c71bd777f88d936428bcd44da1bed37d63",
+      "normalized": {
+        "path": "extraction/S001/normalized.md",
+        "sha256": "b1448004767135e59beaded82c310d93f2e58309fa7c87597357dbd6797bed24"
+      },
+      "images": [],
+      "registeredAt": "2026-12-30T06:31:38.485Z",
+      "registeredBy": "engine"
+    }
+  ],
+  "authority": {
+    "schemaVersion": 2,
+    "kind": "materials-workflow/authority",
+    "order": [
+      "S001"
+    ],
+    "rule": "earlier-wins",
+    "origin": "requirement",
+    "declaredOrigin": "requirement",
+    "supplemented": false,
+    "rationale": "来源顺序取自 requirement 的 authority 配置",
+    "updatedAt": "2026-12-30T06:31:38.485Z"
+  },
+  "skipped": [],
+  "hashes": {
+    "manifest": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+    "requirement": "45e0a1cf9585d69c22eefff94918318fd362cd9d5dac9f824a5b685919f3fdd4",
+    "manifestActualSha256": "dad7d53440bad79565e986f170f6b5e209219e24081e4eff35eb49226e5fc008",
+    "extractionIndexActualSha256": "acf0d999a439ffeada2a836f10932035ed039fdc45025a2023b9fd4e5e59f8e2"
+  },
+  "provenance": {
+    "hashesAndIndex": "engine-verified",
+    "skillExtractionTools": "workflow-declared"
+  }
+}

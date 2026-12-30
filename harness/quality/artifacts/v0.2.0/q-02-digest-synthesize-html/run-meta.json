@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-meta",
+  "caseId": "q-02-digest-synthesize-html",
+  "title": "信息熵与信道容量摘要卡（synthesize）",
+  "generatedAt": "2026-12-30T07:25:18.171Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "branch": "feat/v0.2-core",
+  "runId": "digest-card-20261230-1257",
+  "preset": "digest-card",
+  "workflow": "general-refine",
+  "fixture": "sources-md-tiny",
+  "params": {
+    "mode": "synthesize",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "digest"
+    ],
+    "format": "html"
+  },
+  "requirement": {
+    "mode": "synthesize",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "digest"
+    ],
+    "format": "html",
+    "file": "deliverable.html",
+    "structure": [
+      "核心结论",
+      "关键要点",
+      "依据与来源",
+      "适用边界与待确认"
+    ],
+    "structureSource": "explicit",
+    "citationPolicy": "references",
+    "minChars": 600,
+    "minBytes": 512,
+    "parameters": {},
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/digest-card-20261230-1257",
+      "evidence": "evidence/digest-card-20261230-1257"
+    },
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "核心结论精炼且每条有来源依据，不新增源外事实",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "关键要点覆盖全部验收标准与核心概念",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "依据与来源可追溯，引用编号与参考文献一致",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "适用边界、待确认事项与来源缺口已明确披露",
+        "verify": "deliverable"
+      }
+    ]
+  },
+  "artifact": {
+    "path": "harness/quality/artifacts/v0.2.0/q-02-digest-synthesize-html/artifact.html",
+    "deliverablePath": "harness/quality/artifacts/v0.2.0/q-02-digest-synthesize-html/deliverable.html",
+    "format": "html",
+    "bytes": 5813,
+    "sha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e"
+  },
+  "deliverable": {
+    "sourcePath": "deliverables/digest-card-20261230-1257/deliverable.html",
+    "file": "deliverable.html",
+    "sha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e",
+    "bytes": 5813
+  },
+  "proofSummary": {
+    "path": "harness/quality/artifacts/v0.2.0/q-02-digest-synthesize-html/proof-summary.md",
+    "sha256": "7215b4ba400b8015c93f57f85d87357de9347110644585b774f7bdab589661cf"
+  },
+  "proofData": {
+    "path": "harness/quality/artifacts/v0.2.0/q-02-digest-synthesize-html/proof-data.json",
+    "sha256": "cdfd94aea325e04ec31880e03e9cf0045e7deafb46c5145bba9a0b92a0d87634"
+  },
+  "sourceRunDir": "_dsh/runs/digest-card-20261230-1257",
+  "sourceWorkspace": {
+    "path": "C:\\Users\\Geqim\\AppData\\Local\\Temp\\mw-g5-q-02--Ndw7l6",
+    "temporary": true,
+    "retained": false
+  },
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.html",
+      "path": "deliverables/digest-card-20261230-1257/deliverable.html",
+      "bytes": 5813,
+      "sha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e",
+      "format": "html"
+    }
+  },
+  "humanApproval": {
+    "recorded": "none",
+    "method": "test-double (E2E approveAnswer; actor.via=test-double; NOT a real human signoff)",
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:25:08.421Z"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:25:09.757Z"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:25:12.616Z"
+      }
+    ]
+  },
+  "verification": {
+    "verdict": "pass",
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "binding": "ok",
+        "tampered": false
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "binding": "ok",
+        "tampered": false
+      }
+    ],
+    "rubricRecompute": {
+      "id": "rubric-digest-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "3f9a8d62996427aa47c8605e26f9b343f97f7a361ba97db70b4ade45ed542c9e",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 4,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "method": "E2E helper non-owner verifier/reviewer sessions; model-attested pass reports; rubric 5/5 is an E2E placeholder, NOT the G5 quality score",
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "ea3b7b5d491940151c8fe229c00572f34c655adf551716b4d7a400109f9735f2"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "38c42a685a6d0832e379680e982d44f6c5b83447702f295ae3a7f649044fc981"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    }
+  },
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 11,
+        "gates": 53,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "e2f16bbbb24de7827909c445ae5316e8b72ddaa679c6db05b7de1e49eb4b6ad2",
+    "hits": 0,
+    "policy": "references",
+    "externalLinks": "forbid",
+    "candidateMatchesDeliverable": true
+  },
+  "sources": [
+    {
+      "id": "S001",
+      "path": "sources/01-entropy-basics.md",
+      "bytes": 1293,
+      "sha256": "77e48d8d992d2ee4ccfb3390cee2aec4dffefa27b237b200bdceafa401cfaa04",
+      "extractor": "builtin-text",
+      "status": "ok"
+    },
+    {
+      "id": "S002",
+      "path": "sources/02-channel-coding.md",
+      "bytes": 1381,
+      "sha256": "eb5de7b2e7052be5b41052ba6d6acac9cfb47ce45eaa71534470927582b5e54b",
+      "extractor": "builtin-text",
+      "status": "ok"
+    }
+  ],
+  "coverage": {
+    "stats": {
+      "total": 7,
+      "pending": 0,
+      "used": 7,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 0,
+      "covered": 7
+    },
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0
+    }
+  },
+  "acceptance": {
+    "acceptanceMet": true,
+    "met": {
+      "met": 8,
+      "partial": 0,
+      "unmet": 0,
+      "total": 8,
+      "metAll": true
+    }
+  },
+  "durationMs": 11735,
+  "generatedBy": "harness/quality/generate-artifacts.mjs"
+}

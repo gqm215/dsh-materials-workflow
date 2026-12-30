@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/nl-candidate",
+  "corpusId": "corpus.v1",
+  "modelId": "replay-synthetic-v1",
+  "itemId": "nl-0062",
+  "source": "synthetic-replay",
+  "synthetic": true,
+  "evidenceClass": "replay-synthetic",
+  "note": "SYNTHETIC REPLAY SNAPSHOT — generated deterministically by harness/nl/seed.mjs from the item blueprint. NOT a real model output. For input to the intake rules only.",
+  "model": {
+    "id": "replay-synthetic-v1",
+    "provider": "none",
+    "version": "1",
+    "note": "deterministic replay, no model call"
+  },
+  "prompt": {
+    "id": "extract-prompt.v1",
+    "sha256": "ace6db79900bc11fd2012a97f146ba0b948b4a490722790d6bf5865f5c2bfeb2"
+  },
+  "extractedAt": "2026-12-30T01:00:00.000Z",
+  "commandPath": false,
+  "candidate": {
+    "preset": "custom-template",
+    "mode": "expand",
+    "operations": [
+      "understand",
+      "organize",
+      "expand",
+      "digest"
+    ],
+    "format": "md",
+    "structure": [
+      "主题概览",
+      "拓展知识",
+      "延伸阅读"
+    ],
+    "acceptance": [
+      "拓展内容标注来源"
+    ]
+  },
+  "provenance": {
+    "mode": {
+      "source": "nl",
+      "evidence": {
+        "quote": "拓展"
+      }
+    },
+    "operations": {
+      "source": "nl",
+      "evidence": {
+        "quote": "在 sources 里的资料基础上拓展，理解、整理并总结"
+      }
+    },
+    "format": {
+      "source": "nl",
+      "evidence": {
+        "quote": "md"
+      }
+    },
+    "structure": {
+      "source": "nl",
+      "evidence": {
+        "quote": "结构：主题概览、拓展知识、延伸阅读"
+      }
+    },
+    "acceptance": {
+      "source": "nl",
+      "evidence": {
+        "quote": "验收标准：拓展内容标注来源"
+      }
+    }
+  },
+  "answers": [],
+  "index": 62
+}

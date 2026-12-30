@@ -1,0 +1,29 @@
+{
+  "gate": "G7",
+  "status": "pass",
+  "signedBy": "lead (root agent, implementer; real test run on release machine)",
+  "signedAt": "2026-12-30T06:26:20.492Z",
+  "legacyReadOnly": true,
+  "idempotent": true,
+  "xlsxTxtUnpublished": true,
+  "interruptedRecovery": true,
+  "oldEvidencePreserved": true,
+  "migrationReport": {
+    "summaryPath": "harness/results/v0.2.0/migration-sample.json",
+    "samplePath": "harness/results/v0.2.0/migration-workspaces/v1-sample/_dsh/migrations/2026-12-30T05-03-10-391Z-req-v1-001.json"
+  },
+  "tests": [
+    "TEST-MIG-01: v1 read-only (legacy view, write actions LEGACY_RUN_READ_ONLY, v1 bytes unchanged)",
+    "TEST-MIG-02: dry-run writes nothing; migrate creates read-only v2 archive + requirement/deliverable/evidence; v1 intact; rerun skipped; legacy evidence verify pass",
+    "TEST-MIG-03: xlsx/txt unpublished + reported; corrupt/unknown reported without crash",
+    "TEST-MIG-04: interrupted migration resumes; orphan staging cleaned; concurrent migrate serialized",
+    "TEST-MIG-05: naming/ownership; handwritten requirements untouched; conflict reported",
+    "TEST-MIG-06: migrated legacy archive strictly read-only — submit/approve/revise/resume/verify/ledger/task reject LEGACY_RUN_READ_ONLY before lock/recovery; no bytes changed; status not stale; evidence verify green",
+    "TEST-MIG-07: corrupt target evidence → conflict MIGRATION_TARGET_EVIDENCE_CORRUPT (not skipped); deleting hashes/actors/budget → RUN_UNREADABLE"
+  ],
+  "evidence": [
+    "harness/results/v0.2.0/records/mig-01.txt",
+    "harness/results/v0.2.0/migration-sample.json"
+  ],
+  "note": "7 MIG tests pass (Windows + CI Linux); migrated archives use dedicated read-only legacy validation and status never reconciles them. RC-B1 closed in 8dfebfd."
+}
