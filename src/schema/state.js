@@ -576,6 +576,15 @@ export function validateState(state, { mode = 'read' } = {}) {
   const errors = [];
   if (!isObj(state)) return { ok: false, errors: [{ path: '', message: 'state 必须是对象' }] };
   if (isV1State(state)) return { ok: false, errors: [{ path: 'schemaVersion', message: 'v1 state 不得按 v2 语义校验（请走只读/迁移路径）' }] };
+  // Migrated v0.1 archives are read-only history: they intentionally keep
+  // ownerSessionId:null, no ownership history, legacy approval records without
+  // subjectHash and pending confirmations (spec §4.9.2). Validate them against
+  // the legacy archive contract instead of the active-run invariants, while
+  // still failing closed on structural corruption.
+  if (state.legacy === true) {
+    validateLegacyArchiveState(state, errors);
+    return { ok: errors.length === 0, errors };
+  }
   if (state.schemaVersion !== RUN_STATE_SCHEMA_VERSION) errors.push({ path: 'schemaVersion', message: `schemaVersion 必须为 ${RUN_STATE_SCHEMA_VERSION}` });
   if (state.kind !== RUN_STATE_KIND) errors.push({ path: 'kind', message: `kind 必须为 ${RUN_STATE_KIND}` });
   if (typeof state.runId !== 'string' || !REQ_ID_PATTERN.test(state.runId)) errors.push({ path: 'runId', message: `runId 非法：${String(state.runId)}` });
@@ -605,6 +614,64 @@ export function validateState(state, { mode = 'read' } = {}) {
     }
   }
   return { ok: errors.length === 0, errors };
+}
+
+function validateLegacyArchiveState(state, errors) {
+  if (state.schemaVersion !== RUN_STATE_SCHEMA_VERSION) errors.push({ path: 'schemaVersion', message: `schemaVersion 必须为 ${RUN_STATE_SCHEMA_VERSION}` });
+  if (state.kind !== RUN_STATE_KIND) errors.push({ path: 'kind', message: `kind 必须为 ${RUN_STATE_KIND}` });
+  if (typeof state.runId !== 'string' || !REQ_ID_PATTERN.test(state.runId)) errors.push({ path: 'runId', message: `runId 非法：${String(state.runId)}` });
+  if (state.requirementId !== state.runId) errors.push({ path: 'requirementId', message: 'requirementId 必须等于 runId' });
+  if (!['completed', 'cancelled'].includes(state.status)) {
+    errors.push({ path: 'status', message: `legacy 归档 status 只能是 completed/cancelled：${String(state.status)}` });
+  }
+  if (state.readOnly !== true) errors.push({ path: 'readOnly', message: 'legacy 归档必须标记 readOnly:true' });
+  if (!isObj(state.migratedFrom) || !isStr(state.migratedFrom.runId)) {
+    errors.push({ path: 'migratedFrom', message: 'legacy 归档必须记录 migratedFrom.runId' });
+  }
+  if (!isInt(state.revision) || state.revision < 1) errors.push({ path: 'revision', message: 'revision 必须是 >=1 的整数' });
+  if (!isIso(state.createdAt)) errors.push({ path: 'createdAt', message: 'createdAt 必须是 ISO UTC' });
+  if (!isIso(state.updatedAt)) errors.push({ path: 'updatedAt', message: 'updatedAt 必须是 ISO UTC' });
+  if (state.completedAt !== null && state.completedAt !== undefined && !isIso(state.completedAt)) {
+    errors.push({ path: 'completedAt', message: 'completedAt 必须是 ISO UTC 或 null' });
+  }
+  if (!isObj(state.workflow) || !isStr(state.workflow.id)) errors.push({ path: 'workflow', message: 'workflow 必须是 {id,version,sha256}' });
+  if (!isObj(state.preset) || !isStr(state.preset.id)) errors.push({ path: 'preset', message: 'preset 必须是 {id,version,sha256}' });
+  if (!Array.isArray(state.stages) || state.stages.length === 0) {
+    errors.push({ path: 'stages', message: 'stages 必须是非空数组' });
+  } else {
+    state.stages.forEach((s, i) => {
+      if (!isObj(s) || !isStr(s.id)) errors.push({ path: `stages[${i}]`, message: 'legacy stage 需要字符串 id' });
+      else if (!['done', 'pending'].includes(s.status)) {
+        errors.push({ path: `stages[${i}].status`, message: `legacy stage.status 只能是 done/pending：${String(s.status)}` });
+      }
+    });
+  }
+  if (!isInt(state.currentStageIndex) || state.currentStageIndex < 0 || (Array.isArray(state.stages) && state.currentStageIndex > state.stages.length)) {
+    errors.push({ path: 'currentStageIndex', message: 'currentStageIndex 必须在 0..stages.length 之间' });
+  }
+  if (state.status === 'completed') {
+    if (!isObj(state.deliverable)) errors.push({ path: 'deliverable', message: 'completed legacy 归档必须记录 deliverable（或按 unsupported 记为 cancelled）' });
+    if (!isObj(state.outcome)) errors.push({ path: 'outcome', message: 'completed legacy 归档必须记录 outcome' });
+    if (isObj(state.outcome) && !HUMAN_APPROVAL_VALUES.includes(state.outcome.humanApproval)) {
+      errors.push({ path: 'outcome.humanApproval', message: `humanApproval 非法：${String(state.outcome.humanApproval)}` });
+    }
+    if (isObj(state.deliverable) && isObj(state.outcome) && isHex(state.outcome.deliverableSha256) && state.deliverable.sha256 !== state.outcome.deliverableSha256) {
+      errors.push({ path: 'outcome.deliverableSha256', message: 'legacy outcome.deliverableSha256 必须等于 state.deliverable.sha256' });
+    }
+  } else if (state.deliverable !== null && state.deliverable !== undefined) {
+    errors.push({ path: 'deliverable', message: 'cancelled legacy 归档 deliverable 必须为 null' });
+  }
+  validateDeliverable(state.deliverable ?? null, errors);
+  if (!Array.isArray(state.approvalRecords)) {
+    errors.push({ path: 'approvalRecords', message: 'approvalRecords 必须是数组' });
+  } else {
+    state.approvalRecords.forEach((r, i) => {
+      if (!isObj(r)) errors.push({ path: `approvalRecords[${i}]`, message: 'legacy approvalRecord 必须是对象' });
+      else if (r.legacy === true) {
+        if (!isStr(r.id)) errors.push({ path: `approvalRecords[${i}].id`, message: 'legacy approvalRecord 需要 id' });
+      }
+    });
+  }
 }
 
 /** Throw RUN_UNREADABLE when a v2 state violates invariants (never ignore). */

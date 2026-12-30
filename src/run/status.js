@@ -138,6 +138,7 @@ export async function buildStatusView({ workspace, runDir, state, requirement = 
   const humanFinal = hasHumanFinalGate(wf);
   return {
     ok: true,
+    ...(state.legacy === true ? { legacy: true, readOnly: true, migratedFrom: state.migratedFrom ?? null } : {}),
     runId: state.runId,
     requirementId: state.requirementId,
     revision: state.revision,
@@ -330,7 +331,10 @@ export async function getRunStatus(workspace, args = {}, opts = {}) {
   const cur = currentStage(state);
   const pendingPublish = state.status === 'active' && cur?.kind === 'builtin-publish';
   const drift = await deliverableDriftFor(rec.layout, state);
-  if (hasJournal || ev.stale || pendingPublish || drift) {
+  // Read-only migrated v0.1 archives are history: never run recovery or
+  // rebuild evidence against them (their proof pack is the legacy snapshot).
+  const legacyArchive = state.legacy === true || state.readOnly === true;
+  if (!legacyArchive && (hasJournal || ev.stale || pendingPublish || drift)) {
     // Reconcile anomalies under the run lock (may roll-forward a committed
     // publish / rebuild evidence; never advances stages otherwise).
     try {

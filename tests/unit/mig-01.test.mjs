@@ -207,9 +207,15 @@ test('TEST-MIG-02: dry-run writes nothing; migrate creates read-only v2 archive 
     const deep = await verifyEvidence(ws, 'req-v1-001', { deep: true });
     assert.equal(deep.ok, true, JSON.stringify(deep.issues));
     assert.equal(deep.deepSkipped, true);
-    // status/read view works on v2 legacy state; after status reconcile evidence still verifies via legacy rules
+    // status/read view works on the migrated v2 legacy archive itself (not the
+    // case-insensitively-shadowed v1 dir) and is marked read-only legacy.
     const st = await getRunStatus(ws, { run: 'req-v1-001' });
     assert.equal(st.runId, 'req-v1-001');
+    assert.equal(st.legacy, true, 'status must resolve the migrated legacy archive');
+    assert.equal(st.readOnly, true);
+    const listed = await getRunStatus(ws, {});
+    const arch = listed.runs.find((r) => r.runId === 'req-v1-001');
+    assert.ok(arch && arch.legacy === false, 'migrated archive is a v2 legacy archive, not the v1 dir');
     const ev2 = await verifyEvidence(ws, 'req-v1-001');
     assert.equal(ev2.ok, true, JSON.stringify(ev2.issues));
     // idempotent rerun: skipped, nothing rewritten
