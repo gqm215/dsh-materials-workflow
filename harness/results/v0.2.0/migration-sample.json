@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/migration-sample",
+  "generatedAt": "2026-12-30T05:03:20.276Z",
+  "workspace": "harness/results/v0.2.0/migration-workspaces/v1-sample",
+  "sampleReport": "harness/results/v0.2.0/migration-workspaces/v1-sample/_dsh/migrations/2026-12-30T05-03-10-391Z-req-v1-001.json",
+  "v1RunsIntact": true,
+  "migrated": [
+    {
+      "sourceRunId": "REQ-V1-001",
+      "targetId": "req-v1-001",
+      "status": "migrated",
+      "deliverablePublished": true
+    },
+    {
+      "sourceRunId": "REQ-V1-002",
+      "targetId": "req-v1-002",
+      "status": "migrated",
+      "deliverablePublished": false
+    }
+  ],
+  "xlsxNotPublished": true,
+  "legacyStatus": {
+    "legacy": true,
+    "readOnly": true
+  },
+  "evidence": {
+    "shallow": true,
+    "deep": true,
+    "deepSkipped": true
+  },
+  "idempotent": true,
+  "dryRunWroteNothing": true
+}

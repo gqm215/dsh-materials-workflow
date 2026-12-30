@@ -1,0 +1,13 @@
+✔ TEST-MIG-01: v1 runs read-only — runs list shows legacy, status returns read-only view, all write actions reject LEGACY_RUN_READ_ONLY, v1 bytes unchanged, corrupt/unknown run listed unreadable (2249.1043ms)
+✔ TEST-MIG-02: dry-run writes nothing; migrate creates read-only v2 archive + legacy requirement/deliverable/evidence; v1 runs/ intact; rerun idempotent skip; legacy evidence verify passes (10083.6141ms)
+✔ TEST-MIG-03: unsupported items — xlsx/txt deliverables not published and reported; corrupt/unknown state reported as issue without crashing; legacy VERIFICATION copied; legacy evidence verify passes (14925.5433ms)
+✔ TEST-MIG-04: interrupted migration resumes (missing requirements/evidence/deliverables restored), orphan staging cleaned, concurrent migrate serialized by lock, evidence verify passes (21139.3376ms)
+✔ TEST-MIG-05: ownership/naming — existing handwritten requirements/<id>.json never overwritten; occupied target uses -legacy; both occupied → conflict; unknown fields reported (raw copies preserved); runId==req-id (3961.8497ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55769.7741

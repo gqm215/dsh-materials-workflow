@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/migration-report",
+  "generatedAt": "2026-12-30T05:03:10.391Z",
+  "dryRun": false,
+  "workspace": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\migration-workspaces\\v1-sample",
+  "v1SourceDir": "runs",
+  "runs": [
+    {
+      "sourceRunId": "REQ-V1-001",
+      "targetId": "req-v1-001",
+      "sourceStateSha256": "d57bb091bba5b0d9baaae936547b7381bd15f26232ccfb69484927c3e552e330",
+      "sourceRequirementSha256": "515815f6b22a5226e026f68ef6e6fbf29a52da31fc85c0a882a87670dc036939",
+      "deliverablePublished": true,
+      "deliverableNotPublished": null,
+      "unsupported": [],
+      "unknownFields": [
+        {
+          "file": "runs/<id>/.workflow/state.json",
+          "fields": [
+            "manifestSha256"
+          ]
+        }
+      ],
+      "issues": [],
+      "status": "migrated",
+      "targetStateStatus": "completed",
+      "evidenceFiles": 20,
+      "reportPath": "_dsh/migrations/2026-12-30T05-03-10-391Z-req-v1-001.json"
+    }
+  ],
+  "summary": {
+    "migrated": 1,
+    "resumed": 0,
+    "skipped": 0,
+    "planned": 0,
+    "conflicts": 0,
+    "unreadable": 0,
+    "unsupported": 1,
+    "unknownFieldFiles": 2
+  },
+  "issues": [],
+  "sourceRunId": "REQ-V1-002",
+  "targetId": "req-v1-002",
+  "sourceStateSha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da",
+  "sourceRequirementSha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19",
+  "deliverablePublished": false,
+  "deliverableNotPublished": "DELIVERABLE_FORMAT_UNSUPPORTED",
+  "unsupported": [
+    {
+      "code": "DELIVERABLE_FORMAT_UNSUPPORTED",
+      "detail": "v1 交付物格式 xlsx 不受 v0.2 支持（支持 md/docx/pptx/pdf/html）；仅归档不发布"
+    }
+  ],
+  "unknownFields": [
+    {
+      "file": "runs/<id>/.workflow/state.json",
+      "fields": [
+        "manifestSha256"
+      ]
+    }
+  ],
+  "status": "migrated",
+  "targetStateStatus": "completed",
+  "evidenceFiles": 18,
+  "migratedAt": "2026-12-30T05:03:10.391Z"
+}

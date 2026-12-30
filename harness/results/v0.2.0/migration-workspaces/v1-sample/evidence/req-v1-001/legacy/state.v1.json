@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "runId": "REQ-V1-001",
+  "workflowId": "materials-refine",
+  "workflowVersion": "1.0.0",
+  "requirementId": "REQ-V1-001",
+  "createdAt": "2026-12-29T10:00:00.000Z",
+  "updatedAt": "2026-12-29T10:30:00.000Z",
+  "status": "completed",
+  "currentStageIndex": 6,
+  "stages": [
+    {
+      "id": "intake",
+      "kind": "builtin-intake",
+      "title": "登记素材",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [
+        {
+          "path": "00_intake/manifest.jsonl"
+        }
+      ],
+      "lastChecks": [],
+      "lastSummary": "registered 1 source file(s)"
+    },
+    {
+      "id": "understand",
+      "kind": "work",
+      "title": "理解",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok"
+    },
+    {
+      "id": "plan",
+      "kind": "work",
+      "title": "计划",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok"
+    },
+    {
+      "id": "draft",
+      "kind": "work",
+      "title": "草稿",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok"
+    },
+    {
+      "id": "approval",
+      "kind": "approval",
+      "title": "审批",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "approved"
+    },
+    {
+      "id": "finalize",
+      "kind": "work",
+      "title": "定稿",
+      "status": "done",
+      "attempts": 1,
+      "startedAt": "2026-12-29T10:00:00.000Z",
+      "completedAt": "2026-12-29T10:00:00.000Z",
+      "artifacts": [],
+      "lastChecks": [],
+      "lastSummary": "ok"
+    }
+  ],
+  "deliverable": {
+    "path": "50_final/deliverable.md",
+    "bytes": 77,
+    "sha256": "99c0d46555c2427dc016a485fce0628e5a0da2135b808625dbb95c54acc89911",
+    "format": "md"
+  },
+  "approvalRecords": [
+    {
+      "stageId": "approval",
+      "decision": "approve",
+      "note": "v1 审批通过",
+      "at": "2026-12-29T10:20:00.000Z"
+    }
+  ],
+  "manifestSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

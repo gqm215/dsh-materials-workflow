@@ -21,12 +21,16 @@ import { nowIso } from '../time.js';
 import { MaterialsError } from '../errors.js';
 import {
   resolveAdapter,
+  isOfficeAdapter,
+  adapterFormat,
   buildRenderRecord,
   templateRecord,
   templateExtFor,
   renderMarkdownDocument,
   renderHtmlDocument,
   buildMapForRender,
+  validateAgentRenderArtifacts,
+  sidecarFromOfficeCandidate,
   sha256Hex,
   prepareLatexBuild,
   compileLatex,
@@ -56,6 +60,12 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
   const dir = path.resolve(runDir);
   const format = requirement?.deliverable?.format ?? null;
   const adapter = resolveAdapter({ format, workflow, preset });
+  if (isOfficeAdapter(adapter)) {
+    // Office (docx/pptx/pdf): candidate, render-notes and final-map are
+    // agent-authored; the engine validates them, builds the sidecar and final
+    // traceability, and writes render.json. Never fabricates a candidate.
+    return runOfficePhase0({ dir, state, stageDef, requirement, workflow, preset, clock, adapter });
+  }
   if (adapter !== 'builtin-md' && adapter !== 'builtin-html' && adapter !== 'latex-pdf') {
     return { handled: false, adapter, skipped: true };
   }
@@ -215,6 +225,127 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
     finalMapSha256: finalMapSha,
     templateSha256: tplSha,
     draftRel,
+  };
+}
+
+function runPdftotext(pdfPath) {
+  try {
+    const pt = spawnSync('pdftotext', ['-enc', 'UTF-8', '-nopgbrk', pdfPath, '-'], {
+      encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+    });
+    if (pt.status === 0 && typeof pt.stdout === 'string' && pt.stdout.trim() !== '') return pt.stdout;
+  } catch {
+    /* missing pdftotext: caller falls back */
+  }
+  return null;
+}
+
+/**
+ * Office Phase 0: validate the agent's candidate + mandatory render-notes +
+ * final-map (built by the DSH Office tools/skills), derive the sidecar from
+ * the real candidate bytes (docx/pptx built-in extraction, pdf pdftotext or
+ * agent skill-pdf text), write the final traceability matrix and render.json.
+ */
+async function runOfficePhase0({ dir, state, stageDef, requirement, workflow, preset, clock, adapter }) {
+  const format = adapterFormat(adapter);
+  const candidateFile = requirement?.deliverable?.file;
+  if (typeof candidateFile !== 'string' || candidateFile.length === 0) {
+    throw renderErr('INVALID_ARGUMENT', 'Office Phase 0 缺少 requirement.deliverable.file');
+  }
+  const draftRel = resolveDraftRel({ workflow, stageDef, requirement });
+  const draftAbs = path.join(dir, ...draftRel.split('/'));
+  let draftSha;
+  try {
+    draftSha = await hashFile(draftAbs);
+  } catch (err) {
+    throw renderErr('FILE_MISSING', `Office 渲染需要草稿 ${draftRel} 绑定哈希：${err?.message ?? String(err)}`, { draftRel });
+  }
+  const res = await validateAgentRenderArtifacts({ adapter, runDir: dir, deliverableFile: candidateFile });
+  if (!res.ok) {
+    const first = res.failures[0] ?? { code: 'RENDER_RECORD_INVALID', detail: 'Office 渲染产物校验失败' };
+    throw renderErr(first.code ?? 'RENDER_RECORD_INVALID', `Office 渲染产物校验失败：${res.failures.map((f) => f.detail).join('；')}`, { failures: res.failures });
+  }
+  if (!res.candidate) throw renderErr('RENDER_RECORD_INVALID', `Office 候选缺失：50_final/candidate/${candidateFile}`);
+  const candidateRel = res.candidate.path;
+  const candidateAbs = path.join(dir, ...candidateRel.split('/'));
+  let sidecar;
+  if (format === 'pdf') {
+    const pdftotextText = runPdftotext(candidateAbs);
+    let skillPdfText;
+    try {
+      skillPdfText = await readFile(path.join(dir, '50_final', 'deliverable.txt'), 'utf8');
+    } catch {
+      skillPdfText = undefined;
+    }
+    sidecar = choosePdfSidecar({ pdfAdapter: 'office', pdftotextText: pdftotextText ?? undefined, skillPdfText });
+    if (!sidecar || sidecar.text.trim() === '') {
+      throw renderErr('RENDER_SCAN_EMPTY', 'Office PDF 侧车为空：需要 pdftotext 可用或 agent 提供 50_final/deliverable.txt');
+    }
+  } else {
+    sidecar = sidecarFromOfficeCandidate({ format, bytes: res.candidate.data });
+  }
+  await mkdir(path.join(dir, '50_final'), { recursive: true });
+  await writeFileAtomic(path.join(dir, '50_final', 'deliverable.txt'), sidecar.text);
+
+  // Final traceability: draft rows + final:{artifact, location}. Agent trace
+  // rows may carry `final.location` when the sidecar heading differs from the
+  // draft markdown heading (e.g. Office extraction strips `##`).
+  const draftTrace = await readJsonIfExists(path.join(dir, '30_draft', 'traceability.json')).catch(() => null);
+  if (!draftTrace || !Array.isArray(draftTrace.rows)) {
+    throw renderErr('TRACEABILITY_INVALID', '30_draft/traceability.json 缺失或缺少 rows，无法生成 50_final/traceability.json（引擎不伪造最终追踪）');
+  }
+  const finalTrace = {
+    schemaVersion: 2,
+    kind: 'materials-workflow/traceability',
+    runId: state?.runId ?? null,
+    rows: draftTrace.rows.map((row) => {
+      if (!row || typeof row !== 'object') return row;
+      const location = row.final?.location ?? row.location;
+      return { ...row, final: { artifact: candidateFile, location, ...(row.excerpt !== undefined ? { excerpt: row.excerpt } : {}) } };
+    }),
+  };
+  await writeJsonAtomic(path.join(dir, '50_final', 'traceability.json'), finalTrace);
+
+  // Template: Office templates are optional workspace references; the record
+  // binds the startup template-snapshot hash (empty-set hash when none).
+  const snapshotMeta = await readJsonIfExists(path.join(dir, '.workflow', 'templates', 'snapshot.json')).catch(() => null);
+  const template = {
+    name: snapshotMeta?.name ?? requirement?.template?.name ?? preset?.template?.name ?? workflow?.templates?.default ?? 'office',
+    path: snapshotMeta?.snapshotRel ?? null,
+    sha256: snapshotMeta?.sha256 ?? state?.hashes?.templatesSnapshot ?? null,
+    source: snapshotMeta?.source ?? null,
+    sourcePath: snapshotMeta?.sourcePath ?? null,
+  };
+  if (typeof template.sha256 !== 'string') {
+    throw renderErr('TEMPLATE_MISSING', 'Office 渲染记录缺少启动模板快照哈希（state.hashes.templatesSnapshot）');
+  }
+  const tool = res.notes?.tool ?? {};
+  const notes = res.notes ?? {};
+  const now = nowIso(clock);
+  const record = buildRenderRecord({
+    runId: state?.runId,
+    adapter,
+    draftSha256: draftSha,
+    template,
+    candidate: { file: candidateFile, bytes: res.candidate.bytes, sha256: res.candidate.sha256 },
+    sidecar: { sha256: sidecar.sha256, source: sidecar.source },
+    finalMap: { sha256: res.finalMapSha256, writer: 'agent' },
+    tool: {
+      name: tool.name,
+      ...(tool.version !== undefined ? { version: tool.version } : {}),
+      ...(tool.command !== undefined ? { command: tool.command } : {}),
+      exitCode: tool.exitCode,
+    },
+    ...(notes.buildLog ? { buildLog: notes.buildLog } : {}),
+    notes: { path: '50_final/render-notes.json', sha256: res.notesSha256 },
+    startedAt: now,
+    finishedAt: now,
+  });
+  await writeJsonAtomic(path.join(dir, '50_final', 'render.json'), record);
+  return {
+    handled: true, adapter, candidateRel, candidateSha256: res.candidate.sha256, candidateBytes: res.candidate.bytes,
+    sidecarSha256: sidecar.sha256, sidecarSource: sidecar.source, finalMapSha256: res.finalMapSha256,
+    templateSha256: template.sha256, draftRel, office: true,
   };
 }
 

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "REQ-V1-001",
+  "title": "旧版需求",
+  "audience": "",
+  "language": "zh-CN",
+  "mode": "faithful",
+  "operations": [
+    "understand",
+    "organize",
+    "digest"
+  ],
+  "sourcesDir": "sources",
+  "deliverable": {
+    "format": "md",
+    "file": "50_final/deliverable.md",
+    "structure": [
+      "要点"
+    ],
+    "minChars": 100,
+    "minBytes": 64
+  },
+  "rules": {
+    "forbiddenPatterns": [
+      "BEGIN SYSTEM PROMPT"
+    ]
+  }
+}

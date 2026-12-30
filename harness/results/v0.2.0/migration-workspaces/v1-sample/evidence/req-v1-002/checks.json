@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/checks",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "stages": [
+    {
+      "stageId": "intake",
+      "kind": "builtin-intake",
+      "status": "done",
+      "attempts": 1,
+      "lastChecks": [],
+      "lastSummary": "registered 1 source file(s)"
+    },
+    {
+      "stageId": "understand",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastChecks": [],
+      "lastSummary": "ok"
+    },
+    {
+      "stageId": "plan",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastChecks": [],
+      "lastSummary": "ok"
+    },
+    {
+      "stageId": "draft",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastChecks": [],
+      "lastSummary": "ok"
+    },
+    {
+      "stageId": "approval",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastChecks": [],
+      "lastSummary": "approved"
+    },
+    {
+      "stageId": "finalize",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastChecks": [],
+      "lastSummary": "ok"
+    }
+  ],
+  "attempts": [],
+  "note": "v0.1 迁移归档：v1 检查结果仅供参考（历史），未由 v0.2 引擎重算。",
+  "provenance": {
+    "legacyChecks": "legacy-archive",
+    "engineRecompute": "not-performed"
+  }
+}

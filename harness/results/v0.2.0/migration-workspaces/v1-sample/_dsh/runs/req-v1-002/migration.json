@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/migration",
+  "runId": "req-v1-002",
+  "sourceRunId": "REQ-V1-002",
+  "stateSha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da",
+  "requirementSha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19",
+  "definitionSha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8",
+  "migratedAt": "2026-12-30T05:03:10.391Z",
+  "deliverablePublished": false,
+  "deliverableNotPublished": "DELIVERABLE_FORMAT_UNSUPPORTED",
+  "unsupported": [
+    {
+      "code": "DELIVERABLE_FORMAT_UNSUPPORTED",
+      "detail": "v1 交付物格式 xlsx 不受 v0.2 支持（支持 md/docx/pptx/pdf/html）；仅归档不发布"
+    }
+  ],
+  "unknownFields": [
+    {
+      "file": "runs/<id>/.workflow/state.json",
+      "fields": [
+        "manifestSha256"
+      ]
+    }
+  ],
+  "legacyFiles": [
+    {
+      "path": "legacy/state.v1.json",
+      "bytes": 2645,
+      "sha256": "4b74013b1f3d4b97aa9e6971095ceb463a23782b9a6ac0fdd484810e18bd60da"
+    },
+    {
+      "path": "legacy/requirement.v1.json",
+      "bytes": 475,
+      "sha256": "c4213ce505c36e22ffbf04a1b9b904969833bd671f35d12abb6cdd8dc161ae19"
+    },
+    {
+      "path": "legacy/definition.v1.json",
+      "bytes": 760,
+      "sha256": "c434ca1ad58d19abb553f48841cd23b5d13a92c93b37a439aa0e809adb2177a8"
+    }
+  ],
+  "reportPath": "_dsh/migrations/2026-12-30T05-03-10-391Z-req-v1-002.json"
+}

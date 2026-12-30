@@ -5,7 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import {
   sourceMarkdown,
   cleanupWorkspace,
@@ -13,14 +16,31 @@ import {
   readJson,
   readJsonl,
   status,
+  hashFile,
 } from './helpers.mjs';
-import { runStandardFlow, runFaithfulMdFlow } from './flows.mjs';
-import { probeXelatex } from '../../src/render/toolchain.js';
+import { runStandardFlow, runFaithfulMdFlow, runOcrFlow } from './flows.mjs';
+import { probeXelatex, probeTesseract } from '../../src/render/toolchain.js';
 
 const xelatexProbe = await probeXelatex({ runSmoke: true });
 const latexSkip = xelatexProbe.found && xelatexProbe.ctex && xelatexProbe.xecjk && xelatexProbe.smoke === 'pass'
   ? false
   : `xelatex/ctex/xeCJK + ctexart smoke unavailable (found=${xelatexProbe.found}, ctex=${xelatexProbe.ctex}, xecjk=${xelatexProbe.xecjk}, smoke=${xelatexProbe.smoke}) — real LaTeX E2E requires the G6 release-machine toolchain`;
+
+const SOFFICE = [
+  process.env.SOFFICE_PATH,
+  'C:/Program Files/LibreOffice/program/soffice.exe',
+  'C:/Program Files (x86)/LibreOffice/program/soffice.exe',
+  '/usr/bin/libreoffice',
+  '/usr/bin/soffice',
+  '/opt/libreoffice/program/soffice',
+].filter(Boolean).find((p) => { try { return fs.existsSync(p); } catch { return false; } });
+const officeSkip = SOFFICE ? false : 'LibreOffice/soffice not found (needed for the real Office DOCX E2E; G6 release-machine toolchain)';
+
+const OCR_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'ocr-zh.png');
+const tesseractProbe = await probeTesseract({ language: 'zh-CN' });
+const ocrSkip = tesseractProbe.found && (tesseractProbe.missingLangs ?? []).length === 0 && fs.existsSync(OCR_FIXTURE)
+  ? false
+  : `tesseract with chi_sim+eng not available (found=${tesseractProbe.found}, missing=${(tesseractProbe.missingLangs ?? []).join(',')}) — real OCR E2E requires the G6 release-machine toolchain`;
 
 test('E2E general-refine + digest-card (md, references): start→requirement gate→extract→corpus→plan+board→plan gate→draft→engine render→independent verify→final approve→publish→evidence verify', async () => {
   const sections = [
@@ -335,6 +355,168 @@ test('E2E faithful-reconstruct + ppt2book (real LaTeX PDF): agent textbook.tex+f
     assert.equal(published.st.status, 'completed');
     assert.equal(published.st.deliverable.sha256, published.deliveredSha256);
     assert.equal(published.evidence.ok, true);
+  } finally {
+    await cleanupWorkspace(ws);
+  }
+});
+
+test('E2E review-guide + review-handbook (real Office DOCX): LibreOffice writes candidate → agent render-notes + final-map → engine validates/builds sidecar+trace+render.json → independent verify → approve → publish → evidence verify', { skip: officeSkip, timeout: 600000 }, async () => {
+  const structures = ['学习目标', '知识地图', '核心概念', '例题讲解', '易错点', '自测题'];
+  const sections = [
+    { heading: '学习目标', claimText: '本手册的学习目标是掌握信息熵的定义、性质与典型应用。' },
+    { heading: '知识地图', claimText: '知识地图把信息熵、条件熵与互信息组织为相互关联的三个主题。' },
+    { heading: '核心概念', claimText: '信息熵用来度量随机变量取值的不确定性程度。' },
+    { heading: '例题讲解', claimText: '计算例题时应先列出概率分布，再代入熵的定义式逐步求和。' },
+    { heading: '易错点', claimText: '常见错误是把联合熵与条件熵混为一谈，忽略条件对不确定性的削减。' },
+    { heading: '自测题', claimText: '自测题用于检验能否独立完成熵的计算并解释结果含义。' },
+  ];
+  const priorOffice = process.env.MATERIALS_OFFICE_STATUS;
+  process.env.MATERIALS_OFFICE_STATUS = 'present';
+  let ws = null;
+  try {
+    const out = await runStandardFlow({
+      presetId: 'review-handbook',
+      title: '信息熵复习手册（Office DOCX）',
+      format: 'docx',
+      sections,
+      acceptanceClaim: [0, 1, 2, 3],
+      sources: [{
+        name: 'review-notes.md',
+        content: sourceMarkdown(structures, sections.map((s) => s.claimText), ['1. 简述信息熵的定义与意义。']),
+      }],
+      prepareOfficeRender: async ({ ws: ws2, runDir, requirement, claims, sections: secs, acceptanceClaimIds }) => {
+        // Agent step: real LibreOffice converts the draft HTML to DOCX.
+        const tmp = path.join(ws2, '.e2e-office');
+        fs.mkdirSync(tmp, { recursive: true });
+        const candDir = path.join(runDir, '50_final', 'candidate');
+        fs.mkdirSync(candDir, { recursive: true });
+        const md = await readFile(path.join(runDir, '30_draft', 'draft.md'), 'utf8');
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const htmlParts = [];
+        for (const raw of md.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (line === '') continue;
+          if (line.startsWith('## ')) htmlParts.push(`<h2>${esc(line.slice(3))}</h2>`);
+          else if (line.startsWith('# ')) htmlParts.push(`<h1>${esc(line.slice(2))}</h1>`);
+          else htmlParts.push(`<p>${esc(line.replace(/\[\[mw:[^\]]+\]\]/g, ''))}</p>`);
+        }
+        const htmlPath = path.join(tmp, requirement.deliverable.file.replace(/\.docx$/i, '.html'));
+        fs.writeFileSync(htmlPath, `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(requirement.title)}</title></head><body>${htmlParts.join('\n')}</body></html>\n`, 'utf8');
+        const conv = spawnSync(SOFFICE, ['--headless', '--convert-to', 'docx:MS Word 2007 XML', '--outdir', candDir, htmlPath], {
+          encoding: 'utf8', timeout: 240000, windowsHide: true,
+        });
+        const candidate = path.join(candDir, requirement.deliverable.file);
+        if (conv.status !== 0 || !fs.existsSync(candidate)) throw new Error(`LibreOffice docx conversion failed (exit=${conv.status}): ${cut(conv.stderr, 600)} ${cut(conv.stdout, 300)}`);
+        const sha = await hashFile(candidate);
+        const notes = {
+          schemaVersion: 2,
+          kind: 'materials-workflow/render-notes',
+          adapter: 'office-docx',
+          tool: { name: 'libreoffice', version: 'soffice (release machine)', command: `soffice --headless --convert-to docx:MS Word 2007 XML --outdir ${candDir} ${htmlPath}`, exitCode: 0 },
+          skill: 'libreoffice-headless (fixture for DSH Office tool path)',
+          templateUsed: null,
+        };
+        fs.writeFileSync(path.join(runDir, '50_final', 'render-notes.json'), JSON.stringify(notes, null, 2) + '\n', 'utf8');
+        const secOfClaim = new Map(claims.map((c, i) => [c.id, secs[i].heading]));
+        const finalMap = {
+          schemaVersion: 2,
+          kind: 'materials-workflow/final-map',
+          runId: requirement.id,
+          writer: 'agent',
+          adapter: 'office-docx',
+          candidate: { file: requirement.deliverable.file, sha256: sha },
+          claims: claims.map((c) => ({ claimId: c.id, section: secOfClaim.get(c.id), location: { kind: 'docx', section: secOfClaim.get(c.id), excerpt: c.text } })),
+          acceptance: requirement.acceptance.map((a, i) => {
+            const cid = acceptanceClaimIds[i];
+            const sec = secOfClaim.get(cid);
+            const claim = claims.find((c) => c.id === cid);
+            return { id: a.id, section: sec, location: { kind: 'docx', section: sec, excerpt: claim.text } };
+          }),
+          citations: [],
+        };
+        fs.writeFileSync(path.join(runDir, '50_final', 'final-map.json'), JSON.stringify(finalMap, null, 2) + '\n', 'utf8');
+      },
+    });
+    ws = out.ws;
+    const { runId, runDir, requirement, published, final, units } = out;
+    assert.equal(requirement.workflow, 'review-guide');
+    assert.equal(requirement.preset, 'review-handbook');
+    assert.equal(requirement.deliverable.format, 'docx');
+    assert.equal(requirement.deliverable.file, 'deliverable.docx');
+    assert.equal(requirement.deliverable.citationPolicy, 'none');
+    assert.ok(units.some((u) => u.type === 'question'));
+    assert.equal(out.toolchain.ok, true);
+    assert.equal(out.toolchain.tools.office.status, 'present');
+    assert.equal(out.toolchain.requirements.adapter, 'office-docx');
+    // Candidate is a real ZIP/OOXML produced by LibreOffice; engine sidecar is
+    // the built-in DOCX extraction of those bytes.
+    const cand = await readFile(path.join(runDir, '50_final', 'candidate', 'deliverable.docx'));
+    assert.equal(cand.subarray(0, 2).toString('latin1'), 'PK');
+    const delivered = await readFile(published.delivered);
+    assert.equal(Buffer.compare(delivered, cand), 0);
+    const sidecar = await readFile(path.join(runDir, '50_final', 'deliverable.txt'), 'utf8');
+    for (const h of structures) assert.ok(sidecar.includes(h), `docx sidecar extraction includes heading ${h}`);
+    assert.ok(sidecar.includes('信息熵用来度量随机变量取值的不确定性程度'));
+    const render = await readJson(path.join(runDir, '50_final', 'render.json'));
+    assert.equal(render.adapter, 'office-docx');
+    assert.equal(render.tool.name, 'libreoffice');
+    assert.equal(render.tool.exitCode, 0);
+    assert.equal(render.finalMap.writer, 'agent');
+    assert.equal(render.sidecar.source, 'candidate-text');
+    assert.equal(render.notes.path, '50_final/render-notes.json');
+    const finalMap = await readJson(path.join(runDir, '50_final', 'final-map.json'));
+    assert.equal(finalMap.writer, 'agent');
+    assert.equal(finalMap.candidate.sha256, render.candidate.sha256);
+    assert.equal(finalMap.claims.length, 6);
+    assert.equal(finalMap.acceptance.length, requirement.acceptance.length);
+    const board = await readJson(path.join(runDir, 'board', 'board.json'));
+    assert.ok(board.tasks.filter((t) => t.kind === 'verify').every((t) => t.status === 'done' && t.result?.by?.sessionId !== published.st.ownerSessionId));
+    assert.equal(final.status, 'completed');
+    assert.equal(published.st.status, 'completed');
+    assert.equal(published.evidence.ok, true);
+  } finally {
+    if (priorOffice === undefined) delete process.env.MATERIALS_OFFICE_STATUS;
+    else process.env.MATERIALS_OFFICE_STATUS = priorOffice;
+    await cleanupWorkspace(ws);
+  }
+});
+
+function cut(s, n) {
+  const t = String(s ?? '');
+  return t.length > n ? `${t.slice(0, n)}…` : t;
+}
+
+test('E2E real Chinese OCR (chi_sim): tesseract text → skill:ocr extraction registered at extract submit → claims quote actual OCR lines → engine render → independent verify → approve → publish → evidence verify', { skip: ocrSkip, timeout: 600000 }, async () => {
+  let ws = null;
+  try {
+    const out = await runOcrFlow({ imagePath: OCR_FIXTURE, evidence: 'shallow' });
+    ws = out.ws;
+    const { runId, runDir, requirement, published, final, ocrLines, claims, extractionIndex, units } = out;
+    assert.equal(requirement.workflow, 'general-refine');
+    assert.equal(requirement.preset, 'digest-card');
+    assert.equal(requirement.deliverable.format, 'md');
+    assert.ok(ocrLines.length >= 4, `real OCR lines: ${JSON.stringify(ocrLines)}`);
+    assert.ok(ocrLines.some((l) => l.includes('整理资料必须保留来源依据')), `Chinese OCR output expected to include the fixture line: ${JSON.stringify(ocrLines)}`);
+    const row = extractionIndex.find((r) => r.sourceId === 'S001');
+    assert.equal(row.extractor, 'skill:ocr');
+    assert.equal(row.registeredBy, 'stage:extract');
+    assert.equal(row.status, 'ok');
+    assert.ok(row.images.length === 1 && row.blocks.count >= 5, 'OCR index row records image + text blocks');
+    assert.ok(units.some((u) => u.type === 'file' && u.sourceId === 'S001'));
+    assert.equal(claims.length, 4);
+    for (let i = 0; i < 4; i += 1) assert.equal(claims[i].sources[0].anchor, `p.${i + 1}`);
+    const blocks = (await readFile(path.join(runDir, 'extraction', 'S001', 'blocks.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    assert.ok(blocks.some((b) => b.kind === 'image' && b.anchor === 'img.1'));
+    const delivered = await readFile(published.delivered, 'utf8');
+    for (const line of ocrLines) assert.ok(delivered.includes(line), `deliverable includes real OCR line: ${line}`);
+    assert.equal(delivered.includes('[[mw:'), false);
+    const finalMap = await readJson(path.join(runDir, '50_final', 'final-map.json'));
+    assert.equal(finalMap.claims.length, 4);
+    assert.equal(finalMap.writer, 'engine');
+    assert.equal(final.status, 'completed');
+    assert.equal(published.st.status, 'completed');
+    assert.equal(published.evidence.ok, true);
+    assert.equal(out.verification.length, 2);
   } finally {
     await cleanupWorkspace(ws);
   }

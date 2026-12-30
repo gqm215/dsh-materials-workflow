@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/reproductions",
+  "runId": "req-v1-002",
+  "legacy": true,
+  "reproductions": [],
+  "knownDrift": [],
+  "note": "SEMANTIC_SUPPORT_IS_NOT_PROVEN_BY_ENGINE：legacy 归档不复跑（v0.2 does not re-verify v1 runs）。",
+  "provenance": "legacy-archive"
+}

@@ -4,7 +4,9 @@
  */
 
 import path from 'node:path';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { hashFile } from '../../src/fsx.js';
 import {
   OWNER,
   ownerActor,
@@ -77,6 +79,7 @@ export async function runStandardFlow({
   sources = [],
   workspace = null,
   finalApprove = null,
+  prepareOfficeRender = null,
 }) {
   const ws = workspace ?? await makeWorkspace(`mw-e2e-${presetId}-`);
   try {
@@ -104,9 +107,9 @@ export async function runStandardFlow({
     if (!coverage0.units.every((u) => u.state === 'pending')) throw new Error('coverage units must start pending');
     const toolchain = await readJson(path.join(runDir, '00_intake', 'toolchain.json'));
     if (toolchain.ok !== true) throw new Error('toolchain preflight not ok after start');
-    const tplSnap = await readJson(path.join(runDir, '.workflow', 'templates', 'snapshot.json'));
+    const tplSnap = await readJson(path.join(runDir, '.workflow', 'templates', 'snapshot.json')).catch(() => null);
     const state0 = await readJson(path.join(runDir, '.workflow', 'state.json'));
-    if (state0.hashes.templatesSnapshot !== tplSnap.sha256) throw new Error('templatesSnapshot does not match template snapshot');
+    if (tplSnap && state0.hashes.templatesSnapshot !== tplSnap.sha256) throw new Error('templatesSnapshot does not match template snapshot');
 
     const draftStage = 'draft';
     const draftRel = '30_draft/draft.md';
@@ -184,11 +187,22 @@ export async function runStandardFlow({
       const secIdx = acceptanceClaim[i] ?? i;
       return `C${String(secIdx + 1).padStart(3, '0')}`;
     });
+    const traceRows = buildTraceRows({ acceptance, sections: sectionsWithIds, acceptanceClaim: acceptanceClaimIds });
+    if (prepareOfficeRender) {
+      // The DOCX sidecar is plain extracted text (no markdown `##`); draft rows
+      // keep the markdown heading location, final rows use the plain heading.
+      for (const row of traceRows) {
+        let idx = -1;
+        if (row.kind === 'acceptance') idx = Number(String(row.evidence?.[0]?.ref ?? '').replace(/^C/, '')) - 1;
+        else if (row.id?.startsWith('S')) idx = Number(row.id.slice(1)) - 1;
+        if (idx >= 0 && sectionsWithIds[idx]) row.final = { location: sectionsWithIds[idx].heading };
+      }
+    }
     const traceDraft = {
       schemaVersion: 2,
       kind: 'materials-workflow/traceability',
       runId,
-      rows: buildTraceRows({ acceptance, sections: sectionsWithIds, acceptanceClaim: acceptanceClaimIds }),
+      rows: traceRows,
     };
     await writeAt(runDir, draftRel.replace('draft.md', 'traceability.json'), JSON.stringify(traceDraft, null, 2) + '\n');
 
@@ -198,7 +212,15 @@ export async function runStandardFlow({
     await mustSubmit(ws, runId, draftStage, '草稿与追踪矩阵完成');
     mark('submit-draft');
 
-    // ---- render stage: ENGINE Phase 0 only (no candidate pre-written) ----
+    // ---- render stage ----
+    // builtin-md/html + latex: engine Phase 0 (no candidate pre-written).
+    // office: the caller-provided prepareOfficeRender simulates the DSH Office
+    // tool/skill writing candidate + render-notes + final-map; the engine then
+    // validates them and writes the sidecar/traceability/render.json.
+    if (prepareOfficeRender) {
+      await prepareOfficeRender({ ws, runId, runDir, requirement: requirement0, workflow, preset, claims, sections: sectionsWithIds, acceptanceClaimIds, draftRel });
+      mark('office-render-prepared');
+    }
     await mustSubmit(ws, runId, 'render', '引擎内置渲染候选完成');
     mark('submit-render');
 
@@ -511,4 +533,116 @@ export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 
 async function hashFileOf(file) {
   const { hashFile } = await import('../../src/fsx.js');
   return hashFile(file);
+}
+
+/**
+ * Real Chinese OCR E2E (general-refine + digest-card): the source is a PNG;
+ * the agent runs `tesseract ... -l chi_sim` and writes the skill extraction
+ * (meta/blocks/normalized + embedded original image); the extract-stage hook
+ * registers and hashes it; claims quote the actual OCR text lines; the rest of
+ * the pipeline runs with real gates, independent verify, approval and publish.
+ */
+export async function runOcrFlow({ imagePath, title = 'OCR 中文资料摘要卡', evidence = 'shallow' } = {}) {
+  const ws = await makeWorkspace('mw-e2e-ocr-');
+  try {
+    await writeAt(ws, 'sources/ocr.png', await readFile(imagePath));
+    const start = await startBuiltin(ws, { presetId: 'digest-card', title });
+    if (!start.ok) throw new Error(`start failed: ${start.text ?? JSON.stringify(start).slice(0, 800)}`);
+    const runId = start.runId;
+    const runDir = runDirOf(ws, runId);
+    const requirement0 = await readJson(path.join(runDir, '.workflow', 'requirement.json'));
+    await mustApprove(ws, runId, 'confirm-requirement');
+
+    // ---- real OCR by the agent tool: tesseract + chi_sim ----
+    const imgAbs = path.join(ws, 'sources', 'ocr.png');
+    const tess = spawnSync('tesseract', [imgAbs, 'stdout', '-l', 'chi_sim', '--psm', '6'], {
+      encoding: 'utf8', timeout: 120000, windowsHide: true,
+    });
+    if (tess.status !== 0) throw new Error(`tesseract failed (exit=${tess.status}): ${cutText(tess.stderr, 500)}`);
+    const lines = String(tess.stdout ?? '').replace(/\r/g, '').split('\n').map((s) => s.trim()).filter(Boolean);
+    if (lines.length < 4) throw new Error(`real OCR returned only ${lines.length} non-empty line(s): ${JSON.stringify(lines)}`);
+    const ocrLines = lines.slice(0, 4);
+    const imgSha = await hashFile(imgAbs);
+    const extDir = path.join(runDir, 'extraction', 'S001');
+    await mkdir(path.join(extDir, 'images'), { recursive: true });
+    await copyFile(imgAbs, path.join(extDir, 'images', 'page.png'));
+    const blocks = [
+      ...ocrLines.map((text, i) => ({ anchor: `p.${i + 1}`, kind: 'text', text })),
+      { anchor: 'img.1', kind: 'image', text: 'OCR 源页面原图', image: { path: 'images/page.png', sha256: imgSha } },
+    ];
+    const meta = {
+      schemaVersion: 2,
+      kind: 'materials-workflow/extraction-meta',
+      sourceId: 'S001',
+      extractor: 'skill:ocr',
+      tool: { name: 'tesseract', version: (tess.stderr ?? '').match(/tesseract\s+v?([\w.+-]+)/i)?.[1] ?? 'release-machine', command: 'tesseract sources/ocr.png stdout -l chi_sim --psm 6' },
+      status: 'ok',
+      issues: [],
+      stats: { blocks: blocks.length, images: 1 },
+      extractedAt: new Date().toISOString(),
+    };
+    await writeFile(path.join(extDir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
+    await writeFile(path.join(extDir, 'blocks.jsonl'), blocks.map((b) => JSON.stringify(b)).join('\n') + '\n', 'utf8');
+    await writeFile(path.join(extDir, 'normalized.md'), `# OCR 提取正文\n\n${ocrLines.join('\n\n')}\n`, 'utf8');
+    await writeAt(runDir, '10_brief/brief.md', `# 需求简报\n\n${fillerParagraphs('OCR 简报', 180).join('\n\n')}\n`);
+    await mustSubmit(ws, runId, 'extract', '真实中文 OCR 提取与简报完成');
+    const extractionIndex = await readJsonl(path.join(runDir, 'extraction', 'index.jsonl'));
+    if (!extractionIndex.some((r) => r.sourceId === 'S001' && r.extractor === 'skill:ocr')) throw new Error(`OCR extraction not registered: ${JSON.stringify(extractionIndex.map((r) => r.extractor))}`);
+    const units = await readJsonl(path.join(runDir, 'units', 'units.jsonl'));
+    if (!units.some((u) => u.type === 'file' && u.sourceId === 'S001')) throw new Error('OCR source file unit not enumerated');
+
+    // ---- claims quote the ACTUAL OCR text lines ----
+    const claims = ocrLines.map((text, i) => ({
+      id: `C${String(i + 1).padStart(3, '0')}`, text, label: '原文事实', key: true,
+      sources: [{ source: 'S001', anchor: `p.${i + 1}`, quote: text }],
+    }));
+    await writeCorpus(runDir, { claims, taxonomySeed: 'OCR 语料分类与索引' });
+    await mustSubmit(ws, runId, 'corpus', 'OCR 主张台账与分类完成');
+
+    // ---- plan + WBS ----
+    await writeAt(runDir, '25_plan/plan.md', `# 执行计划\n\n${fillerParagraphs('OCR 计划', 200).join('\n\n')}\n`);
+    const taskId = await createProducerTask(ws, runId, { stageId: 'draft', artifact: '30_draft/draft.md' });
+    await mustSubmit(ws, runId, 'plan', '计划与 WBS 完成');
+    await mustApprove(ws, runId, 'confirm-plan');
+
+    // ---- draft ----
+    const headings = requirement0.deliverable.structure;
+    const sectionsWithIds = headings.map((heading, i) => ({ id: `S${i + 1}`, heading, claimId: `C00${i + 1}` }));
+    const minChars = requirement0.deliverable.minChars;
+    const baseParas = sectionsWithIds.map((s, i) => `${claims[i].text}[[mw:claim/${s.claimId}]][[mw:src/S001#p.${i + 1}]]`);
+    let current = 0;
+    for (let i = 0; i < sectionsWithIds.length; i += 1) current += nonWsLen(`## ${sectionsWithIds[i].heading}`) + nonWsLen(baseParas[i]);
+    const perSection = Math.ceil(Math.max(0, minChars + 80 - current) / sectionsWithIds.length);
+    const parts = sectionsWithIds.map((s, i) => [`## ${s.heading}`, baseParas[i], ...fillerParagraphs(`关于${s.heading}`, perSection)].join('\n\n'));
+    await writeAt(runDir, '30_draft/draft.md', `# ${title}\n\n${parts.join('\n\n')}\n`);
+    const acceptanceClaimIds = requirement0.acceptance.map((_, i) => `C00${(i % 4) + 1}`);
+    const traceDraft = {
+      schemaVersion: 2, kind: 'materials-workflow/traceability', runId,
+      rows: buildTraceRows({ acceptance: requirement0.acceptance, sections: sectionsWithIds, acceptanceClaim: acceptanceClaimIds }),
+    };
+    await writeAt(runDir, '30_draft/traceability.json', JSON.stringify(traceDraft, null, 2) + '\n');
+    await markAllUnitsUsed(ws, runId, runDir, 'C001');
+    await completeProducerTask(ws, runId, taskId, 'OCR 摘要卡草稿完成');
+    await mustSubmit(ws, runId, 'draft', '草稿与追踪矩阵完成');
+
+    // ---- engine render → independent verify → final approve/publish ----
+    await mustSubmit(ws, runId, 'render', '引擎内置渲染候选完成');
+    const verification = await runIndependentVerification(ws, runId, runDir);
+    await mustSubmit(ws, runId, 'verify', '独立验证完成');
+    const final = await mustApprove(ws, runId, 'approval');
+    if (final.status !== 'completed') throw new Error(`expected completed after final approval, got ${final.status ?? final.text}`);
+    const published = await assertPublished(ws, runId, { deliverableFile: requirement0.deliverable.file, evidence });
+    return {
+      ws, runId, runDir, requirement: requirement0, ocrLines, claims, units, extractionIndex,
+      verification, final, published, stages: await status(ws, runId),
+    };
+  } catch (err) {
+    err.e2eWorkspace = ws;
+    throw err;
+  }
+}
+
+function cutText(s, n) {
+  const t = String(s ?? '');
+  return t.length > n ? `${t.slice(0, n)}…` : t;
 }

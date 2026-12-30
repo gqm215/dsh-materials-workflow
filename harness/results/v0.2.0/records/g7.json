@@ -1,0 +1,27 @@
+{
+  "gate": "G7",
+  "status": "pass",
+  "signedBy": "lead (root agent, implementer; real test run on release machine)",
+  "signedAt": "2026-12-30T05:05:28.925Z",
+  "legacyReadOnly": true,
+  "idempotent": true,
+  "xlsxTxtUnpublished": true,
+  "interruptedRecovery": true,
+  "oldEvidencePreserved": true,
+  "migrationReport": {
+    "summaryPath": "harness/results/v0.2.0/migration-sample.json",
+    "samplePath": "harness/results/v0.2.0/migration-workspaces/v1-sample/_dsh/migrations/2026-12-30T05-03-10-391Z-req-v1-001.json"
+  },
+  "tests": [
+    "TEST-MIG-01: v1 read-only (legacy view, write actions LEGACY_RUN_READ_ONLY, v1 bytes unchanged)",
+    "TEST-MIG-02: dry-run writes nothing; migrate creates read-only v2 archive + requirement/deliverable/evidence; v1 intact; rerun skipped; legacy evidence verify pass",
+    "TEST-MIG-03: xlsx/txt unpublished + reported; corrupt/unknown reported without crash",
+    "TEST-MIG-04: interrupted migration resumes; orphan staging cleaned; concurrent migrate serialized",
+    "TEST-MIG-05: naming/ownership; handwritten requirements untouched; conflict reported"
+  ],
+  "evidence": [
+    "harness/results/v0.2.0/records/mig-01.txt",
+    "harness/results/v0.2.0/migration-sample.json"
+  ],
+  "note": "Linux CI TEST-MIG-02 root cause fixed in 8bfc1e4: migrated archives use a dedicated read-only legacy validator and status never reconciles read-only archives. All 5 MIG tests pass on Windows and CI Linux (run 52667706313)."
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/gaps",
+  "runId": "req-v1-001",
+  "legacy": true,
+  "gaps": [],
+  "stats": {
+    "total": 0,
+    "open": 0,
+    "accepted": 0,
+    "resolved": 0
+  },
+  "note": "v0.1 迁移归档：未建立缺口台账；不主张无缺口。"
+}
