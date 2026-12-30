@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Materials Workflow",
-    "description": "Turns collected source materials into verified, requirement-specific deliverables through a code-enforced workflow with frozen sources, stage gates, hashed evidence and human approval.",
+    "description": "A DSH workflow that turns raw source material into verified, requirement-specific deliverables: three workflows, seven presets and nine tools with frozen sources, stage gates, independent verification, human approval and a reproducible proof pack.",
     "detail": "docs/DETAIL.md"
   }
 }
