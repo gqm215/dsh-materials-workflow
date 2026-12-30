@@ -50,8 +50,8 @@ jobs:
       - name: Syntax and manifest validation
         run: |
           node --check index.js
-          node -e "const fs=require('node:fs');const files=['package.json','workflows/materials.json','templates/requirements/minimal.json','templates/requirements/course-handbook.json','locale/en.json','locale/zh.json'];for(const f of files){JSON.parse(fs.readFileSync(f,'utf8'))}console.log('JSON OK:',files.length)"
-          find src scripts tests -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          node -e "const fs=require('node:fs');const files=['package.json','package-lock.json','locale/en.json','locale/zh.json'];for(const f of files){JSON.parse(fs.readFileSync(f,'utf8'))}console.log('JSON OK:',files.length)"
+          find src scripts tests bin -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
           echo "SYNTAX OK"
 
   definitions:

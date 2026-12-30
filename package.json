@@ -26,20 +26,32 @@
   },
   "files": [
     "index.js",
-    "engine.js",
+    "bin",
+    "src",
     "cordis.patch.yml",
     "workflows",
+    "presets",
+    "rubrics",
     "templates",
     "locale",
-    "docs",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/MIGRATION-0.1-to-0.2.md"
   ],
   "scripts": {
-    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/engine.test.mjs\"",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "definitions:validate": "node scripts/validate-definitions.mjs",
-    "formal": "node scripts/formal.mjs"
+    "formal": "node scripts/formal.mjs",
+    "harness:nl": "node scripts/harness-nl.mjs --candidates replay",
+    "harness:quality": "node scripts/harness-quality.mjs",
+    "harness:tests": "node scripts/harness-tests.mjs",
+    "harness:freeze": "node scripts/harness-freeze.mjs",
+    "release:gate": "node scripts/release-gate.mjs"
   },
   "engines": {
     "node": ">=24.0.0",
