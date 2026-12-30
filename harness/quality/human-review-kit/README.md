@@ -12,6 +12,20 @@
 
 每例的 kit 内副本：`samples/<caseId>/artifact.<md|html>`（与归档交付物同字节）与 `samples/<caseId>/proof-summary.md`（与归档证明摘要同字节，sha256 见 `harness/quality/artifacts/v0.2.0/index.json`）。
 
+### 1.1 原始素材（评审必读）：`sources/<caseId>/`
+
+评「忠实 / 准确 / 完整」必须对照原始素材。本包已把 3 个抽样用例**实际使用的原始素材**原样复制到 `sources/<caseId>/`，每份 sha256 已与对应 proof-summary §2 的来源清单逐一核对（见 `sources/manifest.json`，生成器 `harness/quality/build-source-pack.mjs`）：
+
+- `sources/q-01-digest-faithful-md/`：`01-entropy-basics.md`、`02-channel-coding.md`（2 份中文合成讲义，合计约 2.7KB；摘要卡应对其压缩，不新增事实）
+- `sources/q-06-review-handbook-synthesize-md/`：`01-probability-review.md`（1 份中文合成复习讲义，约 2.9KB；含定义、两道例题、易错点与两道自测）
+- `sources/q-09-ppt2book-faithful-md/`：`deck.pptx`（真实可解析的 .pptx，3 页/3 张原图）+ `deck-extracted.md`（同一 `pptxSpec` 的可读转写，仅供阅读，不是流水线输入）
+
+**素材性质**：q-01/q-06/q-09 的来源均为本次评测在临时工作区构造的**合成夹具**（不是真实出版物）；这是固定质量用例的设计，评的是交付物对给定素材的忠实度、覆盖与表达。原始素材中本身可能包含错误/简化（例如 q-06 讲义中的公式写法），评审时请以「交付物是否忠实且有依据」为准，不必把素材本身的表述当作绝对真理。
+
+### 1.2 待返工提示：q-09 当前版本暂不作为评分对象
+
+维护者已确认：`faithful-reconstruct` / `ppt2book` 的交付要求是 **md + LaTeX**（md 需要能以同级图片目录引用原图）；当前 q-09 只跑了 `--format md` 的单文件无图退路，LaTeX 只作为 PDF 路径的中间产物存在、不随交付物交付。因此 **q-09 当前归档版本不符合交付要求，暂缓人工评分**；待规格/实现支持 md 同级图片目录与 LaTeX 交付后重新生成 q-09，再按新版本评审。q-01 与 q-06 不受影响，可先按 `sources/` 中的原始素材评审。
+
 ## 2. 如何盲评（先盲评，后对分）
 
 1. **不要先看模型评审分。** 本包不含任何模型分、人工分或 `harness/results/` 结果；请独立打开上面的 artifact 全文与 proof-summary。
