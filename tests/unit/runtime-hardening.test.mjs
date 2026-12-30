@@ -1038,6 +1038,11 @@ test('BL-8: units-declared workflow: extraction-integrity is enforced at plan (p
     const requirement = await readJson(path.join(runDir, '.workflow', 'requirement.json'));
     const workflow = await readJson(path.join(runDir, '.workflow', 'definition.json'));
     assert.deepEqual(workflow.units, wf.units);
+    // startRun now performs the built-in extraction at intake time, so the
+    // index/artifacts genuinely exist here. To exercise the fail-closed
+    // extraction-integrity gate at plan, tamper one registered artifact after
+    // start (a real mismatch against the frozen index hash => EXTRACTION_INCOMPLETE).
+    await writeFile(path.join(runDir, 'extraction', 'S001', 'blocks.jsonl'), '{"anchor":"L1-L1","kind":"text","text":"已被篡改的提取块"}\n', 'utf8');
     const stageDefOf = (id) => workflow.stages.find((s) => s.id === id);
     const typesFor = (stage) => buildCheckPlan({ stage, stageDef: stageDefOf(stage.id), workflow, requirement })
       .map((i) => ({ type: i.type, engine: i.engine === true, params: i.params }));

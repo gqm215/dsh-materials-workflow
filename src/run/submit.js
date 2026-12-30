@@ -53,6 +53,8 @@ import {
 } from './idempotency.js';
 import { recordCheckAttempts } from '../evidence/build.js';
 import { deepClone, isPlainObject } from './util.js';
+import { runRenderPhase0 } from './render-phase0.js';
+import { afterExtractHook, isExtractStage } from './intake-pipeline.js';
 
 function argError(message, details) {
   return new MaterialsError('INVALID_ARGUMENT', { message, ...(details ? { details } : {}) });
@@ -223,6 +225,28 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     return performPublishRetry({ workspace: ws, runDir, layout, actor, stage, expectedRevision, summary, requestId, clock, runId });
   }
 
+  // ---------------- Render Phase 0 (NO lock, slow) ----------------
+  // builtin-md / builtin-html: render draft + template snapshot → candidate,
+  // sidecar, final traceability, engine final-map and render.json. Office and
+  // latex-pdf are agent-authored and skipped here (never faked). A Phase 0
+  // error is recorded as a failed check below instead of aborting silently.
+  let renderError = null;
+  if (pre.stageDef?.kind === 'render') {
+    try {
+      await runRenderPhase0({
+        runDir,
+        state: pre.state,
+        stageDef: pre.stageDef,
+        requirement: pre.requirement,
+        workflow: pre.workflow,
+        preset: pre.preset,
+        clock,
+      });
+    } catch (err) {
+      renderError = err;
+    }
+  }
+
   // ---------------- Phase A: hash declared artifacts (no lock) ----------------
   const obsA = await observeArtifacts(runDir, pre.declared);
 
@@ -260,6 +284,21 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     const obsB = await observeArtifacts(runDir, declaredNow);
     const diffs = artifactDiff(obsA.list, obsB.list);
 
+    // Extract-stage hook: register agent/skill-written extraction dirs into the
+    // index, then incrementally re-enumerate units (workflow.units) and persist
+    // coverage/units/authority. Runs before the extract gates evaluate so
+    // extraction-complete/integrity and the enumerated units are authoritative.
+    let sideEffects = null;
+    let hookError = null;
+    if (stageDef.kind === 'work' && isExtractStage(workflow, stage)) {
+      try {
+        const hook = await afterExtractHook({ runDir, runId, workflow, requirement: reqNow, preset, now });
+        if (hook.units && hook.units.changed) sideEffects = { coverageRevision: hook.units.coverageRevision };
+      } catch (err) {
+        hookError = err;
+      }
+    }
+
     // Evaluate all gates against the authoritative snapshot (manifest recomputed here).
     const evRes = await evaluateChecks({
       workspace: ws, runDir, state, stage: state.stages[state.currentStageIndex], stageDef,
@@ -267,6 +306,22 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
       artifacts: obsB.list, artifactObs: obsB.obs, clock,
     });
     let results = evRes.results;
+    const syntheticFailure = (type, err, fallbackCode) => ({
+      schemaVersion: 2,
+      kind: 'materials-workflow/check',
+      checkId: `VG-${stage.id}-${type}`,
+      stageId: stage.id,
+      type,
+      ok: false,
+      detail: err?.message ?? String(err),
+      scope: { examined: 0, error: err?.message ?? String(err) },
+      failures: [{ code: err?.code ?? fallbackCode, message: err?.message ?? String(err) }],
+      provenance: 'engine-verified',
+      at: now,
+      durationMs: 0,
+    });
+    if (renderError) results = [...results, syntheticFailure('render-phase0', renderError, 'RENDER_FAILED')];
+    if (hookError) results = [...results, syntheticFailure('extract-hook', hookError, 'EXTRACTION_HOOK_FAILED')];
     let artifactChanged = false;
     if (diffs.length > 0) {
       artifactChanged = true;
@@ -288,6 +343,9 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     const failedChecks = results.filter((r) => !r.ok);
     const ok = failedChecks.length === 0;
     const nextState = deepClone(state);
+    if (sideEffects?.coverageRevision !== null && sideEffects?.coverageRevision !== undefined) {
+      nextState.dataRevisions = { ...nextState.dataRevisions, coverage: sideEffects.coverageRevision };
+    }
     const stageRec = nextState.stages[nextState.currentStageIndex];
     stageRec.attempts += 1;
     stageRec.lastChecks = results;
@@ -319,7 +377,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
       }
       nextState.revision = state.revision + 1;
       nextState.updatedAt = now;
-      nextState.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+      nextState.dataRevisions = { ...nextState.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
       const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: false, stage, runId, code, revision: nextState.revision, replayed: false }, at: now }) : null;
       await assertLeaseOwned(lease);
       assertStateForCommit(nextState);
@@ -379,7 +437,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
       const preparedState = deepClone(working);
       preparedState.revision = state.revision;
       preparedState.updatedAt = now;
-      preparedState.dataRevisions = { ...state.dataRevisions };
+      preparedState.dataRevisions = { ...working.dataRevisions };
       await assertLeaseOwned(lease);
       const pub = await publishCommit({
         workspace: ws, runDir, layout, state, requirement: reqNow, workflow, preset,

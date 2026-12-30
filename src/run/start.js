@@ -57,6 +57,8 @@ import { writeVerifyBriefings } from './verify.js';
 import { hashCanonical, isPlainObject } from './util.js';
 import { RUN_PATHS } from '../constants.js';
 import { assertLeaseOwned } from './guards.js';
+import { snapshotRunTemplate, runToolchainPreflight, extractBuiltinSources, enumerateRunUnits } from './intake-pipeline.js';
+import { emptyGaps } from '../ledger/gaps.js';
 
 function reqError(code, message, details) {
   return new MaterialsError(code, { message, ...(details ? { details } : {}) });
@@ -229,7 +231,6 @@ export async function startRun(workspace, input = {}, actor = {}, opts = {}) {
       const rubric = input.rubric ?? (preset.rubric && defs?.effectiveRubrics?.[preset.rubric] ? defs.effectiveRubrics[preset.rubric] : null);
       const rubricText = rubric ? jsonText(rubric) : 'null\n';
       const rubricSha = rubric ? hashText(rubricText) : null;
-      const templatesSnapshot = hashCanonical({ files: [] });
       const request = {
         schemaVersion: 2,
         kind: 'materials-workflow/start-request',
@@ -249,6 +250,46 @@ export async function startRun(workspace, input = {}, actor = {}, opts = {}) {
       };
       const requestText = jsonText(request);
       const requestSha = hashText(requestText);
+
+      stagingDir = path.join(layout.runsDir, `.tmp-${reqId}-${randomUUID().slice(0, 8)}`);
+      // eslint-disable-next-line no-await-in-loop
+      await mkdir(stagingDir, { recursive: true });
+      for (const dir of ['.workflow', '00_intake', 'extraction', 'units', 'ledger', 'board', '10_brief', '15_outline', '20_corpus', '25_plan', '30_draft', '40_verify', '50_final']) {
+        // eslint-disable-next-line no-await-in-loop
+        await mkdir(path.join(stagingDir, dir), { recursive: true });
+      }
+      // Manifest must exist before unit enumeration (enumerators read it from the run dir).
+      // eslint-disable-next-line no-await-in-loop
+      await writeFileAtomic(path.join(stagingDir, '00_intake', 'manifest.jsonl'), manifestStr);
+      if (sources.skipped.length > 0) {
+        // eslint-disable-next-line no-await-in-loop
+        await writeFileAtomic(path.join(stagingDir, '00_intake', 'skipped.jsonl'), sources.skipped.map((s) => JSON.stringify(s)).join('\n') + '\n');
+      }
+      // ---- intake pipeline (staging; slow operations outside every lock) ----
+      // 1) template resolution + snapshot into `.workflow/templates/`
+      // eslint-disable-next-line no-await-in-loop
+      const templateRes = await snapshotRunTemplate({ workspace: ws, runDir: stagingDir, requirement, preset, workflow });
+      const templatesSnapshot = templateRes.sha256;
+      // 2) real toolchain preflight; blocking results abort start (TOOLCHAIN_MISSING)
+      // eslint-disable-next-line no-await-in-loop
+      const toolchain = await runToolchainPreflight({
+        runDir: stagingDir,
+        requirement,
+        workflow,
+        workflowId: workflow.id,
+        preset,
+        presetId: preset.id,
+        now,
+        ...(opts.preflight ?? {}),
+      });
+      // 3) built-in deterministic extraction (md/txt/docx/pptx) into extraction/
+      // eslint-disable-next-line no-await-in-loop
+      const extraction = await extractBuiltinSources({ runDir: stagingDir, sources, manifestEntries, now });
+      // 4) initial unit enumeration for workflow.units (coverage units start as pending)
+      // eslint-disable-next-line no-await-in-loop
+      const unitRes = await enumerateRunUnits({ runDir: stagingDir, runId: reqId, workflow, requirement, preset, manifestEntries, now });
+      // eslint-disable-next-line no-await-in-loop
+      await writeFileAtomic(path.join(stagingDir, 'ledger', 'gaps.json'), jsonText(emptyGaps(reqId, now)));
       const state = createInitialState({
         runId: reqId,
         requirementId: reqId,
@@ -269,16 +310,9 @@ export async function startRun(workspace, input = {}, actor = {}, opts = {}) {
         budget: { ...requirement.budget, startedAt: now, softExceeded: false },
         now,
       });
+      state.dataRevisions = { ...state.dataRevisions, coverage: unitRes.coverageRevision ?? 0 };
       state.stages[0].artifacts = [{ path: '00_intake/manifest.jsonl', bytes: Buffer.byteLength(manifestStr, 'utf8'), sha256: manifestSha }];
       state.stages[0].lastSummary = `registered ${manifestEntries.length} source file(s)`;
-
-      stagingDir = path.join(layout.runsDir, `.tmp-${reqId}-${randomUUID().slice(0, 8)}`);
-      // eslint-disable-next-line no-await-in-loop
-      await mkdir(stagingDir, { recursive: true });
-      for (const dir of ['.workflow', '00_intake', 'extraction', 'units', 'ledger', 'board', '10_brief', '15_outline', '20_corpus', '25_plan', '30_draft', '40_verify', '50_final']) {
-        // eslint-disable-next-line no-await-in-loop
-        await mkdir(path.join(stagingDir, dir), { recursive: true });
-      }
       // Snapshots + request + state (staging only; atomic visibility at rename).
       // eslint-disable-next-line no-await-in-loop
       await writeFileAtomic(path.join(stagingDir, '.workflow', 'definition.json'), definitionText);
@@ -315,6 +349,8 @@ export async function startRun(workspace, input = {}, actor = {}, opts = {}) {
       const startEvents = [
         { at: now, type: 'run/started', runId: reqId, revision: 1, source, ownerSessionId: actor.sessionId, requirementId: reqId },
         { at: now, type: 'intake/completed', runId: reqId, revision: 1, sources: manifestEntries.length, manifestSha256: manifestSha },
+        { at: now, type: 'extraction/completed', runId: reqId, revision: 1, registered: extraction.registered.length, pending: extraction.pending.length },
+        ...(unitRes.changed ? [{ at: now, type: 'ledger/enumerated', runId: reqId, revision: 1, coverageRevision: unitRes.coverageRevision, units: unitRes.unitCount, added: unitRes.added }] : []),
       ];
       // eslint-disable-next-line no-await-in-loop
       await writeFileAtomic(path.join(stagingDir, '.workflow', 'events.jsonl'), startEvents.map((e) => JSON.stringify(e)).join('\n') + '\n');

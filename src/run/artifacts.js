@@ -25,7 +25,17 @@ function safeDeclaredPath(raw) {
  */
 export function resolveDeclaredArtifacts(stageDef, requirement) {
   const list = Array.isArray(stageDef?.artifacts) ? stageDef.artifacts : [];
-  return list.map((raw) => {
+  const format = requirement?.deliverable?.format ?? null;
+  // Format-conditional artifacts: faithful-reconstruct's render stage declares
+  // `50_final/build/textbook.tex`, which only exists on the LaTeX/PDF route.
+  // On the md/html fallback (`--format md`) the engine renders via builtin-md
+  // and no .tex source is produced, so that artifact is not required/observed.
+  const entries = list.filter((raw) => {
+    const text = String(raw);
+    if (stageDef?.kind === 'render' && text === '50_final/build/textbook.tex' && format !== 'pdf') return false;
+    return true;
+  });
+  return entries.map((raw) => {
     const text = String(raw);
     let rel;
     if (text === '{{candidate}}') rel = `50_final/candidate/${requirement.deliverable.file}`;

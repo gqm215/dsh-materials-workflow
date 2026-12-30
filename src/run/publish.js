@@ -85,7 +85,11 @@ function cleanPassed(state) {
 export async function checkPublishPreconditions({ runDir, layout, state, requirement, workflow, preset = null, approval = null, waived = false }) {
   const failures = [];
   const add = (code, message, extra = {}) => failures.push({ code, message, ...extra });
-  const subjects = await finalSubjects({ runDir, requirement, state });
+  // Pass workflow/preset so the recomputed clean subject uses the SAME
+  // adapter/externalLinks policy as the approval subject (e.g. open-book
+  // externalLinks=allow); otherwise approving and publishing disagree on
+  // cleanDigest for valid external links.
+  const subjects = await finalSubjects({ runDir, requirement, state, workflow, preset });
   const candidatePath = path.join(path.resolve(runDir), '50_final', 'candidate', requirement.deliverable.file);
   let candidateBytes = null;
   let candidateSha = null;

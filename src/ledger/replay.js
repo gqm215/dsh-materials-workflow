@@ -22,6 +22,7 @@ import { validateState } from '../schema/state.js';
 import { RUN_PATHS } from '../constants.js';
 import { isPlainObject } from '../run/util.js';
 import { evaluateChecks } from '../gates/evaluate.js';
+import { publishIntegrity, cleanupCheck } from '../gates/builtin/publish.js';
 import { reproduceClaimData, computeKeyClaims } from './claims.js';
 
 async function loadForReplay(workspace, runId) {
@@ -89,22 +90,61 @@ export async function recheck(workspace, runId, gateId = null, opts = {}) {
     throw new MaterialsError('INVALID_ARGUMENT', { message: `run ${runId} 没有可复跑的阶段` });
   }
   const stageDef = (workflow.stages ?? []).find((s) => s.id === chosen.stage.id) ?? { id: chosen.stage.id, kind: chosen.stage.kind, artifacts: [], checks: [] };
-  const ev = await evaluateChecks({
-    workspace: ws,
-    runDir,
-    state,
-    stage: chosen.stage,
-    stageDef,
-    requirement,
-    workflow,
-    preset,
-    layout,
-    clock: opts.clock,
-  });
   const recorded = new Map((chosen.stage.lastChecks ?? []).map((c) => [c.checkId, c]));
-  let results = ev.results;
+  let results;
+  if (chosen.stage.kind === 'builtin-publish') {
+    // Publish-stage checks are the engine's publish gates (publish-integrity,
+    // cleanup-check), not the generic work-stage plan (manifest/required-
+    // artifacts). Re-running the generic plan here made every deep evidence
+    // verification of a completed, published run drift on VG-publish-01/02.
+    const at = nowIso(opts.clock);
+    const pubCtx = {
+      workspace: ws,
+      runDir,
+      state,
+      stage: chosen.stage,
+      stageDef,
+      requirement,
+      workflow,
+      preset,
+      layout,
+      clock: opts.clock,
+      now: at,
+    };
+    const pi = await publishIntegrity(pubCtx);
+    const cc = await cleanupCheck(pubCtx);
+    const toResult = (seq, type, raw) => ({
+      schemaVersion: 2,
+      kind: 'materials-workflow/check',
+      checkId: `VG-publish-${String(seq).padStart(2, '0')}`,
+      stageId: chosen.stage.id,
+      type,
+      ok: raw?.ok === true,
+      detail: raw?.detail ?? (raw?.ok === true ? 'ok' : 'failed'),
+      scope: isPlainObject(raw?.scope) ? raw.scope : {},
+      ...(Array.isArray(raw?.failures) && raw.failures.length > 0 ? { failures: raw.failures } : {}),
+      provenance: 'engine-verified',
+      at,
+      durationMs: 0,
+    });
+    results = [toResult(1, 'publish-integrity', pi), toResult(2, 'cleanup-check', cc)];
+  } else {
+    const ev = await evaluateChecks({
+      workspace: ws,
+      runDir,
+      state,
+      stage: chosen.stage,
+      stageDef,
+      requirement,
+      workflow,
+      preset,
+      layout,
+      clock: opts.clock,
+    });
+    results = ev.results;
+  }
   if (chosen.focusCheckId) {
-    const focus = ev.results.find((r) => r.checkId === chosen.focusCheckId || r.type === chosen.focusCheckId);
+    const focus = results.find((r) => r.checkId === chosen.focusCheckId || r.type === chosen.focusCheckId);
     if (!focus) {
       throw new MaterialsError('INVALID_ARGUMENT', { message: `阶段 ${chosen.stage.id} 没有检查 ${chosen.focusCheckId}` });
     }

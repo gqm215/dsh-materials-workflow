@@ -106,7 +106,9 @@ async function loadExtraction(runDir, sourceId) {
 
 function extOf(entry) {
   const ext = entry?.ext ?? (typeof entry?.path === 'string' ? path.extname(entry.path).replace(/^\./, '') : '');
-  return String(ext ?? '').toLowerCase();
+  // Manifest entries carry `ext` with a leading dot (".pptx") while workflow
+  // sourceFilter.extensions are declared without it (["pptx"]); normalize both.
+  return String(ext ?? '').toLowerCase().replace(/^\./, '');
 }
 
 function sourceMatchesFilter(entry, filter) {

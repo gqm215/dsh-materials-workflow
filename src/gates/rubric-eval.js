@@ -21,7 +21,11 @@ export const ENGINE_THRESHOLD_KEYS = Object.freeze(['minDimension', 'weightedAve
 
 /** Determine whether a rubric is expected and load/validate the engine snapshot. */
 export async function loadRubricContext({ runDir, state = null, workflow = null, preset = null }) {
-  const declared = workflow?.verification?.rubric ?? workflow?.rubric ?? preset?.rubric ?? null;
+  // Effective rubric selection must match startRun's snapshot selection: a
+  // preset-level rubric (merged base + overrides) wins over the workflow's
+  // default `verification.rubric` (e.g. digest-card -> rubric-digest-v1 over
+  // general-refine's rubric-standard-v1). Fall back to the workflow values.
+  const declared = preset?.rubric ?? workflow?.verification?.rubric ?? workflow?.rubric ?? null;
   const coveredByTask = (workflow?.verification?.tasks ?? []).some((t) => Array.isArray(t?.covers) && t.covers.includes('rubric'));
   const issues = [];
   const file = path.join(path.resolve(runDir), '.workflow', 'rubric.json');

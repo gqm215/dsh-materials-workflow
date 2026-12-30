@@ -90,7 +90,7 @@ test('real definitions: all built-in workflow check types are in the gate catalo
   }
 });
 
-test('real definitions: requirement approve advances into the built-in extract stage; submit fails closed (no extraction/brief yet) instead of vacuous pass', async () => {
+test('real definitions: start auto-extracts built-in sources; requirement approve advances into extract; missing brief fails closed, then extract passes with extraction-complete/integrity really true', async () => {
   const ws = await makeWorkspace('mw-realdefs2-');
   try {
     const start = await startRun(
@@ -116,24 +116,29 @@ test('real definitions: requirement approve advances into the built-in extract s
     assert.equal(st.currentStage.id, 'extract');
     assert.equal(st.derivedState, 'blocked-on-producer');
     const checkTypes = st.lastChecks.map((c) => c.type);
-    // declared checks + implicit ones ran; extraction-complete fails closed (extraction index not built yet)
+    // declared checks + implicit ones ran. startRun's intake pipeline already
+    // performed the built-in extraction (md/txt/docx/pptx) and enumerated units,
+    // so extraction-complete AND extraction-integrity really pass here.
     assert.ok(checkTypes.includes('manifest-integrity'));
     assert.ok(checkTypes.includes('required-artifacts'));
     assert.ok(checkTypes.includes('extraction-complete'));
     const extraction = st.lastChecks.find((c) => c.type === 'extraction-complete');
-    assert.equal(extraction.ok, false, 'extraction-complete must not vacuously pass without extraction/index.jsonl');
+    assert.equal(extraction.ok, true, 'extraction-complete passes on the real start-time extraction index');
+    const extractionIntegrity = st.lastChecks.find((c) => c.type === 'extraction-integrity');
+    assert.ok(extractionIntegrity && extractionIntegrity.ok === true, 'extraction-integrity passes on real extraction artifacts');
     const manifest = st.lastChecks.find((c) => c.type === 'manifest-integrity');
     assert.equal(manifest.ok, true, 'source freeze passed on the real workspace sources');
-    // writing the brief alone is not enough: extraction-complete still fails (honest, fail-closed)
+    // writing the brief alone now makes the extract stage pass (extraction was
+    // already performed and verified at start; no agent pre-write of extraction).
     await mkdir(path.join(runDirOf(ws, runId), '10_brief'), { recursive: true });
-    await writeFile(path.join(runDirOf(ws, runId), '10_brief', 'brief.md'), '# 简报\n\n这是一份足够长的需求简报正文，用于满足最小字符数检查并说明来源与目标。\n'.repeat(2), 'utf8');
+    await writeFile(path.join(runDirOf(ws, runId), '10_brief', 'brief.md'), '# 简报\n\n这是一份足够长的需求简报正文，用于满足最小字符数检查并说明来源与目标。\n'.repeat(4), 'utf8');
     const sub2 = await submitStage(ws, { run: runId, stage: 'extract', expectedRevision: 3, summary: '提取与简报（补简报）' }, { sessionId: OWNER, agentKind: 'main', source: 'tool' }, {});
-    assert.equal(sub2.ok, false);
-    assert.equal(sub2.code, 'EXTRACTION_INCOMPLETE');
+    assert.equal(sub2.ok, true, sub2.text);
     st = await getRunStatus(ws, { run: runId });
-    assert.equal(st.currentStage.id, 'extract');
+    assert.equal(st.currentStage.id, 'corpus');
     assert.equal(st.stages.find((s) => s.id === 'extract').attempts, 2);
-    // failed attempts still advance ONLY control revision (not stage)
+    // failed attempt advanced only the control revision; the successful submit
+    // advanced both revision and stage (rev 2 → 3 failure → 4 success).
     assert.equal(st.revision, 4);
   } finally {
     await cleanupWorkspace(ws);
