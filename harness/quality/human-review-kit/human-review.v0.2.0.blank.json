@@ -1,0 +1,72 @@
+{
+  "_note": "人工盲评表（空白草稿，未评分、未签字、未填时间）。请由真人评审者填写：reviewers[].name / signedAt、samples[].scoredAt / scores / blockingFindings / notes、arbitration[]（若后续与模型分差 >1）、signoff（signedBy/signedAt/statement）。禁止脚本/模型代填分数、姓名、时间或签名。",
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-human-review",
+  "reviewers": [
+    {
+      "id": "rev-1",
+      "name": null,
+      "role": "maintainer",
+      "signedAt": null
+    }
+  ],
+  "samples": [
+    {
+      "caseId": "q-01-digest-faithful-md",
+      "reviewer": "rev-1",
+      "blind": true,
+      "scoredAt": null,
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "notes": null
+    },
+    {
+      "caseId": "q-06-review-handbook-synthesize-md",
+      "reviewer": "rev-1",
+      "blind": true,
+      "scoredAt": null,
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "notes": null
+    },
+    {
+      "caseId": "q-09-ppt2book-faithful-md",
+      "reviewer": "rev-1",
+      "blind": true,
+      "scoredAt": null,
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "notes": null
+    }
+  ],
+  "arbitration": [],
+  "signoff": {
+    "signedBy": null,
+    "signedAt": null,
+    "statement": null
+  }
+}

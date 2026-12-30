@@ -78,9 +78,11 @@ node harness/quality/verify.mjs --result ...
 
 ## 8. 当前状态与待办
 
-- `harness/results/v0.2.0/quality.json`：**不存在**（待真实模型评审+人工盲评+签字）。
+- `harness/results/v0.2.0/quality.json`：**不存在**（独立模型评审已完成；待真人盲评+签字后由 `run.mjs` 组装）。
 - `harness/baselines/quality.v0.2.0.json`：**不存在**（待通过结果后冻结）。
-- `harness/quality/artifacts/v0.2.0/`：未生成（待真实流水线 E2E 产出交付物+证明摘要；G6 覆盖真实 Office/LaTeX/OCR 路径）。
+- `harness/quality/artifacts/v0.2.0/`：**已生成 10/10**（真实流水线全链路 + shallow/deep evidence verify 通过；`index.json`、`GAPS.md`；生成器 `generate-artifacts.mjs`，单人复核可用约 2 分钟重建）。q-09 因 md 渲染器不支持图片语法，正文以文字披露图片归属并将 3 张原图归档于 `assets/`，proof-summary 第 12 节如实说明；首轮模型评审的 blocking 已记录为 resolved，复评通过。
+- 独立模型评审输入：`harness/quality/judge-result.v0.2.0.json`（模型 `deepseek-v4-flash`，独立子代理会话 `5f6aabd9-…`，`independent:true, producer:false`；10 例模型分 + `neg-boilerplate` 2.15 不通过；q-09 复评 4.50）。**这不是人工分**。
+- 人工盲评包：`harness/quality/human-review-kit/`（推荐 q-01/q-06/q-09；`human-review.v0.2.0.blank.json` 分数/姓名/时间/签名全空；等待真人填写）。
 - 模板/示例仅作填写指引；**不是结果**；`verify` 拒绝模板（TEST-HARN-03）。
 - 测试：`tests/unit/harn-04-quality.test.mjs` 覆盖合格/低分/blocking/人工比例不足/未分层/缺维度/越界/缺签名/未盲评/非独立/哈希过期/缺 artifact/缺证据哈希/passRate/仲裁/均分差/套话负对照/基线冻结与容差/存储矛盾/CLI 模板拒绝。
-- 偏差：G5 的「人工一致」用逐维均分差 ≤0.5 + >1 仲裁表达；代码评审而非人工逐项复核全部产物由 G6/G9 与审查记录承担。
+- 偏差：G5 的「人工一致」用逐维均分差 ≤0.5 + >1 仲裁表达；代码评审而非人工逐项复核全部产物由 G6/G9 与审查记录承担。已知产物质量观察（供人工复核，不代填）：q-03/q-10 有少量推断未标注（accuracy=3、major）；q-06 延伸思考中间式笔误（accuracy=3、major）；q-08 自测区两条无题干残句（major）；q-02 参考文献合并在同一 `<p>`；q-07 模板答案顺序/一处 excerpt 定位错配；q-09 md 不内嵌位图（已披露）。

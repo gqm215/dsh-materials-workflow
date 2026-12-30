@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-meta",
+  "caseId": "q-08-open-book-variant-html",
+  "title": "应用密码学开卷资料（选择与判断专项）",
+  "generatedAt": "2026-12-30T07:26:30.041Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "branch": "feat/v0.2-core",
+  "runId": "open-book-20261230-0377",
+  "preset": "open-book",
+  "workflow": "review-guide",
+  "fixture": "sources-openbook",
+  "params": {
+    "mode": "synthesize",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "refine",
+      "digest",
+      "explain"
+    ],
+    "format": "html",
+    "questionTypes": [
+      "choice",
+      "judge"
+    ],
+    "toc": [
+      "知识地图与目录",
+      "分题型答题模板",
+      "典型例题与解析",
+      "开卷自测与答案"
+    ],
+    "workDir": "_dsh"
+  },
+  "requirement": {
+    "mode": "synthesize",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "refine",
+      "digest",
+      "explain"
+    ],
+    "format": "html",
+    "file": "deliverable.html",
+    "structure": [
+      "知识地图与目录",
+      "分题型答题模板",
+      "典型例题与解析",
+      "开卷自测与答案"
+    ],
+    "structureSource": "explicit",
+    "citationPolicy": "none",
+    "minChars": 3000,
+    "minBytes": 4096,
+    "parameters": {
+      "questionTypes": [
+        "choice",
+        "judge"
+      ],
+      "toc": [
+        "知识地图与目录",
+        "分题型答题模板",
+        "典型例题与解析",
+        "开卷自测与答案"
+      ]
+    },
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/open-book-20261230-0377",
+      "evidence": "evidence/open-book-20261230-0377"
+    },
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "按 questionTypes 覆盖全部题型并给出答题模板",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "目录/速查可快速定位全部核心概念与公式（易查性）",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "例题与自测题附答案和解析且正确",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "严格按目录结构组织，无内部标记与引用痕迹",
+        "verify": "deliverable"
+      }
+    ]
+  },
+  "artifact": {
+    "path": "harness/quality/artifacts/v0.2.0/q-08-open-book-variant-html/artifact.html",
+    "deliverablePath": "harness/quality/artifacts/v0.2.0/q-08-open-book-variant-html/deliverable.html",
+    "format": "html",
+    "bytes": 12388,
+    "sha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c"
+  },
+  "deliverable": {
+    "sourcePath": "deliverables/open-book-20261230-0377/deliverable.html",
+    "file": "deliverable.html",
+    "sha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c",
+    "bytes": 12388
+  },
+  "proofSummary": {
+    "path": "harness/quality/artifacts/v0.2.0/q-08-open-book-variant-html/proof-summary.md",
+    "sha256": "836046fd32c9bc2476372e3188b1f1ca8af6891988d5f98edff68be3935ddfc3"
+  },
+  "proofData": {
+    "path": "harness/quality/artifacts/v0.2.0/q-08-open-book-variant-html/proof-data.json",
+    "sha256": "7958052ec7533ab0f1d025c35761f4dbd344b5a87ae9a07817cb008feafb1c06"
+  },
+  "sourceRunDir": "_dsh/runs/open-book-20261230-0377",
+  "sourceWorkspace": {
+    "path": "C:\\Users\\Geqim\\AppData\\Local\\Temp\\mw-g5-q-08--y9iH6K",
+    "temporary": true,
+    "retained": false
+  },
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.html",
+      "path": "deliverables/open-book-20261230-0377/deliverable.html",
+      "bytes": 12388,
+      "sha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c",
+      "format": "html"
+    }
+  },
+  "humanApproval": {
+    "recorded": "none",
+    "method": "test-double (E2E approveAnswer; actor.via=test-double; NOT a real human signoff)",
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:26:19.467Z"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:26:21.015Z"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:26:24.334Z"
+      }
+    ]
+  },
+  "verification": {
+    "verdict": "pass",
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "binding": "ok",
+        "tampered": false
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "binding": "ok",
+        "tampered": false
+      }
+    ],
+    "rubricRecompute": {
+      "id": "rubric-openbook-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "75cb1824286aa086df898f8f1bb592451ecf197be238b6ec081f1165f81de523",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 4,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "method": "E2E helper non-owner verifier/reviewer sessions; model-attested pass reports; rubric 5/5 is an E2E placeholder, NOT the G5 quality score",
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "3acd8ff03d83ec3c41df91e0d0ea927bce8cedce3cbb32cd671dc15a58bf22e5"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "80cb128abea9878f2599dc3c1948afc06435726147bbbe2590249e2066a4b7bd"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    }
+  },
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 16,
+        "gates": 53,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "17531264931fde5568bc551f1c40cf709fe2bfd69bf488800989fd4ba5a3c3c9",
+    "hits": 0,
+    "policy": "none",
+    "externalLinks": "allow",
+    "candidateMatchesDeliverable": true
+  },
+  "sources": [
+    {
+      "id": "S001",
+      "path": "sources/01-crypto-openbook.md",
+      "bytes": 5707,
+      "sha256": "706495cc96d72521454fe0dfafa32b9df7cec20e52f18603aba4710f2f195fec",
+      "extractor": "builtin-text",
+      "status": "ok"
+    }
+  ],
+  "coverage": {
+    "stats": {
+      "total": 12,
+      "pending": 0,
+      "used": 10,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 2,
+      "covered": 10
+    },
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0
+    }
+  },
+  "acceptance": {
+    "acceptanceMet": true,
+    "met": {
+      "met": 8,
+      "partial": 0,
+      "unmet": 0,
+      "total": 8,
+      "metAll": true
+    }
+  },
+  "durationMs": 10851,
+  "generatedBy": "harness/quality/generate-artifacts.mjs"
+}

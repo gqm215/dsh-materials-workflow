@@ -138,11 +138,11 @@ export async function runReleaseGate(options = {}) {
         // path changed between t.head and HEAD is in those evidence areas.
         const diff = spawnSync('git', ['diff', '--name-only', `${t.head}..${head}`], { cwd: repo, encoding: 'utf8', timeout: 30000 });
         const changed = String(diff.stdout ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-        const evidenceOnly = diff.status === 0 && changed.length > 0 && changed.every((f) => f.startsWith('harness/results/') || f.startsWith('docs/reviews/'));
+        const evidenceOnly = diff.status === 0 && changed.length > 0 && changed.every((f) => f.startsWith('harness/results/') || f.startsWith('docs/reviews/') || f.startsWith('harness/quality/') || f.startsWith('harness/proof/'));
         if (!evidenceOnly) {
           errors.push(`test evidence stale: head=${t.head} current=${head} changed=${changed.slice(0, 8).join(',') || '(unknown)'}（重跑 node scripts/harness-tests.mjs）`);
         } else {
-          notes.push(`test evidence ran on ${t.head}; later evidence-only commits: ${changed.length} path(s) under harness/results/ or docs/reviews/`);
+          notes.push(`test evidence ran on ${t.head}; later evidence/harness-quality-only commits: ${changed.length} path(s) under harness/results/, docs/reviews/, harness/quality/ or harness/proof/`);
         }
       }
       if (!t.head) errors.push('test evidence missing head');

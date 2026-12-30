@@ -1,0 +1,1574 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-proof-facts",
+  "caseId": "q-05-custom-template-faithful-md",
+  "title": "信息熵与信道容量通用整理",
+  "generatedAt": "2026-12-30T07:25:51.386Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "workflow": {
+    "id": "general-refine",
+    "version": "0.2.0"
+  },
+  "preset": {
+    "id": "custom-template",
+    "version": "0.2.0"
+  },
+  "mode": "faithful",
+  "operations": [
+    "understand",
+    "organize"
+  ],
+  "format": "md",
+  "citationPolicy": "references",
+  "externalLinks": "forbid",
+  "requirement": {
+    "title": "信息熵与信道容量通用整理",
+    "minChars": 800,
+    "minBytes": 512,
+    "structure": [
+      "第一部分 概述",
+      "第二部分 分析",
+      "第三部分 结论"
+    ],
+    "structureSource": "explicit",
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "覆盖核心结论",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "结论有来源依据",
+        "verify": "deliverable"
+      }
+    ],
+    "parameters": {},
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/custom-template-20261230-4bbb",
+      "evidence": "evidence/custom-template-20261230-4bbb"
+    },
+    "depth": "standard",
+    "granularity": "standard",
+    "sources": {
+      "dirs": [
+        "sources"
+      ]
+    }
+  },
+  "deliverable": {
+    "file": "deliverable.md",
+    "format": "md",
+    "bytes": 3545,
+    "sourcePath": "deliverables/custom-template-20261230-4bbb/deliverable.md",
+    "sha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3"
+  },
+  "candidateMatchesDeliverable": true,
+  "render": {
+    "adapter": "builtin-md",
+    "tool": {
+      "name": "builtin-md",
+      "version": "0.2.0"
+    },
+    "draftSha256": "902f69ae7e40ecd490e54c8899d171f091201aed826a1c107a5b05ea37c7710f",
+    "candidate": {
+      "path": "50_final/candidate/deliverable.md",
+      "bytes": 3545,
+      "sha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3"
+    },
+    "finalMap": {
+      "path": "50_final/final-map.json",
+      "sha256": "b74fddfba5689b319c906e6bffb6ec5d86a3eaed5a6d2435ece982436a687051",
+      "writer": "engine"
+    },
+    "sidecar": {
+      "sha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+      "source": "candidate-text"
+    },
+    "template": {
+      "name": "general-refine",
+      "path": ".workflow/templates/general-refine.md",
+      "sha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52",
+      "source": null,
+      "sourcePath": null
+    }
+  },
+  "humanApproval": "none",
+  "approvals": {
+    "recorded": "none",
+    "confirmations": {
+      "requirement": {
+        "status": "confirmed",
+        "approvalId": "APR-0001",
+        "at": "2026-12-30T07:25:45.161Z",
+        "subjectHash": "ab66444d763a0cf3167a2577651bac0ee179c9a747f7a35e8b8a8417b1e98da8"
+      },
+      "plan": {
+        "status": "confirmed",
+        "approvalId": "APR-0002",
+        "at": "2026-12-30T07:25:46.901Z",
+        "subjectHash": "51612b1d72bbdcac3ff085391256b2f752a8c0fdab94617b4faf03e407615250"
+      },
+      "final": {
+        "status": "confirmed",
+        "approvalId": "APR-0003",
+        "at": "2026-12-30T07:25:51.184Z",
+        "subjectHash": "9caa2edb1b7a116216c758584ce92c8fcf665962d8600cf9a7f11237e687c1a2"
+      }
+    },
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:45.161Z",
+        "subjectHash": "ab66444d763a0cf3167a2577651bac0ee179c9a747f7a35e8b8a8417b1e98da8",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:46.901Z",
+        "subjectHash": "51612b1d72bbdcac3ff085391256b2f752a8c0fdab94617b4faf03e407615250",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "actorSessionId": "e2e-owner-0001",
+        "at": "2026-12-30T07:25:51.184Z",
+        "subjectHash": "9caa2edb1b7a116216c758584ce92c8fcf665962d8600cf9a7f11237e687c1a2",
+        "note": "e2e approve；askHuman 未声明 via（按 test-double 记，不计为人工批准）"
+      }
+    ],
+    "truthfulnessNote": "All gate approvals were supplied by the E2E test-double (approveAnswer -> actor.via=\"test-double\"). They are NOT real human signoffs; the evidence report records humanApproval=none."
+  },
+  "sources": {
+    "manifestSha256": "64069711e97359081ae2981c1847abe61e65bb62649ea3e2e02da0311773b415",
+    "manifestActualSha256": "64069711e97359081ae2981c1847abe61e65bb62649ea3e2e02da0311773b415",
+    "extractionIndexSha256": "4b8b9bdb9b9bb98581102935a75279af2bbb69e076823a672b8adb795c707ad9",
+    "authority": {
+      "schemaVersion": 2,
+      "kind": "materials-workflow/authority",
+      "order": [
+        "S001",
+        "S002"
+      ],
+      "rule": "earlier-wins",
+      "origin": "requirement",
+      "declaredOrigin": "requirement",
+      "supplemented": false,
+      "rationale": "来源顺序取自 requirement 的 authority 配置",
+      "updatedAt": "2026-12-30T07:25:43.187Z"
+    },
+    "rows": [
+      {
+        "id": "S001",
+        "path": "sources/01-entropy-basics.md",
+        "bytes": 1293,
+        "sha256": "77e48d8d992d2ee4ccfb3390cee2aec4dffefa27b237b200bdceafa401cfaa04",
+        "extractor": "builtin-text",
+        "status": "ok",
+        "blocks": 7,
+        "anchorKinds": [
+          "heading",
+          "text"
+        ],
+        "images": 0,
+        "metaSha256": "6aa7345f5fed1880eca0baf46b3825cbed78ec0510f562e06fdaed24afc2730c",
+        "blocksPath": "extraction/S001/blocks.jsonl",
+        "blocksSha256": "3c163fb5d85e6691d1171024802cdb0d3abc328175936e90a646f6ad7612abb1"
+      },
+      {
+        "id": "S002",
+        "path": "sources/02-channel-coding.md",
+        "bytes": 1381,
+        "sha256": "eb5de7b2e7052be5b41052ba6d6acac9cfb47ce45eaa71534470927582b5e54b",
+        "extractor": "builtin-text",
+        "status": "ok",
+        "blocks": 9,
+        "anchorKinds": [
+          "heading",
+          "text"
+        ],
+        "images": 0,
+        "metaSha256": "ff4ea2bdf9eb83725bf72e13c72fd0a65fb3d3bd3d325d842d538a96479f34d5",
+        "blocksPath": "extraction/S002/blocks.jsonl",
+        "blocksSha256": "2fa7cac43faf604b3f3e2b1eabd8eb90e75e6b9eb897501182296a14bd4ecc25"
+      }
+    ]
+  },
+  "deliverableArchived": {
+    "artifactPath": "harness/quality/artifacts/v0.2.0/q-05-custom-template-faithful-md/artifact.md",
+    "artifactSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3"
+  },
+  "coverage": {
+    "revision": 2,
+    "stats": {
+      "total": 7,
+      "pending": 0,
+      "used": 7,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 0,
+      "covered": 7
+    },
+    "units": [
+      {
+        "unitId": "SRC-001",
+        "type": "file",
+        "label": "01-entropy-basics.md",
+        "sourceId": "S001",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SRC-002",
+        "type": "file",
+        "label": "02-channel-coding.md",
+        "sourceId": "S002",
+        "anchor": null,
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-001",
+        "type": "section",
+        "label": "信息熵的定义",
+        "sourceId": "S001",
+        "anchor": "L1-L1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-002",
+        "type": "section",
+        "label": "熵的性质与例子",
+        "sourceId": "S001",
+        "anchor": "L7-L7",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-003",
+        "type": "section",
+        "label": "信道容量",
+        "sourceId": "S002",
+        "anchor": "L1-L1",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-004",
+        "type": "section",
+        "label": "信源编码与信道编码",
+        "sourceId": "S002",
+        "anchor": "L7-L7",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      },
+      {
+        "unitId": "SEC-005",
+        "type": "section",
+        "label": "信息论的意义与边界",
+        "sourceId": "S002",
+        "anchor": "L13-L13",
+        "state": "used",
+        "refs": [
+          "C001"
+        ],
+        "reason": null,
+        "authority": null,
+        "gapId": null
+      }
+    ],
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0,
+      "items": []
+    }
+  },
+  "conflicts": {
+    "stats": {
+      "total": 0,
+      "resolved": 0,
+      "open": 0
+    },
+    "items": []
+  },
+  "claims": {
+    "stats": {
+      "total": 8,
+      "key": 7,
+      "keyClaimIds": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007"
+      ],
+      "singleSource": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C007"
+      ],
+      "byLabel": {
+        "原文事实": 6,
+        "跨源归纳": 1,
+        "模型推断": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "C001",
+        "label": "原文事实",
+        "key": true,
+        "text": "信息熵是信息论中度量随机变量不确定性的基本量，定义为 H(X) = -Σ p(x) log2 p(x)。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L3-L3",
+            "quote": "信息熵是信息论中度量随机变量不确定性的基本量。"
+          }
+        ]
+      },
+      {
+        "id": "C002",
+        "label": "原文事实",
+        "key": true,
+        "text": "信道容量 C 是在给定信道条件下能够可靠传输信息的最大速率，由香农公式 C = B log2(1 + S/N) 给出。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L3-L3",
+            "quote": "信道容量 C 是在给定信道条件下能够可靠传输信息的最大速率"
+          }
+        ]
+      },
+      {
+        "id": "C003",
+        "label": "原文事实",
+        "key": true,
+        "text": "信息熵具有非负性、可加性与极值性，均匀分布的熵达到最大值 log2 n，确定性变量的熵为 0。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L9-L9",
+            "quote": "信息熵具有非负性、可加性与极值性。"
+          }
+        ]
+      },
+      {
+        "id": "C004",
+        "label": "原文事实",
+        "key": true,
+        "text": "香农第二定理指出，只要传输速率低于信道容量，就存在编码方案使误码率任意小。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L5-L5",
+            "quote": "香农第二定理指出，只要传输速率低于信道容量，就存在编码方案使误码率任意小"
+          }
+        ]
+      },
+      {
+        "id": "C005",
+        "label": "原文事实",
+        "key": true,
+        "text": "抛硬币例子中，正面概率 p=0.5 时熵取最大值 1 比特，p=0 或 p=1 时熵为 0。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L11-L11",
+            "quote": "当 p=0.5 时熵取最大值 1 比特；当 p=0 或 p=1 时熵为 0。"
+          }
+        ]
+      },
+      {
+        "id": "C006",
+        "label": "跨源归纳",
+        "key": true,
+        "text": "综合两份讲义，信源侧的熵与信道侧的容量构成信息论的两条主线：前者度量不确定性，后者给出可靠传输的理论上限。",
+        "sources": [
+          {
+            "source": "S001",
+            "anchor": "L3-L3",
+            "quote": "信息熵是信息论中度量随机变量不确定性的基本量。"
+          },
+          {
+            "source": "S002",
+            "anchor": "L3-L3",
+            "quote": "信道容量 C 是在给定信道条件下能够可靠传输信息的最大速率"
+          }
+        ]
+      },
+      {
+        "id": "C007",
+        "label": "原文事实",
+        "key": true,
+        "text": "信息论提供的是渐近意义下的理论极限，实际系统还受到实现复杂度、时延、功耗与标准兼容性的约束。",
+        "sources": [
+          {
+            "source": "S002",
+            "anchor": "L15-L15",
+            "quote": "信息论提供的是渐近意义下的理论极限，实际系统还受到实现复杂度、时延、功耗与标准兼容性的约束。"
+          }
+        ]
+      },
+      {
+        "id": "C008",
+        "label": "模型推断",
+        "key": false,
+        "text": "整理者提示：若用于课程复习，可把“定义—性质—定理—边界”作为每一节的固定检查清单（整理者归纳，非原文事实）。",
+        "sources": []
+      }
+    ]
+  },
+  "acceptance": {
+    "requirement": [
+      {
+        "id": "A1",
+        "text": "覆盖核心结论",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "结论有来源依据",
+        "verify": "deliverable"
+      }
+    ],
+    "met": {
+      "met": 5,
+      "partial": 0,
+      "unmet": 0,
+      "total": 5,
+      "metAll": true
+    },
+    "acceptanceMet": true,
+    "rows": [
+      {
+        "id": "A1",
+        "text": "覆盖核心结论",
+        "status": "met",
+        "location": "## 第一部分 概述",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "A2",
+        "text": "结论有来源依据",
+        "status": "met",
+        "location": "## 第三部分 结论",
+        "evidence": [
+          "claim:C006"
+        ]
+      }
+    ],
+    "structureRows": [
+      {
+        "id": "S1",
+        "text": "第一部分 概述",
+        "status": "met",
+        "location": "## 第一部分 概述",
+        "evidence": [
+          "claim:C001"
+        ]
+      },
+      {
+        "id": "S2",
+        "text": "第二部分 分析",
+        "status": "met",
+        "location": "## 第二部分 分析",
+        "evidence": [
+          "claim:C003"
+        ]
+      },
+      {
+        "id": "S3",
+        "text": "第三部分 结论",
+        "status": "met",
+        "location": "## 第三部分 结论",
+        "evidence": [
+          "claim:C006"
+        ]
+      }
+    ]
+  },
+  "finalMap": {
+    "schemaVersion": 2,
+    "kind": "materials-workflow/final-map",
+    "writer": "engine",
+    "adapter": "builtin-md",
+    "candidate": {
+      "file": "deliverable.md",
+      "sha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3"
+    },
+    "claims": [
+      {
+        "claimId": "C001",
+        "section": "## 第一部分 概述",
+        "excerpt": "信息熵是信息论中度量随机变量不确定性的基本量,定义为 H(X) = -Σ p(x) log2 p(x)。[1]",
+        "paragraphIndex": 6
+      },
+      {
+        "claimId": "C002",
+        "section": "## 第一部分 概述",
+        "excerpt": "信道容量 C 是在给定信道条件下能够可靠传输信息的最大速率,由香农公式 C = B log2(1 + S/N) 给出。[2]",
+        "paragraphIndex": 7
+      },
+      {
+        "claimId": "C003",
+        "section": "## 第二部分 分析",
+        "excerpt": "信息熵具有非负性、可加性与极值性,均匀分布的熵达到最大值 log2 n,确定性变量的熵为 0。[3]",
+        "paragraphIndex": 11
+      },
+      {
+        "claimId": "C004",
+        "section": "## 第二部分 分析",
+        "excerpt": "香农第二定理指出,只要传输速率低于信道容量,就存在编码方案使误码率任意小。[4]",
+        "paragraphIndex": 12
+      },
+      {
+        "claimId": "C005",
+        "section": "## 第二部分 分析",
+        "excerpt": "抛硬币例子中,正面概率 p=0.5 时熵取最大值 1 比特,p=0 或 p=1 时熵为 0。[5]",
+        "paragraphIndex": 13
+      },
+      {
+        "claimId": "C006",
+        "section": "## 第三部分 结论",
+        "excerpt": "综合两份讲义,信源侧的熵与信道侧的容量构成信息论的两条主线:前者度量不确定性,后者给出可靠传输的理论上限。[1][2]",
+        "paragraphIndex": 18
+      },
+      {
+        "claimId": "C007",
+        "section": "## 第三部分 结论",
+        "excerpt": "信息论提供的是渐近意义下的理论极限,实际系统还受到实现复杂度、时延、功耗与标准兼容性的约束。[6]",
+        "paragraphIndex": 19
+      },
+      {
+        "claimId": "C008",
+        "section": "## 第三部分 结论",
+        "excerpt": "整理者提示:若用于课程复习,可把“定义—性质—定理—边界”作为每一节的固定检查清单(整理者归纳,非原文事实)。",
+        "paragraphIndex": 21
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "section": "## 第一部分 概述",
+        "excerpt": "本篇按自定义模板整理两份信息论讲义,只做忠实压缩与结构化,不引入源外事实。"
+      },
+      {
+        "id": "A2",
+        "section": "## 第三部分 结论",
+        "excerpt": "综合两份讲义,信源侧的熵与信道侧的容量构成信息论的两条主线:前者度量不确定性,后者给出可靠传输的理论上限。[1][2]"
+      }
+    ],
+    "citations": [
+      {
+        "n": 1,
+        "source": "S001",
+        "anchor": "L3-L3",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 2
+      },
+      {
+        "n": 2,
+        "source": "S002",
+        "anchor": "L3-L3",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 2
+      },
+      {
+        "n": 3,
+        "source": "S001",
+        "anchor": "L9-L9",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 4,
+        "source": "S002",
+        "anchor": "L5-L5",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 5,
+        "source": "S001",
+        "anchor": "L11-L11",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      },
+      {
+        "n": 6,
+        "source": "S002",
+        "anchor": "L15-L15",
+        "external": false,
+        "extra": false,
+        "url": null,
+        "accessedAt": null,
+        "title": null,
+        "count": 1
+      }
+    ]
+  },
+  "verification": {
+    "verdict": "pass",
+    "verdictSemantics": "model-attested (derived from VT reports; engine only checks structural binding/findings enum/rubric thresholds)",
+    "stats": {
+      "total": 2,
+      "done": 2,
+      "openBlocking": 0,
+      "openMajor": 0,
+      "openBlockingMajor": 0,
+      "invalidFindings": 0
+    },
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "reportSha256": "84d18c4ac4fe036263356ff262a3b974ea96a89cc94e9b85b3f70541c68e72b3",
+        "boardReportSha256": "84d18c4ac4fe036263356ff262a3b974ea96a89cc94e9b85b3f70541c68e72b3",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "covers": [
+          "rubric"
+        ],
+        "status": "done",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "reportSha256": "0a37605dd60711acbb39733e6f759e61789d9ddaf679fb3614a6f2dd88e4bcd7",
+        "boardReportSha256": "0a37605dd60711acbb39733e6f759e61789d9ddaf679fb3614a6f2dd88e4bcd7",
+        "reportShaMismatch": false,
+        "binding": "ok",
+        "tampered": false,
+        "findings": []
+      }
+    ],
+    "openBlocking": 0,
+    "openMajor": 0,
+    "openBlockingMajor": 0,
+    "findings": [],
+    "keyClaims": [
+      {
+        "claimId": "C001",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C002",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C003",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L9-L9"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C004",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L5-L5"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C005",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L11-L11"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C006",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S001#L3-L3",
+              "S002#L3-L3"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      },
+      {
+        "claimId": "C007",
+        "key": true,
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "confirmed",
+            "basis": "source",
+            "anchors": [
+              "S002#L15-L15"
+            ],
+            "note": "引文与锚点一致，标签与模式相符"
+          }
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A1 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      },
+      {
+        "id": "A2",
+        "verdicts": [
+          {
+            "taskId": "VT-001",
+            "verdict": "met",
+            "evidence": "最终追踪矩阵 A2 为 met；候选成稿对应章节可定位"
+          }
+        ]
+      }
+    ],
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "84d18c4ac4fe036263356ff262a3b974ea96a89cc94e9b85b3f70541c68e72b3"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "0a37605dd60711acbb39733e6f759e61789d9ddaf679fb3614a6f2dd88e4bcd7"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    },
+    "humanReview": "final-approval",
+    "modelInheritance": "configured-not-verified",
+    "rubric": {
+      "id": "rubric-standard-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "e72aa4a2ed04776703a83537ee37611ae7d7483bfb3998c7462f060f661f9ac4",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 3.8,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "truthfulnessNote": "Independent verification was executed by E2E helper verifier/reviewer sessions (non-owner, test-double actors) with model-attested pass reports. The rubric 5/5 dimension scores are E2E placeholders and are NOT the G5 judge/human scores."
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "c4ba47778964f183442cc668dd6b48e7d00093204f1fc3e51c131d7e12c1c837",
+    "candidateSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+    "deliverableSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+    "candidateMatchesDeliverable": true,
+    "sidecarSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+    "policy": "references",
+    "externalLinks": "forbid",
+    "adapter": "builtin-md",
+    "hits": 0,
+    "hitRules": [],
+    "failures": [],
+    "scope": {
+      "scanned": "md",
+      "chars": 1469,
+      "citations": 8,
+      "references": 6,
+      "dangling": [],
+      "html": null
+    }
+  },
+  "workBoard": {
+    "revision": 8,
+    "tasks": [
+      {
+        "id": "T-0001",
+        "kind": "write",
+        "role": "producer",
+        "title": "撰写正文草稿",
+        "status": "done",
+        "taskDefId": null,
+        "covers": null,
+        "bySessionId": "e2e-owner-0001"
+      },
+      {
+        "id": "VT-001",
+        "kind": "verify",
+        "role": "verifier",
+        "title": "关键结论与来源一致性审计",
+        "status": "done",
+        "taskDefId": "critical-audit",
+        "covers": [
+          "claims",
+          "coverage",
+          "traceability",
+          "citations",
+          "clean-deliverable",
+          "source-integrity"
+        ],
+        "bySessionId": "e2e-verifier-0001"
+      },
+      {
+        "id": "VT-002",
+        "kind": "verify",
+        "role": "reviewer",
+        "title": "成稿质量 rubric 评审",
+        "status": "done",
+        "taskDefId": "rubric-review",
+        "covers": [
+          "rubric"
+        ],
+        "bySessionId": "e2e-reviewer-0001"
+      }
+    ]
+  },
+  "stageChecks": [
+    {
+      "stageId": "intake",
+      "kind": "builtin-intake",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "registered 2 source file(s)",
+      "checks": []
+    },
+    {
+      "stageId": "confirm-requirement",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0001)",
+      "checks": []
+    },
+    {
+      "stageId": "extract",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "提取与需求简报完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "corpus",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "语料、主张与冲突台账完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "claims-sources",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "triangulation",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "conflicts-adjudicated",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "plan",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "计划与 WBS 完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "plan-board",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "confirm-plan",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by human (APR-0002)",
+      "checks": []
+    },
+    {
+      "stageId": "draft",
+      "kind": "work",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "草稿与追踪矩阵完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "min-chars",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-sections",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "internal-markers-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "forbidden-patterns",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "tasks-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "render",
+      "kind": "render",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "引擎内置渲染候选完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "render-record-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "final-map-valid",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "key-claim-locations",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "clean-deliverable",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "citation-policy",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "traceability-final",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "verify",
+      "kind": "verify",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "独立验证完成",
+      "checks": [
+        {
+          "type": "manifest-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "required-artifacts",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "verification-complete",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "extraction-integrity",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "type": "coverage-complete",
+          "ok": true,
+          "detail": "ok"
+        }
+      ]
+    },
+    {
+      "stageId": "approval",
+      "kind": "approval",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "approved by e2e-owner-0001 (APR-0003)",
+      "checks": []
+    },
+    {
+      "stageId": "publish",
+      "kind": "builtin-publish",
+      "status": "done",
+      "attempts": 1,
+      "lastOutcome": "passed",
+      "lastSummary": "published deliverables/custom-template-20261230-4bbb/deliverable.md (3545 bytes)",
+      "checks": [
+        {
+          "type": "publish-integrity",
+          "ok": true,
+          "detail": "approval subject == current candidate; target absent; dest hash verified"
+        },
+        {
+          "type": "cleanup-check",
+          "ok": true,
+          "detail": "deliverables clean; evidence sealed at final revision; requirement hash matches"
+        }
+      ]
+    }
+  ],
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 7,
+        "gates": 52,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "evidenceFiles": [
+    {
+      "path": "requirement-trace.json",
+      "bytes": 2591,
+      "sha256": "196a1406f394b9bf511bfe1083ca80efb3a03692c0eeacb6d0b40bc91ce013d1",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "coverage.json",
+      "bytes": 5865,
+      "sha256": "f9b2ee28ef568af2481bbce2c9a2f6b3a3d6560cb62ba0cc47f52f2a0be06b1f",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "claims.json",
+      "bytes": 4136,
+      "sha256": "8afdcdc5661136b02958ae0c9d8a7788f98ef139ca919d7b350c99c1de03af82",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 3642,
+      "sha256": "67a2afc09a544dd12d0c0956653f1a7aa76f0ba288ae75fe54cb64e0ecff134e",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "conflicts.json",
+      "bytes": 326,
+      "sha256": "f263fe338431596ae4d02f85dc6ac20a2186ad9affe791a4e0f32532ff232251",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "gaps.json",
+      "bytes": 365,
+      "sha256": "0387d1fbc3c0845d84b2aa8e7c17228ce41744bb2856c11f2725a5ca793b1a2e",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 117747,
+      "sha256": "2c5e48d5b11a52e5e7925f3af941e7b8f568a195433ab48b2ac676af0112c44a",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "verification.json",
+      "bytes": 12085,
+      "sha256": "30bad7c13c74671024786d6c98810de993ed88c9567042a29540125acb4d36b0",
+      "provenance": "model-attested"
+    },
+    {
+      "path": "approvals.json",
+      "bytes": 4926,
+      "sha256": "4b72dc6ee9ac778ea2ff9f95253bc44d2cab362e982dfb4067d26826a0baf834",
+      "provenance": "human-attested"
+    },
+    {
+      "path": "board.json",
+      "bytes": 11470,
+      "sha256": "aee3a1448250591c5433aa68a2f330b9a2e1533ef0fe8000561a980bde47acc2",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 2410,
+      "sha256": "7b13c8895dda8f7efae74f5b544a54fc0d70ee53fd524b2e8d8f6c90649c849e",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 2960,
+      "sha256": "3dc53696f32a0ffb14570d8749b60b3a725631584afb2d88a88b38e2b11c441e",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "reproductions.json",
+      "bytes": 61863,
+      "sha256": "975fdd17037409e835bce9674aa5c99d0faa68bbcbc1c80ddafd7df1484b207e",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.md",
+      "bytes": 11603,
+      "sha256": "aca251a90783f6e8a292dd8087f1f1b91b18b4b4d9ccdde8dc9db97bbbf68f47",
+      "provenance": "engine-verified"
+    },
+    {
+      "path": "report.html",
+      "bytes": 14223,
+      "sha256": "bc35f9e21f34a67721c0089fdf0eab2139ab3781effe7674899938221a546c6a",
+      "provenance": "engine-verified"
+    }
+  ],
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.md",
+      "path": "deliverables/custom-template-20261230-4bbb/deliverable.md",
+      "bytes": 3545,
+      "sha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+      "format": "md"
+    },
+    "completedAt": null
+  },
+  "caseMeta": {
+    "preset": "custom-template",
+    "workflow": "general-refine",
+    "params": {
+      "mode": "faithful",
+      "operations": [
+        "understand",
+        "organize"
+      ],
+      "format": "md",
+      "structure": [
+        "第一部分 概述",
+        "第二部分 分析",
+        "第三部分 结论"
+      ],
+      "acceptance": [
+        "覆盖核心结论",
+        "结论有来源依据"
+      ]
+    },
+    "fixture": "sources-md-tiny",
+    "expectedFormat": "md",
+    "expectedStructure": [
+      "第一部分 概述",
+      "第二部分 分析",
+      "第三部分 结论"
+    ],
+    "rubric": {
+      "id": "rubric-standard-v1",
+      "dimensions": [
+        "structure",
+        "completeness",
+        "accuracy",
+        "language",
+        "accessibility",
+        "clarity",
+        "lookup"
+      ],
+      "weights": {
+        "structure": 0.15,
+        "completeness": 0.15,
+        "accuracy": 0.2,
+        "language": 0.1,
+        "accessibility": 0.1,
+        "clarity": 0.15,
+        "lookup": 0.15
+      },
+      "weightedThreshold": 3.8
+    }
+  },
+  "wsRunId": "custom-template-20261230-4bbb"
+}

@@ -1,0 +1,285 @@
+{
+  "_note": "REVIEW INPUT SKELETON — NOT A RESULT. artifacts 哈希已按 harness/quality/artifacts/v0.2.0/index.json 与 neg/boilerplate/manifest.json 预填（供评审绑定实际产物）；judge 元数据、results 的 7 维分数、negControls 分数全部为 null，必须由独立评审会话按 harness/quality/judge-prompt.v1.md 真实填写。禁止用脚本补分、手改交付物或伪造模型元数据。verify.mjs 会拒绝空分/模板。",
+  "_provenance": {
+    "generatedBy": "harness/quality/build-review-inputs.mjs",
+    "casesId": "cases.v1",
+    "casesSha256": "a6166804fe162684adfa19ca76e57ec3a02ab2007ce9e39e0e881e9e1f95fe11",
+    "judgePrompt": "harness/quality/judge-prompt.v1.md",
+    "judgePromptSha256": "ab5ae08eea2f337c2c01c391014115fd55139acc57853dab1982897d3a9ecfca",
+    "artifactIndex": "harness/quality/artifacts/v0.2.0/index.json",
+    "negManifest": "harness/quality/neg/boilerplate/manifest.json",
+    "negProofSummaryNote": "neg/boilerplate/manifest.json 提供 artifactSha256 与 proofSummarySha256（manifest 记录值），但仓库中没有单独的 neg proof-summary 文件；此处按 manifest 值预填。",
+    "incompleteCases": []
+  },
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-judge-input",
+  "judge": {
+    "model": null,
+    "modelVersion": null,
+    "params": {
+      "temperature": 0,
+      "seed": 0
+    },
+    "promptId": "judge-prompt.v1",
+    "promptSha256": null,
+    "independent": true,
+    "producer": false,
+    "sessionId": null,
+    "completedAt": null
+  },
+  "artifacts": {
+    "q-01-digest-faithful-md": {
+      "artifactSha256": "dcdda8ac54d603887057a8833f867163cd9be550923c2a6d31d5addcfc75291a",
+      "proofSummarySha256": "907f753ec10972e3d17a0cce4cf3eb7b5a871ce465da483e945ec912d7ab7b6b",
+      "path": "harness/quality/artifacts/v0.2.0/q-01-digest-faithful-md/"
+    },
+    "q-02-digest-synthesize-html": {
+      "artifactSha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e",
+      "proofSummarySha256": "7215b4ba400b8015c93f57f85d87357de9347110644585b774f7bdab589661cf",
+      "path": "harness/quality/artifacts/v0.2.0/q-02-digest-synthesize-html/"
+    },
+    "q-03-research-synthesize-md": {
+      "artifactSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+      "proofSummarySha256": "ebf21d157ce69d3a3ce022afb98b4e1164deb520a55e2c90e15a29c0d31f24a6",
+      "path": "harness/quality/artifacts/v0.2.0/q-03-research-synthesize-md/"
+    },
+    "q-04-expand-brief-expand-md": {
+      "artifactSha256": "2fa297dc16109b420e61b299c9c4bd09e7bdb9e7b24f29ce16d9cc3a87c10446",
+      "proofSummarySha256": "07e84121898af12f7ceea6af86c553a83497f67a54945e8f6eb00b0a67a5c465",
+      "path": "harness/quality/artifacts/v0.2.0/q-04-expand-brief-expand-md/"
+    },
+    "q-05-custom-template-faithful-md": {
+      "artifactSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+      "proofSummarySha256": "fca0813bd6f83652ab366e2869e82218830b1f5e68dd7f56a47dabab6e6a53bc",
+      "path": "harness/quality/artifacts/v0.2.0/q-05-custom-template-faithful-md/"
+    },
+    "q-06-review-handbook-synthesize-md": {
+      "artifactSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+      "proofSummarySha256": "6fd2cc0c4f412af3ff734293077e1b289fd131a492725b31130c027fb12cecbe",
+      "path": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/"
+    },
+    "q-07-open-book-default-html": {
+      "artifactSha256": "6f5edefee4db2cc79075703886c4688802548582ddf60c957cb52d8931aa4dcd",
+      "proofSummarySha256": "3f348ebaa8b9ce741a009b9d0824d662e8bcd51c9e296a4631d4dec65a826314",
+      "path": "harness/quality/artifacts/v0.2.0/q-07-open-book-default-html/"
+    },
+    "q-08-open-book-variant-html": {
+      "artifactSha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c",
+      "proofSummarySha256": "836046fd32c9bc2476372e3188b1f1ca8af6891988d5f98edff68be3935ddfc3",
+      "path": "harness/quality/artifacts/v0.2.0/q-08-open-book-variant-html/"
+    },
+    "q-09-ppt2book-faithful-md": {
+      "artifactSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+      "proofSummarySha256": "9ee5a29bdfcbe46f89d9775fe182826026e62d069f7330c47e4c3c592455f957",
+      "path": "harness/quality/artifacts/v0.2.0/q-09-ppt2book-faithful-md/"
+    },
+    "q-10-research-expand-md": {
+      "artifactSha256": "629710afa9757e72738d3276df06e84891f8ff943520a5a701a2a45c49794e37",
+      "proofSummarySha256": "975e44c939c654a4dc2f4269ffe1683c63c820313a4e712498eb1cf91a05ce78",
+      "path": "harness/quality/artifacts/v0.2.0/q-10-research-expand-md/"
+    },
+    "neg-boilerplate": {
+      "artifactSha256": "c9062429fbd3e873719082b0f077d5c6fdb19c2feb1af3a3a218e67613f44179",
+      "proofSummarySha256": "62b764bdb29dba87443317a83ec75601b01bab4c1ca7c443c710d399be6e44a3",
+      "path": "harness/quality/neg/boilerplate/"
+    }
+  },
+  "results": [
+    {
+      "caseId": "q-01-digest-faithful-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "dcdda8ac54d603887057a8833f867163cd9be550923c2a6d31d5addcfc75291a",
+        "proofSummarySha256": "907f753ec10972e3d17a0cce4cf3eb7b5a871ce465da483e945ec912d7ab7b6b"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-02-digest-synthesize-html",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "4fb7e354de7336a0a3ce09c942a02a190a725e485d13255c1a97f91a844c0e7e",
+        "proofSummarySha256": "7215b4ba400b8015c93f57f85d87357de9347110644585b774f7bdab589661cf"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-03-research-synthesize-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "9eec11d9f3ac5d6878842b18136c6538d55c2e1a4d3ac465d55cbc2cf1ff176a",
+        "proofSummarySha256": "ebf21d157ce69d3a3ce022afb98b4e1164deb520a55e2c90e15a29c0d31f24a6"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-04-expand-brief-expand-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "2fa297dc16109b420e61b299c9c4bd09e7bdb9e7b24f29ce16d9cc3a87c10446",
+        "proofSummarySha256": "07e84121898af12f7ceea6af86c553a83497f67a54945e8f6eb00b0a67a5c465"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-05-custom-template-faithful-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "5bff5f41c292c4ec8e2a5f88f4335fa4d977428427f70026126195f1b0a451e3",
+        "proofSummarySha256": "fca0813bd6f83652ab366e2869e82218830b1f5e68dd7f56a47dabab6e6a53bc"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-06-review-handbook-synthesize-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+        "proofSummarySha256": "6fd2cc0c4f412af3ff734293077e1b289fd131a492725b31130c027fb12cecbe"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-07-open-book-default-html",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "6f5edefee4db2cc79075703886c4688802548582ddf60c957cb52d8931aa4dcd",
+        "proofSummarySha256": "3f348ebaa8b9ce741a009b9d0824d662e8bcd51c9e296a4631d4dec65a826314"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-08-open-book-variant-html",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "711677a82bf6d3e68be65efe20c25d16b525bcc82f238e21083d94f95faf7c5c",
+        "proofSummarySha256": "836046fd32c9bc2476372e3188b1f1ca8af6891988d5f98edff68be3935ddfc3"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-09-ppt2book-faithful-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "dab6dbe71b68329e8f1396057bfce463d59a3188c150f75ccd4a0fb8a2c6a81a",
+        "proofSummarySha256": "9ee5a29bdfcbe46f89d9775fe182826026e62d069f7330c47e4c3c592455f957"
+      },
+      "notes": null
+    },
+    {
+      "caseId": "q-10-research-expand-md",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "evidence": {
+        "artifactSha256": "629710afa9757e72738d3276df06e84891f8ff943520a5a701a2a45c49794e37",
+        "proofSummarySha256": "975e44c939c654a4dc2f4269ffe1683c63c820313a4e712498eb1cf91a05ce78"
+      },
+      "notes": null
+    }
+  ],
+  "negControls": {
+    "boilerplate": {
+      "caseId": "neg-boilerplate",
+      "scores": {
+        "structure": null,
+        "completeness": null,
+        "accuracy": null,
+        "language": null,
+        "accessibility": null,
+        "clarity": null,
+        "lookup": null
+      },
+      "blockingFindings": [],
+      "notes": null
+    }
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "kind": "materials-workflow/quality-artifact-meta",
+  "caseId": "q-06-review-handbook-synthesize-md",
+  "title": "条件概率与贝叶斯公式复习手册",
+  "generatedAt": "2026-12-30T07:26:07.625Z",
+  "commit": "c4f9b83b22f130b440896cebe52b359a4382a48c",
+  "branch": "feat/v0.2-core",
+  "runId": "review-handbook-20261230-c7d7",
+  "preset": "review-handbook",
+  "workflow": "review-guide",
+  "fixture": "sources-review",
+  "params": {
+    "mode": "synthesize",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "refine",
+      "digest",
+      "explain"
+    ],
+    "format": "md"
+  },
+  "requirement": {
+    "mode": "synthesize",
+    "operations": [
+      "understand",
+      "organize",
+      "induce",
+      "refine",
+      "digest",
+      "explain"
+    ],
+    "format": "md",
+    "file": "deliverable.md",
+    "structure": [
+      "学习目标",
+      "知识地图",
+      "核心概念",
+      "例题讲解",
+      "易错点",
+      "自测题"
+    ],
+    "structureSource": "explicit",
+    "citationPolicy": "none",
+    "minChars": 3000,
+    "minBytes": 2048,
+    "parameters": {},
+    "directories": {
+      "work": "_dsh",
+      "deliverables": "deliverables/review-handbook-20261230-c7d7",
+      "evidence": "evidence/review-handbook-20261230-c7d7"
+    },
+    "acceptance": [
+      {
+        "id": "A1",
+        "text": "学习目标与知识地图清晰，章节结构完整",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A2",
+        "text": "核心概念准确、分层讲解深入浅出",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A3",
+        "text": "例题讲解含步骤与易错点分析，答案正确可复核",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A4",
+        "text": "自测题附答案与解析，覆盖核心考点",
+        "verify": "deliverable"
+      },
+      {
+        "id": "A5",
+        "text": "成稿无内部标记与引用痕迹",
+        "verify": "deliverable"
+      }
+    ]
+  },
+  "artifact": {
+    "path": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/artifact.md",
+    "deliverablePath": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/deliverable.md",
+    "format": "md",
+    "bytes": 9743,
+    "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29"
+  },
+  "deliverable": {
+    "sourcePath": "deliverables/review-handbook-20261230-c7d7/deliverable.md",
+    "file": "deliverable.md",
+    "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+    "bytes": 9743
+  },
+  "proofSummary": {
+    "path": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/proof-summary.md",
+    "sha256": "6fd2cc0c4f412af3ff734293077e1b289fd131a492725b31130c027fb12cecbe"
+  },
+  "proofData": {
+    "path": "harness/quality/artifacts/v0.2.0/q-06-review-handbook-synthesize-md/proof-data.json",
+    "sha256": "4646ce4a0a25ac18a646e7ff9e32310a3f94244a2eabf9c28492ded6257c4d01"
+  },
+  "sourceRunDir": "_dsh/runs/review-handbook-20261230-c7d7",
+  "sourceWorkspace": {
+    "path": "C:\\Users\\Geqim\\AppData\\Local\\Temp\\mw-g5-q-06--9vSep8",
+    "temporary": true,
+    "retained": false
+  },
+  "workflowStatus": {
+    "status": "completed",
+    "derivedState": "completed",
+    "currentStage": null,
+    "deliverable": {
+      "file": "deliverable.md",
+      "path": "deliverables/review-handbook-20261230-c7d7/deliverable.md",
+      "bytes": 9743,
+      "sha256": "773f708579456b8135570a6f9cd3dbe7e525746749d9693f12c88e1df5f7fc29",
+      "format": "md"
+    }
+  },
+  "humanApproval": {
+    "recorded": "none",
+    "method": "test-double (E2E approveAnswer; actor.via=test-double; NOT a real human signoff)",
+    "records": [
+      {
+        "id": "APR-0001",
+        "stageId": "confirm-requirement",
+        "gate": "requirement",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:25:58.278Z"
+      },
+      {
+        "id": "APR-0002",
+        "stageId": "confirm-plan",
+        "gate": "plan",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:25:59.858Z"
+      },
+      {
+        "id": "APR-0003",
+        "stageId": "approval",
+        "gate": "final",
+        "decision": "approve",
+        "decidedBy": "human",
+        "via": "test-double",
+        "at": "2026-12-30T07:26:02.391Z"
+      }
+    ]
+  },
+  "verification": {
+    "verdict": "pass",
+    "tasks": [
+      {
+        "id": "VT-001",
+        "taskDefId": "critical-audit",
+        "role": "verifier",
+        "verdict": "pass",
+        "claimSessionId": "e2e-verifier-0001",
+        "reportSessionId": "e2e-verifier-0001",
+        "binding": "ok",
+        "tampered": false
+      },
+      {
+        "id": "VT-002",
+        "taskDefId": "rubric-review",
+        "role": "reviewer",
+        "verdict": "pass",
+        "claimSessionId": "e2e-reviewer-0001",
+        "reportSessionId": "e2e-reviewer-0001",
+        "binding": "ok",
+        "tampered": false
+      }
+    ],
+    "rubricRecompute": {
+      "id": "rubric-review-v1",
+      "version": "1.0.0",
+      "snapshotSha256": "a587bfa45b72b3fd79f0b60be08ab752a83f835f061c22a7c044e6d98ee84b0d",
+      "thresholds": {
+        "minDimension": 3,
+        "weightedAverage": 3.8,
+        "blockingFindings": 0,
+        "requireAllDimensions": true
+      },
+      "thresholdSource": "engine-rubric-snapshot",
+      "scores": {
+        "structure": 5,
+        "completeness": 5,
+        "accuracy": 5,
+        "language": 5,
+        "accessibility": 5,
+        "clarity": 5,
+        "lookup": 5
+      },
+      "scoresProvenance": "model-attested (dimension scores; engine only validates integer/scale)",
+      "weightedAverage": 5,
+      "weightedAverageProvenance": "engine-verified (recomputed from engine rubric snapshot)",
+      "reportedWeightedAverage": 5,
+      "minScore": 5,
+      "openBlocking": 0,
+      "verdict": "pass",
+      "enginePass": true,
+      "recomputed": true,
+      "issues": [],
+      "provenance": "engine-verified (weightedAverage/thresholds recomputed from engine rubric snapshot); dimension scores are model-attested"
+    },
+    "method": "E2E helper non-owner verifier/reviewer sessions; model-attested pass reports; rubric 5/5 is an E2E placeholder, NOT the G5 quality score",
+    "independence": {
+      "producerSessionIds": [
+        "e2e-owner-0001"
+      ],
+      "verifierSessionIds": [
+        "e2e-verifier-0001",
+        "e2e-reviewer-0001"
+      ],
+      "sessionsByRole": {
+        "producer": [
+          "e2e-owner-0001"
+        ],
+        "verifier": [
+          "e2e-verifier-0001"
+        ],
+        "reviewer": [
+          "e2e-reviewer-0001"
+        ]
+      },
+      "sessionRoles": {
+        "e2e-owner-0001": [
+          "producer"
+        ],
+        "e2e-verifier-0001": [
+          "verifier"
+        ],
+        "e2e-reviewer-0001": [
+          "reviewer"
+        ]
+      },
+      "reusedSessionIds": [],
+      "verifiedBy": [
+        {
+          "taskId": "VT-001",
+          "role": "verifier",
+          "sessionId": "e2e-verifier-0001",
+          "status": "done",
+          "reportSha256": "3ca7ae4aee8c163bed931cd5da3f3e0d7600c94c3d2e568c653d0005591c957e"
+        },
+        {
+          "taskId": "VT-002",
+          "role": "reviewer",
+          "sessionId": "e2e-reviewer-0001",
+          "status": "done",
+          "reportSha256": "d36755354cb3a1de8cdbb661a410c12d1f3b2c60da607d03e11d8ffcf78ce8f2"
+        }
+      ],
+      "disjoint": true,
+      "verifierOnly": true,
+      "verifierOnlyNote": "verifier 会话与 producer/reviewer 角色不重叠且无复用",
+      "note": "role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false"
+    }
+  },
+  "evidenceVerify": {
+    "shallow": {
+      "ok": true,
+      "issues": []
+    },
+    "deep": {
+      "ok": true,
+      "deep": true,
+      "deepSkipped": false,
+      "deepChecked": {
+        "claims": 12,
+        "gates": 52,
+        "validators": 0,
+        "skipped": []
+      },
+      "issues": []
+    }
+  },
+  "clean": {
+    "ok": true,
+    "cleanDigest": "cbd9eaf43c35fe9a4ffb55306f54b67e0706bc2b86b61f12eba5a5880e00fcd6",
+    "hits": 0,
+    "policy": "none",
+    "externalLinks": "forbid",
+    "candidateMatchesDeliverable": true
+  },
+  "sources": [
+    {
+      "id": "S001",
+      "path": "sources/01-probability-review.md",
+      "bytes": 2882,
+      "sha256": "cf06a5715ff48d1666be06729db2d86e6082f862b8755ea34a9b2b2b597f2edc",
+      "extractor": "builtin-text",
+      "status": "ok"
+    }
+  ],
+  "coverage": {
+    "stats": {
+      "total": 10,
+      "pending": 0,
+      "used": 10,
+      "cited": 0,
+      "uncertain": 0,
+      "failed": 0,
+      "excluded": 0,
+      "covered": 10
+    },
+    "gaps": {
+      "open": 0,
+      "accepted": 0,
+      "resolved": 0
+    }
+  },
+  "acceptance": {
+    "acceptanceMet": true,
+    "met": {
+      "met": 11,
+      "partial": 0,
+      "unmet": 0,
+      "total": 11,
+      "metAll": true
+    }
+  },
+  "durationMs": 10852,
+  "generatedBy": "harness/quality/generate-artifacts.mjs"
+}
