@@ -45,11 +45,13 @@
   "scripts": {
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node --test \"tests/e2e/*.test.mjs\"",
     "definitions:validate": "node scripts/validate-definitions.mjs",
     "formal": "node scripts/formal.mjs",
     "harness:nl": "node scripts/harness-nl.mjs --candidates replay",
     "harness:quality": "node scripts/harness-quality.mjs",
     "harness:tests": "node scripts/harness-tests.mjs",
+    "harness:proof": "node harness/proof/collect.mjs",
     "harness:freeze": "node scripts/harness-freeze.mjs",
     "release:gate": "node scripts/release-gate.mjs"
   },

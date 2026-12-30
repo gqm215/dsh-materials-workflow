@@ -1,0 +1,9 @@
+{
+  "name": "digest-card",
+  "format": "md",
+  "ext": "md",
+  "source": "bundle",
+  "sourcePath": "bundle:templates/digest-card.md",
+  "snapshotRel": ".workflow/templates/digest-card.md",
+  "sha256": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52"
+}

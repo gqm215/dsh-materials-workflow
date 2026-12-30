@@ -4,7 +4,7 @@
  */
 
 import path from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import {
   OWNER,
   ownerActor,
@@ -20,6 +20,7 @@ import {
   status,
   mustApprove,
   mustSubmit,
+  submit,
   findBlock,
   writeCorpus,
   createProducerTask,
@@ -74,8 +75,10 @@ export async function runStandardFlow({
   linkInSection = null,
   evidence = 'shallow',
   sources = [],
+  workspace = null,
+  finalApprove = null,
 }) {
-  const ws = await makeWorkspace(`mw-e2e-${presetId}-`);
+  const ws = workspace ?? await makeWorkspace(`mw-e2e-${presetId}-`);
   try {
     const t0 = Date.now();
     const mark = (label) => { if (process.env.E2E_TRACE) console.error(`[e2e ${presetId}] ${label} +${Date.now() - t0}ms`); };
@@ -205,7 +208,7 @@ export async function runStandardFlow({
     mark('submit-verify');
 
     // ---- final approval → publish (single transaction) ----
-    const final = await mustApprove(ws, runId, 'approval');
+    const final = finalApprove ? await finalApprove({ ws, runId }) : await mustApprove(ws, runId, 'approval');
     mark('approve-final');
     if (final.status !== 'completed') throw new Error(`expected completed after final approval, got ${final.status ?? final.text}`);
 
@@ -243,7 +246,7 @@ export { OWNER, ownerActor, cleanupWorkspace };
  * (textbook.md, claims, image-map, traceability) → engine builtin-md render
  * (Phase 0; no LaTeX) → independent verify → final approve → publish.
  */
-export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 'shallow' } = {}) {
+export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 'shallow', pdf = false } = {}) {
   const { buildPptx, pptxTextShape, pptxPic, tinyPng } = await import('../unit/helpers/fmt-fixtures.mjs');
   const deck = buildPptx({
     slides: [
@@ -262,21 +265,23 @@ export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 
         ],
       },
     ],
-    media: { 'entropy.png': tinyPng('entropy') },
+    // The md fallback never decodes the picture bytes; the real LaTeX PDF route
+    // needs a genuinely valid PNG for xelatex/graphicx (8x8 RGB, valid CRCs).
+    media: { 'entropy.png': pdf ? Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFUlEQVR4nGM8cecDAzbAhFV00EoAAAV2AqRxkcOXAAAAAElFTkSuQmCC', 'base64') : tinyPng('entropy') },
   });
-  const ws = await makeWorkspace('mw-e2e-ppt2book-');
+  const ws = await makeWorkspace(pdf ? 'mw-e2e-ppt2book-pdf-' : 'mw-e2e-ppt2book-');
   try {
     const t0 = Date.now();
     const mark = (label) => { if (process.env.E2E_TRACE) console.error(`[e2e ppt2book] ${label} +${Date.now() - t0}ms`); };
     await writeFile(path.join(ws, 'sources', 'deck.pptx'), deck);
-    const start = await startBuiltin(ws, { presetId: 'ppt2book', title, format: 'md' });
+    const start = await startBuiltin(ws, { presetId: 'ppt2book', title, format: pdf ? 'pdf' : 'md' });
     if (!start.ok) throw new Error(`start failed: ${start.text ?? JSON.stringify(start).slice(0, 800)}`);
     mark('start');
     const runId = start.runId;
     const runDir = runDirOf(ws, runId);
     const requirement0 = await readJson(path.join(runDir, '.workflow', 'requirement.json'));
     if (requirement0.workflow !== 'faithful-reconstruct') throw new Error(`unexpected workflow ${requirement0.workflow}`);
-    if (requirement0.deliverable.format !== 'md') throw new Error(`faithful md fallback expected, got ${requirement0.deliverable.format}`);
+    if (requirement0.deliverable.format !== (pdf ? 'pdf' : 'md')) throw new Error(`faithful ${pdf ? 'pdf' : 'md fallback'} expected, got ${requirement0.deliverable.format}`);
     if (requirement0.deliverable.structureSource !== 'slide-outline') throw new Error('faithful structureSource must be slide-outline');
     const extractionIndex = await readJsonl(path.join(runDir, 'extraction', 'index.jsonl'));
     if (extractionIndex.length !== 1 || extractionIndex[0].extractor !== 'builtin-pptx') throw new Error('pptx built-in extraction missing at start');
@@ -285,7 +290,7 @@ export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 
       if (!units.some((u) => u.type === t)) throw new Error(`missing ${t} units at start`);
     }
     const toolchain = await readJson(path.join(runDir, '00_intake', 'toolchain.json'));
-    if (toolchain.ok !== true || toolchain.requirements?.adapter !== 'builtin-md') throw new Error('faithful md preflight not ok');
+    if (toolchain.ok !== true || toolchain.requirements?.adapter !== (pdf ? 'latex-pdf' : 'builtin-md')) throw new Error(`faithful ${pdf ? 'latex' : 'md'} preflight not ok`);
     const tplSnap = await readJson(path.join(runDir, '.workflow', 'templates', 'snapshot.json'));
     const state0 = await readJson(path.join(runDir, '.workflow', 'state.json'));
     if (state0.hashes.templatesSnapshot !== tplSnap.sha256) throw new Error('templatesSnapshot mismatch');
@@ -342,17 +347,31 @@ export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 
       { id: 'S1', heading: '第一章 信息熵基础', claimId: 'C001' },
       { id: 'S2', heading: '第二章 条件熵与互信息', claimId: 'C002' },
     ];
+    const traceRows = buildTraceRows({
+      acceptance: requirement0.acceptance,
+      sections: sectionsWithIds,
+      acceptanceClaim: ['C001', 'C001', 'C001', 'C002'],
+      structureIds: ['S1', 'S2'],
+      artifact: '30_draft/textbook.md',
+    });
+    if (pdf) {
+      // pdftotext drops the space between the ctexart section number and the
+      // title (and the markdown `##` marker): the draft location stays the
+      // markdown heading (for draft traceability-valid), while `final.location`
+      // is the actual PDF sidecar heading text so traceability-final can
+      // locate it; Phase 0 carries `row.final.location` into the final matrix.
+      const pdfLoc = (claimId) => (claimId === 'C001' ? '第一章信息熵基础' : '第二章条件熵与互信息');
+      for (const row of traceRows) {
+        if (row.kind === 'acceptance') row.final = { location: pdfLoc(row.evidence?.[0]?.ref) };
+        else if (row.id === 'S1') row.final = { location: '第一章信息熵基础' };
+        else if (row.id === 'S2') row.final = { location: '第二章条件熵与互信息' };
+      }
+    }
     const traceDraft = {
       schemaVersion: 2,
       kind: 'materials-workflow/traceability',
       runId,
-      rows: buildTraceRows({
-        acceptance: requirement0.acceptance,
-        sections: sectionsWithIds,
-        acceptanceClaim: ['C001', 'C001', 'C001', 'C002'],
-        structureIds: ['S1', 'S2'],
-        artifact: '30_draft/textbook.md',
-      }),
+      rows: traceRows,
     };
     await writeAt(runDir, '30_draft/traceability.json', JSON.stringify(traceDraft, null, 2) + '\n');
     const imageRow = extractionIndex[0];
@@ -384,12 +403,92 @@ export async function runFaithfulMdFlow({ title = '信息熵教材', evidence = 
     await mustSubmit(ws, runId, 'write', '教材正文与主张台账完成');
     mark('submit-write');
 
-    // ---- render: engine builtin-md (no pre-written candidate, no LaTeX) ----
-    await mustSubmit(ws, runId, 'render', '引擎内置 Markdown 退路渲染完成');
-    mark('submit-render');
-    const render = await readJson(path.join(runDir, '50_final', 'render.json'));
-    if (render.adapter !== 'builtin-md') throw new Error(`faithful md fallback should use builtin-md, got ${render.adapter}`);
-    if (render.source.draftSha256 !== (await hashFileOf(path.join(runDir, '30_draft', 'textbook.md')))) throw new Error('render.json draft hash does not bind 30_draft/textbook.md');
+    // ---- render ----
+    if (!pdf) {
+      // Engine builtin-md (no pre-written candidate, no LaTeX).
+      await mustSubmit(ws, runId, 'render', '引擎内置 Markdown 退路渲染完成');
+      mark('submit-render');
+      const render = await readJson(path.join(runDir, '50_final', 'render.json'));
+      if (render.adapter !== 'builtin-md') throw new Error(`faithful md fallback should use builtin-md, got ${render.adapter}`);
+      if (render.source.draftSha256 !== (await hashFileOf(path.join(runDir, '30_draft', 'textbook.md')))) throw new Error('render.json draft hash does not bind 30_draft/textbook.md');
+    } else {
+      // LaTeX default PDF: agent writes 50_final/build/textbook.tex; the engine
+      // runs real xelatex. First render attempt compiles the PDF candidate and
+      // fails on the missing agent final-map (candidate hash is produced by the
+      // compile, so the agent binds it on the second attempt).
+      const imgName = path.basename(img.path);
+      const tex = [
+        '\\documentclass[UTF8,a4paper,11pt]{ctexart}',
+        '\\usepackage[margin=2.4cm]{geometry}',
+        '\\usepackage{graphicx}',
+        '\\graphicspath{{assets/}}',
+        `\\title{${title}}`,
+        '\\author{}',
+        '\\date{}',
+        '\\begin{document}',
+        '\\maketitle',
+        '\\section{第一章 信息熵基础}',
+        '熵是系统不确定性的度量，信息熵越大表示系统越不确定。',
+        '\\begin{figure}[htbp]',
+        '\\centering',
+        `\\includegraphics[width=0.5\\linewidth]{${imgName}}`,
+        '\\caption{熵示意图（第 1 页原图）}',
+        '\\end{figure}',
+        '\\section{第二章 条件熵与互信息}',
+        '条件熵描述已知另一变量后剩余的不确定性。',
+        '\\end{document}',
+        '',
+      ].join('\n');
+      await writeAt(runDir, '50_final/build/textbook.tex', tex);
+      const first = await submit(ws, runId, 'render', 'LaTeX 编译候选（待绑定 final-map）');
+      if (first.ok) throw new Error('render unexpectedly passed before agent final-map existed');
+      mark('submit-render-attempt1');
+      const candidateAbs = path.join(runDir, '50_final', 'candidate', requirement0.deliverable.file);
+      let candidateBytes;
+      try {
+        candidateBytes = await readFile(candidateAbs);
+      } catch {
+        throw new Error(`LaTeX Phase 0 did not produce candidate ${candidateAbs} before failing on final-map (code=${first.code})`);
+      }
+      const candSha = await hashFileOf(candidateAbs);
+      const sidecar = await readFile(path.join(runDir, '50_final', 'deliverable.txt'), 'utf8');
+      const e1 = claims[0].text;
+      const e2 = claims[1].text;
+      if (!sidecar.includes(e1) || !sidecar.includes(e2)) throw new Error('pdftotext sidecar does not contain the claim sentences; cannot build a truthful final-map');
+      const S1 = '第一章信息熵基础';
+      const S2 = '第二章条件熵与互信息';
+      const finalMap = {
+        schemaVersion: 2,
+        kind: 'materials-workflow/final-map',
+        runId,
+        writer: 'agent',
+        adapter: 'latex-pdf',
+        candidate: { file: requirement0.deliverable.file, sha256: candSha, bytes: candidateBytes.length },
+        claims: [
+          { claimId: 'C001', section: S1, location: { kind: 'pdf', section: S1, excerpt: e1 } },
+          { claimId: 'C002', section: S2, location: { kind: 'pdf', section: S2, excerpt: e2 } },
+        ],
+        acceptance: [
+          { id: 'A1', section: S1, location: { kind: 'pdf', section: S1, excerpt: e1 } },
+          { id: 'A2', section: S1, location: { kind: 'pdf', section: S1, excerpt: e1 } },
+          { id: 'A3', section: S1, location: { kind: 'pdf', section: S1, excerpt: e1 } },
+          { id: 'A4', section: S2, location: { kind: 'pdf', section: S2, excerpt: e2 } },
+        ],
+        citations: [],
+      };
+      await writeAt(runDir, '50_final/final-map.json', JSON.stringify(finalMap, null, 2) + '\n');
+      await mustSubmit(ws, runId, 'render', 'LaTeX 实际编译与 final-map 绑定完成');
+      mark('submit-render');
+      const render = await readJson(path.join(runDir, '50_final', 'render.json'));
+      if (render.adapter !== 'latex-pdf') throw new Error(`faithful PDF should use latex-pdf, got ${render.adapter}`);
+      if (render.tool?.name !== 'xelatex' || render.tool?.exitCode !== 0) throw new Error('render.json must record real xelatex exitCode 0');
+      if (render.source.draftSha256 !== (await hashFileOf(path.join(runDir, '30_draft', 'textbook.md')))) throw new Error('render.json draft hash does not bind 30_draft/textbook.md');
+      if (render.candidate.sha256 !== candSha) throw new Error(`recompiled candidate hash changed (${render.candidate.sha256} != ${candSha}); final-map would be stale`);
+      const pdfHead = candidateBytes.subarray(0, 5).toString('latin1');
+      if (!pdfHead.startsWith('%PDF-')) throw new Error(`candidate is not a PDF: ${JSON.stringify(pdfHead)}`);
+      const sidecarAfter = await readFile(path.join(runDir, '50_final', 'deliverable.txt'), 'utf8');
+      if (!sidecarAfter.includes(e1)) throw new Error('final PDF sidecar does not include the reconstructed text layer');
+    }
 
     const verification = await runIndependentVerification(ws, runId, runDir);
     await mustSubmit(ws, runId, 'verify', '独立验证完成');

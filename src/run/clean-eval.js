@@ -65,6 +65,11 @@ export async function collectTexSources(runDir) {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const entry of entries) {
       if (entry.isFile() && entry.name.endsWith('.tex')) {
+        // `template.tex` is the engine-copied reference skeleton from the
+        // startup template snapshot; its comments may document syntax such as
+        // `[[mw:...]]` and must not be treated as candidate content. Only the
+        // agent's textbook.tex (and any other agent .tex) is scanned.
+        if (entry.name === 'template.tex') continue;
         // eslint-disable-next-line no-await-in-loop
         const text = await readTextOrNull(path.join(dir, entry.name));
         if (text !== null) out.push({ name: entry.name, text });

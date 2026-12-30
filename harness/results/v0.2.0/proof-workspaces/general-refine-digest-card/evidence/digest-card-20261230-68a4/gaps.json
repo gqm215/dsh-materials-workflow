@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/gaps",
+  "runId": "digest-card-20261230-68a4",
+  "gaps": [],
+  "open": 0,
+  "accepted": 0,
+  "resolved": 0,
+  "acceptedGapIds": [],
+  "provenance": {
+    "derivedLedger": "engine-verified",
+    "resolution": "model-attested",
+    "wholeFileProvenance": "model-attested (mixed: model resolution text)"
+  }
+}

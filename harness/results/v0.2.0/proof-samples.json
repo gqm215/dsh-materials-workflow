@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/proof-samples",
+  "version": "0.2.0",
+  "generatedAt": "2026-12-30T03:35:59.041Z",
+  "note": "真实执行证据：E2E general-refine+digest-card；最终审批为 test-double（humanApproval:none），崩溃注入 after-publish-rename 后 recovery roll-forward 到 completed。非人工审批样本。",
+  "samples": [
+    {
+      "reqId": "digest-card-20261230-68a4",
+      "workspace": "harness/results/v0.2.0/proof-workspaces/general-refine-digest-card",
+      "workflow": "general-refine",
+      "preset": "digest-card",
+      "artifact": "deliverables/digest-card-20261230-68a4/deliverable.md",
+      "deliverableSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+      "humanApproval": "none",
+      "approvalChannel": "test-double (no .via:userQuestions; NOT a human approval)",
+      "shallow": {
+        "exitCode": 0
+      },
+      "deep": {
+        "exitCode": 0
+      },
+      "crash": {
+        "exitCode": 137,
+        "stdout": "",
+        "stderr": "",
+        "revisionBefore": 9
+      },
+      "recovery": {
+        "action": "roll-forward",
+        "kind": "publish",
+        "revisionBefore": 9,
+        "revisionAfter": 10,
+        "findings": [
+          "publish-state-written",
+          "publish-roll-forward"
+        ]
+      },
+      "tamper": {
+        "exitCode": 3,
+        "stdoutTail": [
+          "checkedAt: 2026-12-30T03:35:55.829Z",
+          "问题 4 项：",
+          "- [deliverables/digest-card-20261230-68a4/deliverable.md] sha256-mismatch-with-state expected=94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2 actual=2a2f527d0483e7ea181bef2fb81ac947a5de7e0daade234d629b6181a4104a8e",
+          "- [manifest.json] deliverable-sha256-mismatch expected=2a2f527d0483e7ea181bef2fb81ac947a5de7e0daade234d629b6181a4104a8e actual=94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+          "- [state.outcome] deliverableSha256-mismatch expected=2a2f527d0483e7ea181bef2fb81ac947a5de7e0daade234d629b6181a4104a8e actual=94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+          "- [state.outcome] candidateSha256-mismatch-with-deliverable expected=2a2f527d0483e7ea181bef2fb81ac947a5de7e0daade234d629b6181a4104a8e actual=94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+        ]
+      },
+      "tamperDetected": true,
+      "reportFromMachineData": true,
+      "deliverablesClean": true,
+      "publishRecovery": true,
+      "reproductionsComplete": true,
+      "reproductionCount": 56,
+      "provenance": {
+        "collectedBy": "harness/proof/collect.mjs",
+        "collectedAt": "2026-12-30T03:35:57.349Z",
+        "commit": "81a7e466f8ca44c544426291215094855973d525"
+      }
+    }
+  ]
+}

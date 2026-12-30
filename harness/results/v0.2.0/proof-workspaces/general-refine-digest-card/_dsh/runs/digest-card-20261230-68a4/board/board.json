@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/board",
+  "runId": "digest-card-20261230-68a4",
+  "revision": 8,
+  "updatedAt": "2026-12-30T03:35:34.642Z",
+  "nextTaskOrdinal": 2,
+  "nextVerifyOrdinal": 3,
+  "scopeHash": "0361266910cfb01e6b6e8550a5bdce7476f52ee7da55193c5e90e3f3bbe3bdf3",
+  "tasks": [
+    {
+      "id": "T-0001",
+      "kind": "write",
+      "role": "producer",
+      "title": "撰写正文草稿",
+      "description": "按计划与来源映射撰写草稿并同步追踪矩阵",
+      "stageId": "draft",
+      "status": "done",
+      "blockedBy": [],
+      "outputContract": {
+        "artifacts": [
+          "30_draft/draft.md"
+        ],
+        "checks": [],
+        "minChars": 100
+      },
+      "attempts": 1,
+      "maxAttempts": 3,
+      "claim": null,
+      "result": {
+        "summary": "草稿与追踪矩阵已完成",
+        "artifacts": [
+          {
+            "path": "30_draft/draft.md",
+            "sha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+            "bytes": 1987
+          }
+        ],
+        "checks": [],
+        "completedAt": "2026-12-30T03:35:31.868Z",
+        "by": {
+          "sessionId": "e2e-owner-0001",
+          "agentKind": "main"
+        }
+      },
+      "lastFailure": null,
+      "independent": false,
+      "createdAt": "2026-12-30T03:35:30.336Z",
+      "updatedAt": "2026-12-30T03:35:31.868Z"
+    },
+    {
+      "id": "VT-001",
+      "kind": "verify",
+      "role": "verifier",
+      "title": "关键结论与来源一致性审计",
+      "stageId": "verify",
+      "status": "done",
+      "independent": true,
+      "covers": [
+        "claims",
+        "coverage",
+        "traceability",
+        "citations",
+        "clean-deliverable",
+        "source-integrity"
+      ],
+      "coversTaskDefId": "critical-audit",
+      "taskDefId": "critical-audit",
+      "instructions": "独立核验（不得修改生产文件）：\n1) claims：逐条核对 key:true 主张的标签、来源锚点与引文；quote 必须是提取块的可定位子串；跨源归纳至少 2 个独立来源；非 expand 模式不得出现「外部补充」。\n2) coverage：核对每个声明单元（file/section）的覆盖状态；used/cited 必须有有效 refs；failed/uncertain 必须关联 gap；excluded 必须在白名单理由内；required 类型至少 1 个单元被覆盖。\n3) traceability：核对 30_draft/traceability.json 与最终追踪矩阵，每个 S# 与 A# 行齐全，met/partial/unmet 与验证结论一致，位置与证据可定位。\n4) citations：按需求 citationPolicy 核对 [n] 编号、参考文献条目与 final-map.citations 一致，无悬空/未引用条目；none 策略下无引用痕迹。\n5) clean-deliverable：以渲染后候选/侧车为对象核对 §9.7.3 禁项（内部标记、旧锚点、标签语法、claims.jsonl、materials_* 等）与 externalLinks 策略。\n6) source-integrity：核对 manifest.jsonl 与 state.hashes.manifest、提取索引哈希；来源未被改、增、删。\n每项给出 scope（checked > 0、roots 非空）、findings 与 verdict；未检查项必须写入 notChecked 并说明原因；没有证据不得判 pass。\n报告写入 40_verify/verifications/<taskId>.json（schema materials-workflow/verification-report@2）。\n",
+      "blockedBy": [],
+      "attempts": 1,
+      "maxAttempts": 5,
+      "claim": null,
+      "subject": {
+        "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "deliverableFile": "deliverable.md",
+        "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+        "draftFile": "30_draft/draft.md",
+        "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+        "traceabilitySha256": "3bd7c7a0156df3fe1419af344cbd20c1cc185645efdb8996d037991e21780819",
+        "finalMapSha256": "513c4cf8b297ac9ad7a0ead58f1faa491263f002ebffcd99e88d0421d0b83eb6",
+        "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+        "coverageRevision": 2,
+        "boardRevision": 4
+      },
+      "result": {
+        "reportSha256": "004a8e441a2df6ee5342357fa951e27ecdc72768c070f7e2fa1908fa214959b1",
+        "verdict": "pass",
+        "by": {
+          "sessionId": "e2e-verifier-0001"
+        },
+        "completedAt": "2026-12-30T03:35:33.897Z",
+        "subjects": {
+          "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+          "deliverableFile": "deliverable.md",
+          "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+          "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+          "draftFile": "30_draft/draft.md",
+          "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+          "traceabilitySha256": "3bd7c7a0156df3fe1419af344cbd20c1cc185645efdb8996d037991e21780819",
+          "finalMapSha256": "513c4cf8b297ac9ad7a0ead58f1faa491263f002ebffcd99e88d0421d0b83eb6",
+          "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+          "coverageRevision": 2,
+          "boardRevision": 4
+        }
+      },
+      "createdAt": "2026-12-30T03:35:33.029Z",
+      "updatedAt": "2026-12-30T03:35:33.029Z"
+    },
+    {
+      "id": "VT-002",
+      "kind": "verify",
+      "role": "reviewer",
+      "title": "成稿质量 rubric 评审",
+      "stageId": "verify",
+      "status": "done",
+      "independent": true,
+      "covers": [
+        "rubric"
+      ],
+      "coversTaskDefId": "rubric-review",
+      "taskDefId": "rubric-review",
+      "instructions": "使用当前生效 rubric（base-v1 + 预设 overrides）对渲染后候选成稿逐维打分（1–5）：\nstructure 结构严整、completeness 体系完整、accuracy 内容准确全面、language 语言规范严谨、\naccessibility 深入浅出、clarity 条分缕析、lookup 便于查阅。\n逐维给出分数与证据（章节/段落定位），列出 findings（blocking/major/minor/note），并核对 depth 与 granularity 是否符合需求声明。\nweightedAverage 由引擎按 Σ(weight×score) 重算，不得只信自报值；verdict 与阈值一致（minDimension、weightedAverage、blockingFindings、requireAllDimensions）。\n报告写入 40_verify/verifications/<taskId>.json（schema materials-workflow/verification-report@2）。\n",
+      "blockedBy": [],
+      "attempts": 1,
+      "maxAttempts": 5,
+      "claim": null,
+      "subject": {
+        "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "deliverableFile": "deliverable.md",
+        "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+        "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+        "draftFile": "30_draft/draft.md",
+        "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+        "traceabilitySha256": "3bd7c7a0156df3fe1419af344cbd20c1cc185645efdb8996d037991e21780819",
+        "finalMapSha256": "513c4cf8b297ac9ad7a0ead58f1faa491263f002ebffcd99e88d0421d0b83eb6",
+        "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+        "coverageRevision": 2,
+        "boardRevision": 6
+      },
+      "result": {
+        "reportSha256": "4f5f8fb1d694bff8d067d246d6eabd9a7f57772fd7780e9de65d379e10ed4872",
+        "verdict": "pass",
+        "by": {
+          "sessionId": "e2e-reviewer-0001"
+        },
+        "completedAt": "2026-12-30T03:35:34.642Z",
+        "subjects": {
+          "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+          "deliverableFile": "deliverable.md",
+          "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+          "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+          "draftFile": "30_draft/draft.md",
+          "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+          "traceabilitySha256": "3bd7c7a0156df3fe1419af344cbd20c1cc185645efdb8996d037991e21780819",
+          "finalMapSha256": "513c4cf8b297ac9ad7a0ead58f1faa491263f002ebffcd99e88d0421d0b83eb6",
+          "acceptanceHash": "f0502e217fc6292dddf39f230491cd6b2475d9044159f9d85ecbcf9581546217",
+          "coverageRevision": 2,
+          "boardRevision": 6
+        }
+      },
+      "createdAt": "2026-12-30T03:35:33.029Z",
+      "updatedAt": "2026-12-30T03:35:33.029Z"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-30T03:35:30.336Z",
+      "taskId": "T-0001",
+      "action": "create",
+      "actor": {
+        "sessionId": "e2e-owner-0001"
+      },
+      "detail": {
+        "kind": "write",
+        "role": "producer",
+        "stageId": "draft"
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:31.492Z",
+      "taskId": "T-0001",
+      "action": "claim",
+      "actor": {
+        "sessionId": "e2e-owner-0001"
+      },
+      "detail": {
+        "attempt": 1,
+        "leaseMs": 600000,
+        "leaseExpiresAt": "2026-12-30T03:45:31.492Z",
+        "takeover": false
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:31.868Z",
+      "taskId": "T-0001",
+      "action": "complete",
+      "actor": {
+        "sessionId": "e2e-owner-0001"
+      },
+      "detail": {
+        "ok": true,
+        "artifacts": [
+          {
+            "path": "30_draft/draft.md",
+            "sha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+            "bytes": 1987
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:33.029Z",
+      "taskId": "VT-001",
+      "action": "create",
+      "actor": {
+        "sessionId": "engine"
+      },
+      "detail": {
+        "kind": "verify",
+        "coversTaskDefId": "critical-audit"
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:33.029Z",
+      "taskId": "VT-002",
+      "action": "create",
+      "actor": {
+        "sessionId": "engine"
+      },
+      "detail": {
+        "kind": "verify",
+        "coversTaskDefId": "rubric-review"
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:33.781Z",
+      "taskId": "VT-001",
+      "action": "claim",
+      "actor": {
+        "sessionId": "e2e-verifier-0001"
+      },
+      "detail": {
+        "attempt": 1,
+        "takeover": false
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:33.897Z",
+      "taskId": "VT-001",
+      "action": "submit",
+      "actor": {
+        "sessionId": "e2e-verifier-0001"
+      },
+      "detail": {
+        "reportSha256": "004a8e441a2df6ee5342357fa951e27ecdc72768c070f7e2fa1908fa214959b1",
+        "verdict": "pass"
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:34.270Z",
+      "taskId": "VT-002",
+      "action": "claim",
+      "actor": {
+        "sessionId": "e2e-reviewer-0001"
+      },
+      "detail": {
+        "attempt": 1,
+        "takeover": false
+      }
+    },
+    {
+      "at": "2026-12-30T03:35:34.642Z",
+      "taskId": "VT-002",
+      "action": "submit",
+      "actor": {
+        "sessionId": "e2e-reviewer-0001"
+      },
+      "detail": {
+        "reportSha256": "4f5f8fb1d694bff8d067d246d6eabd9a7f57772fd7780e9de65d379e10ed4872",
+        "verdict": "pass"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/conflicts",
+  "runId": "digest-card-20261230-68a4",
+  "conflicts": [],
+  "stats": {
+    "total": 0,
+    "resolved": 0,
+    "open": 0
+  },
+  "provenance": {
+    "resolution": "model-attested",
+    "byHuman": "human-attested",
+    "openGapLink": "engine-verified"
+  }
+}

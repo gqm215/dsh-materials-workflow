@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/coverage",
+  "runId": "digest-card-20261230-68a4",
+  "revision": 2,
+  "updatedAt": "2026-12-30T03:35:31.409Z",
+  "unitTypes": {
+    "file": {
+      "prefix": "SRC",
+      "required": true,
+      "enumerator": "manifest-files"
+    },
+    "section": {
+      "prefix": "SEC",
+      "required": false,
+      "enumerator": "md-sections"
+    }
+  },
+  "units": [
+    {
+      "unitId": "SRC-001",
+      "type": "file",
+      "key": "file:sources/lecture.md",
+      "sourceId": "S001",
+      "label": "lecture.md",
+      "state": "used",
+      "refs": [
+        {
+          "claimId": "C001"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T03:35:31.409Z",
+          "by": {
+            "sessionId": "e2e-owner-0001",
+            "agentKind": "main",
+            "source": "tool"
+          },
+          "from": "pending",
+          "to": "used",
+          "reason": "在草稿与来源映射中使用（file）",
+          "evidence": [
+            "C001"
+          ]
+        }
+      ],
+      "gapId": null,
+      "reason": null,
+      "authority": null
+    },
+    {
+      "unitId": "SEC-001",
+      "type": "section",
+      "key": "section:S001:L1-L1",
+      "sourceId": "S001",
+      "label": "核心结论",
+      "anchor": "L1-L1",
+      "state": "used",
+      "refs": [
+        {
+          "claimId": "C001"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T03:35:31.409Z",
+          "by": {
+            "sessionId": "e2e-owner-0001",
+            "agentKind": "main",
+            "source": "tool"
+          },
+          "from": "pending",
+          "to": "used",
+          "reason": "在草稿与来源映射中使用（section）",
+          "evidence": [
+            "C001"
+          ]
+        }
+      ],
+      "gapId": null,
+      "reason": null,
+      "authority": null
+    },
+    {
+      "unitId": "SEC-002",
+      "type": "section",
+      "key": "section:S001:L5-L5",
+      "sourceId": "S001",
+      "label": "关键要点",
+      "anchor": "L5-L5",
+      "state": "used",
+      "refs": [
+        {
+          "claimId": "C001"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T03:35:31.409Z",
+          "by": {
+            "sessionId": "e2e-owner-0001",
+            "agentKind": "main",
+            "source": "tool"
+          },
+          "from": "pending",
+          "to": "used",
+          "reason": "在草稿与来源映射中使用（section）",
+          "evidence": [
+            "C001"
+          ]
+        }
+      ],
+      "gapId": null,
+      "reason": null,
+      "authority": null
+    },
+    {
+      "unitId": "SEC-003",
+      "type": "section",
+      "key": "section:S001:L9-L9",
+      "sourceId": "S001",
+      "label": "依据与来源",
+      "anchor": "L9-L9",
+      "state": "used",
+      "refs": [
+        {
+          "claimId": "C001"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T03:35:31.409Z",
+          "by": {
+            "sessionId": "e2e-owner-0001",
+            "agentKind": "main",
+            "source": "tool"
+          },
+          "from": "pending",
+          "to": "used",
+          "reason": "在草稿与来源映射中使用（section）",
+          "evidence": [
+            "C001"
+          ]
+        }
+      ],
+      "gapId": null,
+      "reason": null,
+      "authority": null
+    },
+    {
+      "unitId": "SEC-004",
+      "type": "section",
+      "key": "section:S001:L13-L13",
+      "sourceId": "S001",
+      "label": "适用边界与待确认",
+      "anchor": "L13-L13",
+      "state": "used",
+      "refs": [
+        {
+          "claimId": "C001"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T03:35:31.409Z",
+          "by": {
+            "sessionId": "e2e-owner-0001",
+            "agentKind": "main",
+            "source": "tool"
+          },
+          "from": "pending",
+          "to": "used",
+          "reason": "在草稿与来源映射中使用（section）",
+          "evidence": [
+            "C001"
+          ]
+        }
+      ],
+      "gapId": null,
+      "reason": null,
+      "authority": null
+    }
+  ],
+  "stats": {
+    "total": 5,
+    "pending": 0,
+    "used": 5,
+    "cited": 0,
+    "uncertain": 0,
+    "failed": 0,
+    "excluded": 0,
+    "covered": 5
+  }
+}

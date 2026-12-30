@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import {
   sourceMarkdown,
   cleanupWorkspace,
@@ -15,6 +15,12 @@ import {
   status,
 } from './helpers.mjs';
 import { runStandardFlow, runFaithfulMdFlow } from './flows.mjs';
+import { probeXelatex } from '../../src/render/toolchain.js';
+
+const xelatexProbe = await probeXelatex({ runSmoke: true });
+const latexSkip = xelatexProbe.found && xelatexProbe.ctex && xelatexProbe.xecjk && xelatexProbe.smoke === 'pass'
+  ? false
+  : `xelatex/ctex/xeCJK + ctexart smoke unavailable (found=${xelatexProbe.found}, ctex=${xelatexProbe.ctex}, xecjk=${xelatexProbe.xecjk}, smoke=${xelatexProbe.smoke}) — real LaTeX E2E requires the G6 release-machine toolchain`;
 
 test('E2E general-refine + digest-card (md, references): start→requirement gate→extract→corpus→plan+board→plan gate→draft→engine render→independent verify→final approve→publish→evidence verify', async () => {
   const sections = [
@@ -281,3 +287,55 @@ async function pathExists(p) {
     return false;
   }
 }
+
+test('E2E faithful-reconstruct + ppt2book (real LaTeX PDF): agent textbook.tex+final-map → engine xelatex compile → candidate/sidecar(pdftotext)/trace/render.json → independent verify → approve → publish PDF → evidence verify', { skip: latexSkip, timeout: 600000 }, async () => {
+  let ws = null;
+  try {
+    const out = await runFaithfulMdFlow({ title: '信息熵教材（LaTeX）', evidence: 'shallow', pdf: true });
+    ws = out.ws;
+    const { runId, runDir, requirement, published, final, units, extractionIndex } = out;
+    assert.equal(requirement.workflow, 'faithful-reconstruct');
+    assert.equal(requirement.preset, 'ppt2book');
+    assert.equal(requirement.mode, 'faithful');
+    assert.equal(requirement.deliverable.format, 'pdf');
+    assert.equal(requirement.deliverable.file.endsWith('.pdf'), true);
+    assert.ok(units.some((u) => u.type === 'slide'));
+    assert.ok(units.some((u) => u.type === 'image'));
+    assert.equal(extractionIndex[0].extractor, 'builtin-pptx');
+
+    const render = await readJson(path.join(runDir, '50_final', 'render.json'));
+    assert.equal(render.adapter, 'latex-pdf');
+    assert.equal(render.tool.name, 'xelatex');
+    assert.equal(render.tool.exitCode, 0);
+    assert.ok(Array.isArray(render.tool.command) && render.tool.command.length > 0, 'render.json records real xelatex argv');
+    assert.equal(render.buildLog.path, '50_final/build/textbook.log');
+    assert.equal(render.finalMap.writer, 'agent');
+    assert.equal(render.sidecar.source, 'pdf-text', 'pdftotext real smoke must produce the PDF sidecar');
+    const cand = await readFile(path.join(runDir, '50_final', 'candidate', requirement.deliverable.file));
+    assert.equal(cand.subarray(0, 5).toString('latin1'), '%PDF-');
+    const delivered = await readFile(published.delivered);
+    assert.equal(delivered.subarray(0, 5).toString('latin1'), '%PDF-');
+    const sidecar = await readFile(path.join(runDir, '50_final', 'deliverable.txt'), 'utf8');
+    assert.match(sidecar, /熵是系统不确定性的度量/, 'real PDF text layer is readable via pdftotext');
+    assert.match(sidecar, /条件熵描述已知另一变量后剩余的不确定性/);
+    // build assets: template snapshot + extracted image copied and hashed
+    assert.equal(await pathExists(path.join(runDir, '50_final', 'build', 'template.tex')), true);
+    const assetNames = await readdir(path.join(runDir, '50_final', 'build', 'assets'));
+    assert.ok(assetNames.some((n) => n.endsWith('.png')), `extracted image asset copied: ${assetNames.join(', ')}`);
+    const finalMap = await readJson(path.join(runDir, '50_final', 'final-map.json'));
+    assert.equal(finalMap.writer, 'agent');
+    assert.equal(finalMap.adapter, 'latex-pdf');
+    assert.equal(finalMap.candidate.sha256, render.candidate.sha256);
+    assert.equal(finalMap.claims.length, 2);
+    assert.equal(finalMap.acceptance.length, 4);
+    // verification done by non-owner sessions, final publish of one clean PDF
+    const board = await readJson(path.join(runDir, 'board', 'board.json'));
+    assert.ok(board.tasks.filter((t) => t.kind === 'verify').every((t) => t.status === 'done' && t.result?.by?.sessionId !== published.st.ownerSessionId));
+    assert.equal(final.status, 'completed');
+    assert.equal(published.st.status, 'completed');
+    assert.equal(published.st.deliverable.sha256, published.deliveredSha256);
+    assert.equal(published.evidence.ok, true);
+  } finally {
+    await cleanupWorkspace(ws);
+  }
+});

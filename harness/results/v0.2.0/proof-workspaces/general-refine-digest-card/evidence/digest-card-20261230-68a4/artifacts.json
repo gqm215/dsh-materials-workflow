@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/artifacts",
+  "runId": "digest-card-20261230-68a4",
+  "candidate": {
+    "file": "deliverable.md",
+    "path": "50_final/candidate/deliverable.md",
+    "bytes": 2263,
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+  },
+  "deliverable": {
+    "file": "deliverable.md",
+    "path": "deliverables/digest-card-20261230-68a4/deliverable.md",
+    "bytes": 2263,
+    "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "format": "md"
+  },
+  "candidateMatchesDeliverable": true,
+  "clean": {
+    "ok": true,
+    "cleanDigest": "f2cece551207f9d83aacc2907cd32b9d7a617d949a85eb42af612fbbd19e19f0",
+    "candidateSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+    "policy": "references",
+    "externalLinks": "forbid",
+    "adapter": "builtin-md",
+    "hits": 0,
+    "hitRules": [],
+    "failures": [],
+    "scope": {
+      "scanned": "md",
+      "chars": 906,
+      "policy": "references",
+      "externalLinks": "forbid",
+      "citations": 4,
+      "references": 4,
+      "dangling": [],
+      "html": null
+    },
+    "provenance": "engine-verified (current candidate bytes + sidecar rescanned at evidence build; not a historical check)"
+  },
+  "sidecarSha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2",
+  "traceabilityFinalSha256": "3bd7c7a0156df3fe1419af344cbd20c1cc185645efdb8996d037991e21780819",
+  "finalMapSha256": "513c4cf8b297ac9ad7a0ead58f1faa491263f002ebffcd99e88d0421d0b83eb6",
+  "renderSha256": "e0437255e1ef15f4d8019c4b36e889eff783adf10f756b011aaa0d9d63cd2425",
+  "draftSha256": "84a0202100268a6f143281a97163f55e1347d1bc07b058efdb5dc553dafebd62",
+  "claimsSha256": "8fbb14e05a73bd39a6e15beaed862771adac129fae65c65b396cd9f019a9e227",
+  "verificationReportSha256": "6f9f36efeb3eba04be613251ee5337d904ec61c5391d6285d699ebebee2581ce",
+  "render": {
+    "adapter": "builtin-md",
+    "candidate": {
+      "path": "50_final/candidate/deliverable.md",
+      "bytes": 2263,
+      "sha256": "94f76601934050c11e2fb203862cda5b63d4c1b439e857bfc13f9e87c4c752c2"
+    },
+    "tool": {
+      "name": "builtin-md",
+      "version": "0.2.0"
+    }
+  },
+  "hashes": {
+    "definition": "a8364a3ea60f4cfcae273e59e541e41290e92c4cb20005f8b44f2dc85b5511cd",
+    "preset": "a2f66f29a73806e52cdc76ff18f2212b84c8e0f749db1775ff012f9adc3c5088",
+    "rubric": "3f9a8d62996427aa47c8605e26f9b343f97f7a361ba97db70b4ade45ed542c9e",
+    "requirement": "3ca3afec4e82384005cf8da4133a18e995bfaae6a3bd487a113f6d3ab0deca36",
+    "manifest": "5031debb3052e26510887e34f4df5b139dd651c5ae0c67bdb6032b98f89cc36c",
+    "request": "6e870fddf9c5afbcb0161a3463368433f8b0c1169604603cb223ec1179f8fb23",
+    "templatesSnapshot": "04bea3b8b1890f09115b18ffaea44ddcb27bf4bbad252e843a41611196593f52"
+  },
+  "provenance": "engine-verified"
+}

@@ -6,13 +6,16 @@
  * engine-owned final-map, final traceability, render.json). The submission then
  * re-checks/commits under the lock (artifact-stability diff + gates).
  *
- * Office formats and latex-pdf are agent-authored candidates: this function
- * skips them (`{handled:false}`) and the existing agent/record validation path
- * applies unchanged. It never fakes success for those adapters.
+ * latex-pdf: the agent writes `50_final/build/textbook.tex` + final-map; the
+ * engine copies the template/assets, runs xelatex (real compile, never faked),
+ * builds the PDF candidate/sidecar/final traceability and writes render.json.
+ * Office formats remain agent-authored: this function skips them
+ * (`{handled:false}`) and never fakes success for those adapters.
  */
 
 import path from 'node:path';
 import { readFile, mkdir } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { writeFileAtomic, writeJsonAtomic, hashFile, readJsonIfExists, jsonText } from '../fsx.js';
 import { nowIso } from '../time.js';
 import { MaterialsError } from '../errors.js';
@@ -25,6 +28,11 @@ import {
   renderHtmlDocument,
   buildMapForRender,
   sha256Hex,
+  prepareLatexBuild,
+  compileLatex,
+  choosePdfSidecar,
+  sourceDateEpoch,
+  latexFailureError,
 } from '../render/index.js';
 import { resolveDraftRel } from './clean-eval.js';
 import { parseManifest } from './sources.js';
@@ -48,7 +56,7 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
   const dir = path.resolve(runDir);
   const format = requirement?.deliverable?.format ?? null;
   const adapter = resolveAdapter({ format, workflow, preset });
-  if (adapter !== 'builtin-md' && adapter !== 'builtin-html') {
+  if (adapter !== 'builtin-md' && adapter !== 'builtin-html' && adapter !== 'latex-pdf') {
     return { handled: false, adapter, skipped: true };
   }
   // Engine rendering is driven by the startup template snapshot. Runs without
@@ -96,6 +104,11 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
 
   const citationPolicy = requirement?.deliverable?.citationPolicy ?? 'references';
   const externalLinks = preset?.externalLinks ?? workflow?.externalLinks ?? 'forbid';
+
+  if (adapter === 'latex-pdf') {
+    return runLatexPhase0({ dir, state, requirement, candidateFileHint: requirement?.deliverable?.file, draftRel, draftSha, template, tplAbs, tplContent, clock });
+  }
+
   // Reference list human titles come from the frozen manifest (file basename),
   // never the bare internal source id (S### is forbidden syntax in deliverables).
   let manifestSources = [];
@@ -202,6 +215,136 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
     finalMapSha256: finalMapSha,
     templateSha256: tplSha,
     draftRel,
+  };
+}
+
+/**
+ * LaTeX Phase 0 (faithful-reconstruct default PDF): agent-authored
+ * `50_final/build/textbook.tex` + `50_final/final-map.json`; engine compiles
+ * with xelatex, copies assets/template, builds PDF candidate + sidecar +
+ * final traceability + render.json. A failed compile never yields a candidate.
+ */
+async function runLatexPhase0({ dir, state, requirement, candidateFileHint, draftRel, draftSha, template, tplAbs, tplContent, clock }) {
+  const candidateFile = candidateFileHint;
+  if (typeof candidateFile !== 'string' || candidateFile.length === 0) {
+    throw renderErr('INVALID_ARGUMENT', 'LaTeX Phase 0 缺少 requirement.deliverable.file');
+  }
+  const buildDir = path.join(dir, '50_final', 'build');
+  const texAbs = path.join(buildDir, 'textbook.tex');
+  let texSource;
+  try {
+    texSource = await readFile(texAbs, 'utf8');
+  } catch (err) {
+    throw renderErr('FILE_MISSING', `LaTeX Phase 0 无法读取 50_final/build/textbook.tex：${err?.message ?? String(err)}`);
+  }
+  if (texSource.trim() === '') throw renderErr('FILE_MISSING', '50_final/build/textbook.tex 为空，无法编译');
+
+  // Image assets: every placement in the draft image-map is copied to
+  // 50_final/build/assets with hash verification (template snapshot too).
+  let images = [];
+  const imageMap = await readJsonIfExists(path.join(dir, '30_draft', 'image-map.json')).catch(() => null);
+  if (imageMap && Array.isArray(imageMap.placements)) {
+    images = imageMap.placements
+      .map((p) => p?.asset)
+      .filter((a) => a && typeof a.path === 'string' && a.path.length > 0)
+      .map((a) => ({ path: a.path, ...(typeof a.sha256 === 'string' ? { sha256: a.sha256 } : {}) }));
+  }
+  const prepared = await prepareLatexBuild({ runDir: dir, template: { snapshotPath: tplAbs }, images });
+
+  const startedAt = nowIso(clock);
+  const result = await compileLatex({
+    runDir: dir,
+    texFile: '50_final/build/textbook.tex',
+    outputDirectory: '50_final/build',
+    passes: 2,
+    sourceDateEpoch: sourceDateEpoch(requirement?.createdAt),
+    // The template uses `\graphicspath{{assets/}}` while xelatex runs from the
+    // run root (argv paths are run-relative); add the build dir to TEXINPUTS so
+    // assets relative to 50_final/build resolve (TEXINPUTS is kpathsea's input
+    // search path; existing entries are preserved).
+    env: {
+      TEXINPUTS: `${path.join(dir, '50_final', 'build').replaceAll('\\', '/')}//${path.delimiter}${process.env.TEXINPUTS ?? ''}`,
+    },
+  });
+  if (result.ok !== true) throw latexFailureError(result, { runDir: dir, candidateFile });
+  const pdfBytes = await readFile(result.pdfPath);
+  if (pdfBytes.length === 0) throw latexFailureError({ ...result, ok: false, reason: 'PDF_NOT_PRODUCED' });
+
+  // ---- PDF candidate (engine-owned) ----
+  const candidateRel = `50_final/candidate/${candidateFile}`;
+  const candAbs = path.join(dir, '50_final', 'candidate', candidateFile);
+  await mkdir(path.dirname(candAbs), { recursive: true });
+  await writeFileAtomic(candAbs, pdfBytes);
+  const candSha = sha256Hex(pdfBytes);
+  const candBytes = pdfBytes.length;
+
+  // ---- sidecar: real pdftotext when available/non-empty, else tex source ----
+  let pdftotextText = null;
+  try {
+    const pt = spawnSync('pdftotext', ['-enc', 'UTF-8', '-nopgbrk', result.pdfPath, '-'], {
+      encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+    });
+    if (pt.status === 0 && typeof pt.stdout === 'string' && pt.stdout.trim() !== '') pdftotextText = pt.stdout;
+  } catch {
+    pdftotextText = null;
+  }
+  const sidecar = choosePdfSidecar({ pdfAdapter: 'latex', pdftotextText: pdftotextText ?? undefined, texSource });
+  if (!sidecar || sidecar.text.trim() === '') {
+    throw renderErr('RENDER_SCAN_EMPTY', 'LaTeX PDF 侧车为空：pdftotext 无文本且 .tex 源无法提取可见文本');
+  }
+  await mkdir(path.join(dir, '50_final'), { recursive: true });
+  await writeFileAtomic(path.join(dir, '50_final', 'deliverable.txt'), sidecar.text);
+
+  // ---- final traceability: draft rows + final:{artifact, location} ----
+  const draftTrace = await readJsonIfExists(path.join(dir, '30_draft', 'traceability.json')).catch(() => null);
+  if (!draftTrace || !Array.isArray(draftTrace.rows)) {
+    throw renderErr('TRACEABILITY_INVALID', '30_draft/traceability.json 缺失或缺少 rows，无法生成 50_final/traceability.json（引擎不伪造最终追踪）');
+  }
+  const finalTrace = {
+    schemaVersion: 2,
+    kind: 'materials-workflow/traceability',
+    runId: state?.runId ?? null,
+    rows: draftTrace.rows.map((row) => {
+      if (!row || typeof row !== 'object') return row;
+      const location = row.final?.location ?? row.location;
+      return {
+        ...row,
+        final: { artifact: candidateFile, location, ...(row.excerpt !== undefined ? { excerpt: row.excerpt } : {}) },
+      };
+    }),
+  };
+  await writeJsonAtomic(path.join(dir, '50_final', 'traceability.json'), finalTrace);
+
+  // ---- agent final-map required; candidate hash is now known ----
+  const finalMapAbs = path.join(dir, '50_final', 'final-map.json');
+  let finalMapBytes;
+  try {
+    finalMapBytes = await readFile(finalMapAbs);
+  } catch {
+    throw renderErr('FINAL_MAP_MISSING', `LaTeX 候选已编译：${candidateRel}（sha256=${candSha}，bytes=${candBytes}）；缺少 50_final/final-map.json（agent 必须写入并让 candidate.sha256 绑定该哈希，然后重试 render 提交）`, { candidateRel, candidateSha256: candSha, candidateBytes: candBytes });
+  }
+  const finalMapSha = sha256Hex(finalMapBytes);
+
+  const candidate = { file: candidateFile, bytes: candBytes, sha256: candSha };
+  const record = buildRenderRecord({
+    runId: state?.runId,
+    adapter: 'latex-pdf',
+    draftSha256: draftSha,
+    template: templateRecord({ found: true, ...template }),
+    candidate,
+    sidecar: { sha256: sidecar.sha256, source: sidecar.source },
+    finalMap: { sha256: finalMapSha, writer: 'agent' },
+    tool: { name: 'xelatex', command: result.argv, exitCode: result.exitCode },
+    buildLog: result.buildLog ?? undefined,
+    startedAt: result.startedAt ?? startedAt,
+    finishedAt: result.finishedAt ?? nowIso(clock),
+  });
+  await writeJsonAtomic(path.join(dir, '50_final', 'render.json'), record);
+  return {
+    handled: true, adapter: 'latex-pdf', candidateRel, candidateSha256: candSha, candidateBytes: candBytes,
+    sidecarSha256: sidecar.sha256, sidecarSource: sidecar.source, finalMapSha256: finalMapSha,
+    templateSha256: template.sha256, draftRel, pdfAdapter: 'latex',
+    prepared: { templatePath: prepared.templatePath, assets: prepared.assets.length },
   };
 }
 
