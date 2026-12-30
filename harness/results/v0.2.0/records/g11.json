@@ -1,0 +1,34 @@
+{
+  "gate": "G11",
+  "status": "pass",
+  "signedBy": "lead (root agent, implementer; docs reconciliation)",
+  "signedAt": "2026-12-30T06:02:01.684Z",
+  "docsLinksChecked": true,
+  "changelog020": true,
+  "migrationDoc": true,
+  "traceabilityUpdated": true,
+  "roadmapUpdated": true,
+  "localeUpdated": true,
+  "q09BaselineDriftFixed": true,
+  "adrsAccepted": [
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0009",
+    "0010"
+  ],
+  "evidence": [
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/MIGRATION-0.1-to-0.2.md",
+    "docs/ROADMAP.md",
+    "docs/TRACEABILITY.md",
+    "docs/adr/0005-run-lifecycle-identity-and-directory-contract.md",
+    "docs/adr/0010-harness-metrics-and-baselines.md"
+  ],
+  "note": "Docs now reflect real-tool E2E (10/10, 0 skip), G6/G7/G8 evidence, G10 whitelist fix, remaining G5/G9/G12/G13 pending state and residual security risks; Q-09 drift fixed by rewriting ROADMAP status from the stale 63c7e40 snapshot to current evidence-based state. Independent reviewer should verify."
+}

@@ -172,7 +172,7 @@
 - **任务板**：持久 DAG（创建/认领/租约/心跳/完成/失败/释放/重开）；`outputContract` 校验产物；任何写动作立即把 actor 记入 `producerSessionIds`；计划确认后结构变更被锁（`TASK_BOARD_LOCKED`）；验证任务 `VT-*` 由引擎在 `verify` 阶段物化，只可经 `materials_verify` 认领/提交。
 - **独立验证**：非 owner、非 producer 的独立子代理会话（同模型不同会话，**角色/会话隔离，不是进程隔离**）逐项给出 `pass/fail/uncertain/not-checked`、scope 与样本；关键项不得以 `not-checked` 通过；报告与 subject 哈希/任务/会话绑定，产物改变后旧报告失效并重开 VT；最终审批时人工复核。语义/位置判断属模型评审（`model-attested`），确定性哈希/覆盖/clean 由引擎重算。
 - **证明包**：`evidence/<req-id>/` 每类证据带 provenance（`engine-verified`/`model-attested`/`human-attested`/`workflow-declared`）；`manifest.json` 覆盖全部证据文件哈希；完成披露（工具/CLI）列出交付物+sha256、报告路径、`acceptanceMet`、未达成验收、缺口、`humanApproval` 与验证摘要，不只说「completed」。
-- **复跑**：`node bin/materials.mjs verify --run <id>`（重算确定性闸门，只读）与 `claim --run <id> --claim <C-id>`（锚点/引文/来源哈希/模式规则）；`evidence verify [--deep]` 浅校验/全量复跑（legacy 归档跳过深复跑）。`materials_verify` 的语义支持判断不由引擎证明。
+- **复跑**：`node bin/materials.mjs verify --run <id>`（重算确定性闸门，只读）与 `claim --run <id> --claim <C-id>`（锚点/引文/来源哈希/模式规则）；`evidence verify [--deep]` 浅校验/深复跑 claim+gate（validator 复跑当前未实现，报告中标注未执行；legacy 归档跳过深复跑）。`materials_verify` 的语义支持判断不由引擎证明。
 
 ## 提取、渲染与 clean
 

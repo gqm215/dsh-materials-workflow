@@ -257,7 +257,7 @@ node bin/materials.mjs migrate [--run <id>] [--dry-run] [--json] [--workspace <d
 node bin/materials.mjs definitions validate [--json] [--workspace <dir>]
 ```
 
-`evidence verify` 默认浅校验（清单/哈希/报告重生成等），`--deep` 才全量复跑 claim/gate/validator；发布门禁用 `--deep`。`migrate` 非破坏、幂等，详见 [docs/MIGRATION-0.1-to-0.2.md](docs/MIGRATION-0.1-to-0.2.md)。CLI 没有 `run cancel`/`run reopen`/`evidence build --force`。退出码与细节见 `node bin/materials.mjs --help`。
+`evidence verify` 默认浅校验（清单/哈希/报告重生成等），`--deep` 才复跑 claim/gate 复现（validator 复跑当前未实现，报告中显示为未执行/跳过，不得当作已复跑；legacy 归档跳过深复跑）；发布门禁用 `--deep`。`migrate` 非破坏、幂等，详见 [docs/MIGRATION-0.1-to-0.2.md](docs/MIGRATION-0.1-to-0.2.md)。CLI 没有 `run cancel`/`run reopen`/`evidence build --force`。退出码与细节见 `node bin/materials.mjs --help`。
 
 ## 关键限制与安全边界
 

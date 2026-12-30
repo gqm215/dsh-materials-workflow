@@ -1,0 +1,31 @@
+{
+  "gate": "G12",
+  "status": "pass",
+  "signedBy": "reviewer (independent reviewer)",
+  "signedAt": "2026-12-30T06:21:39.341Z",
+  "reviews": [
+    {
+      "kind": "spec-verification",
+      "path": "docs/reviews/2026-12-30-spec-rev4-verification.md",
+      "reviewer": "reviewer",
+      "result": "pass",
+      "note": "规格 rev4 独立复核通过（前轮记录）。"
+    },
+    {
+      "kind": "key-pr",
+      "path": "docs/reviews/2026-12-30-runtime-review.md",
+      "reviewer": "reviewer",
+      "result": "conditional",
+      "note": "关键 PR 运行层审查（BL-2…BL-10）：原始阻断场景经后续提交关闭；残余 major 风险收录于发布前 delta 复审报告第 5 节并显式接受。"
+    },
+    {
+      "kind": "release-candidate",
+      "path": "docs/reviews/2026-12-30-release-candidate-delta-review.md",
+      "reviewer": "reviewer",
+      "result": "conditional",
+      "note": "对 095a45c 的发布前审查结论为 FAIL；对 3ffb02c 的 delta 复审结论为 CONDITIONAL：RC-B1/B4/B5 关闭、RC-B6 核心关闭（残余 fail-opens 降级为已接受 major）、delta 无新增 blocking；G5 fail、G9 pending、G2 仍为失败/过期 tests.json、CI 在 8dfebfd 两个 test job fail、3ffb02c 未推送、release gate 仍 FAIL。发布条件见报告第 6 节；满足前不得发布。"
+    }
+  ],
+  "unresolvedRisksAccepted": true,
+  "riskAcceptanceNote": "reviewer 审视并显式接受以下未关闭风险作为 0.2.0 已知残余（详见 docs/reviews/2026-12-30-release-candidate-delta-review.md 第 5 节）：RC-M1 rubric 选择/plan 卡展示偏差（自定义 rubricOverrides 被忽略、4/7 预设展示错误 rubric；实际 verify 用 preset 有效 rubric，未放松阈值）；RC-M2 no-approval 自定义流程 deep verify 因缺 final approve 记录失败；RC-M3 journal publish roll-forward 不重验当前候选/clean（NF-C）且公共 recoverRun 不持锁，已提交 G8 proof workspace 残留孤儿锁；RC-M4 证据深度缺口（reproductions.json 缺 §7.4 command/inputs/output、deep 不比 claim 输出哈希、validator 未实现且 skipped 仍 exit 0 而 README/DETAIL 过度宣称、浅校验不重算来源字节、render.json 工具元数据可改、sealedAt 未锚定、无 proof 真负例）；RC-M5 DSH tools 绕过 api.js legacy 层，未迁移 v1 runs/ 经工具返回 RUN_UNREADABLE 而非 legacy 视图/LEGACY_RUN_READ_ONLY（无数据变更，迁移后正常，CLI/api 正常；readV1View 大小写在 Linux 未测）；RC-M6 威胁边界残余（conflict humanConfirmed 自证、extraction/index.jsonl 未锚定 state、board 无认证属已声明 shell/guard 边界、LaTeX 未加 -no-shell-escape 且 openin_any=a 可读本机文件、agent 可写 build 区/预写 office 候选）；RC-M7 legacy 只读校验次要放过（只读历史，风险低）；RC-M8 文档过度宣称（ROADMAP 第 11 行 command validators、README 约 260 行 deep validator、ROADMAP G12/G13 行旧状态）——发布前必须更正；RC-M9 测试/证据状态（3ffb02c 提交的 tests.json 是 head=8dfebfd 的失败运行 470/473/3 fail；CI 在 8dfebfd 的 test linux/windows 两个 job fail；board-01 放宽计时预算仅时间断言）；RC-M10 api.js 四个 NOT_IMPLEMENTED 死桩；RC-M11 Phase 0 守卫残余 TOCTOU（guard 与落盘非原子、锁外并发/迟到 submit 仍可能覆盖胜者候选，Phase B 锁内 CAS 会拒绝提交；LaTeX 编译先写 build 区；office 候选为 agent 预写）；RC-M12 gates 残余 fail-opens（traceability 草稿改写/删除、coverage 缩编/重复 unitId、authority 快照漂移、多 rubric 只评最后一份、verify 接受冲突验收 verdicts、outline-valid 仅 extract-outline 检查、conflicts-adjudicated 无 draft+render 双检）——触发者多为 producer/verifier 不当行为或 shell/run-dir 写者，属 SECURITY 已声明 guard 边界，但必须补入 ROADMAP/CHANGELOG 残余清单。接受前提与未满足的发布条件：G2 需最终 HEAD 绿色 tests.json（当前 fail/stale）；G5 无 quality.json（真实模型评审+人工盲评+签字+冻结基线，未做，本记录不签 G5）；G9 无干净 DSH profile 安装冒烟/真实 Desktop 探针（未做，本记录不签 G9）；CI 两平台需在推送最终候选后全绿；release-gate 需在最终 HEAD 全 13 项 pass 并提交更新后的 release-gate.json（当前实跑 FAIL）；G8 样例需在最终 HEAD 重采并清理孤儿锁；第 6 节文档更正与记录落库需完成。接受风险不等于发布门禁通过；本记录不声称 release gate 通过、不声称已发布、不声称 G6 为真实人工审批。"
+}

@@ -10,6 +10,8 @@
 
 ## 结论：**FAIL（当前候选不可发布）**
 
+> **delta 复审更新（2026-12-30，HEAD `3ffb02c`）：结论更新为 CONDITIONAL。** 本节的 FAIL 结论及 RC-B1…RC-B6 详细发现**保留为针对 `095a45c` 的历史记录**。lead 随后提交 `a57bdc0`、`8dfebfd`、`3ffb02c`；经 [2026-12-30-release-candidate-delta-review.md](2026-12-30-release-candidate-delta-review.md) 复审：RC-B1、RC-B4、RC-B5 关闭，RC-B6 核心关闭（残余 fail-opens 降级为已接受 major），G6/G7/G8/G10 证据就绪，reviewer 签署 G12（release-candidate 审查项 `conditional`）与 G13。delta 自身无新增 blocking，但**当前仍不可发布**：G5 仍 fail（无真实质量评审）、G9 仍 pending（无真实 Desktop 安装冒烟）、G2 仍 fail（`3ffb02c` 提交的 `tests.json` 是 `head=8dfebfd` 的失败运行：473 tests / 470 pass / 3 fail，且 stale）、CI 在 `8dfebfd` 两个 test job 仍 fail、`3ffb02c` 未推送、release gate 仍 **FAIL**（签 G12/G13 后仍剩 G2/G5/G9）。未关闭 major 风险、发布条件与签署见 delta 报告第 5–7 节；在这些条件（最终绿色 tests.json、G5、G9、CI 绿、release-gate 全 pass、G8 重采、文档更正）满足前不得发布。**本节以下内容为 `095a45c` 时点的原始记录。**
+
 核心运行层修复是真实有效的：**BL-2、BL-3、BL-4、BL-5、BL-6、BL-7 的原始阻断场景均已关闭**，BL-10 已关闭（含真实 LaTeX PDF Phase 0；我本机复跑通过），BL-8 的“引擎强制检查不可被声明替换”机制关闭，BL-9 的多数反例被强校验器关闭。**但候选仍不能发布**：
 
 1. **已提交代码中的阻断缺陷**：迁移归档并非只读——对被拒写操作先执行 recovery，实测把 legacy 证明包 16 个文件原地改写（`legacy`→`complete`）、追加 events，随后 `evidence verify` exit 3（RC-B1，实测）。
