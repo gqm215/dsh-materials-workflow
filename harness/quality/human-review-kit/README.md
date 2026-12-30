@@ -1,6 +1,6 @@
 # 人工盲评包（human-review-kit，v0.2.0 草稿）
 
-> **状态：空白草稿。未填写任何分数、姓名、时间或签名，不是评审结果。** 本包供真人评审者独立盲评抽样交付物；模型评审与人工盲评都必须真实发生，脚本不得生成、补全或伪造分数/签名。
+> **状态：空白草稿。未填写任何分数、姓名、时间或签名，不是评审结果。** 本包供真人评审者独立盲评抽样交付物；独立模型评审已另行完成并保存在 `harness/quality/judge-result.v0.2.0.json`（**本包故意不包含模型分，先盲评再看分**）；人工盲评尚未发生。脚本不得生成、补全或伪造分数/签名。
 
 ## 1. 抽样（3/10 = 30%，覆盖三类工作流）
 
@@ -74,4 +74,4 @@
 
 相关输入：`harness/quality/judge-result.v0.2.0.skeleton.json`（模型评审输入骨架，所有分数 null）、`harness/quality/judge-prompt.v1.md`、`harness/quality/cases.v1.json`、`harness/quality/artifacts/v0.2.0/index.json`、`harness/quality/artifacts/v0.2.0/GAPS.md`。
 
-> 生成器：`harness/quality/build-review-inputs.mjs`（由 `generate-artifacts.mjs` 全量运行后调用）。本包是**草稿输入**；模型评审与人工盲评尚未发生。
+> 生成器：`harness/quality/build-review-inputs.mjs`（由 `generate-artifacts.mjs` 全量运行后调用）。本包是**草稿输入**；模型评审已完成（分数不在本包），人工盲评与签署仍待真人完成。
