@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "materials-workflow/formal-evidence",
   "version": "0.2.0",
-  "fetchedAt": "2026-12-30T06:37:57.600Z",
+  "fetchedAt": "2026-12-30T07:41:55.892Z",
   "source": "formal/out/summary.json",
   "sourceSha256": "9241a4f938e88940ebf5ca0d40ab2ffdc615313a31efd60da0ecf1e9c26805df",
   "summary": {
