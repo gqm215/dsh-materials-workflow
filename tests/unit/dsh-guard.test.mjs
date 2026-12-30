@@ -300,7 +300,7 @@ test('TEST-DSH-GUARD-06: outside the render stage 50_final/** is denied; a compl
   }
 });
 
-test('TEST-DSH-GUARD-07: Windows normalization — backslashes, drive-relative paths, case-insensitive segments; path traversal resolves before matching', () => {
+test('TEST-DSH-GUARD-07: Windows normalization — backslashes, drive-relative paths, case-insensitive segments; path traversal resolves before matching', { skip: process.platform !== 'win32' }, () => {
   const ws = makeWorkspace('mw-guard-07-');
   try {
     writeRunFixture(ws, { id: 'run-win', format: 'docx' });

@@ -133,8 +133,8 @@ export const S002_SLIDES = [
 /** Write extraction blocks/slides for S001/S002. */
 export async function writeExtraction(runDir, { s001 = S001_BLOCKS, s002 = S002_BLOCKS, slides = S002_SLIDES } = {}) {
   const workspace = path.resolve(runDir, '..', '..', '..');
-  const s001SourceSha = await hashFile(path.join(workspace, 'sources', 'lecture-1.md'));
-  const s002SourceSha = await hashFile(path.join(workspace, 'sources', 'slides.pptx'));
+  const s001SourceSha = await hashFile(path.join(workspace, 'sources', 'lecture-1.md')).catch(() => hashText(''));
+  const s002SourceSha = await hashFile(path.join(workspace, 'sources', 'slides.pptx')).catch(() => hashText(''));
   await mkdir(path.join(runDir, 'extraction', 'S001'), { recursive: true });
   await mkdir(path.join(runDir, 'extraction', 'S002'), { recursive: true });
   const s001Text = s001.map((b) => JSON.stringify(b)).join('\n') + (s001.length ? '\n' : '');

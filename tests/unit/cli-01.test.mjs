@@ -271,13 +271,15 @@ test('CLI evidence verify: shallow PASS exit 0; tamper → exit 3 with issue lis
     assert.equal(out.deepSkipped, false);
     assert.ok(out.deepChecked.claims >= 1, JSON.stringify(out.deepChecked));
     assert.ok(out.deepChecked.gates >= 1, JSON.stringify(out.deepChecked));
-    // shallow passes while claim quote is tampered (evidence bytes unchanged)...
+    // Shallow verification rebuilds evidence from the current run and therefore
+    // also detects live-run drift (claims.json changed) without re-running claims.
     const claimsPath = path.join(runDir, '20_corpus', 'claims.jsonl');
     const good = await readFile(claimsPath, 'utf8');
     await writeFile(claimsPath, good.replace('"quote":"核心结论"', '"quote":"伪造的引文"'), 'utf8');
     r = cli(['evidence', 'verify', '--run', runId, '--workspace', ws]);
-    assert.equal(r.code, 0, `shallow should not re-run claims: ${r.stdout}${r.stderr}`);
-    // ...but --deep catches it → exit 3
+    assert.equal(r.code, 3, `shallow detects live-run drift: ${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, /claims\.json|regenerated-evidence-mismatch/);
+    // --deep additionally re-runs the claim reproduction and reports it
     r = cli(['evidence', 'verify', '--run', runId, '--deep', '--workspace', ws]);
     assert.equal(r.code, 3, `stdout=${r.stdout}\nstderr=${r.stderr}`);
     assert.match(r.stdout, /FAIL evidence verify --deep/);
