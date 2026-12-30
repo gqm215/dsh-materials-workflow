@@ -222,10 +222,12 @@ test('TEST-HARN-04 invalid evidence & environment injections → non-zero (stale
       const out = await runReleaseGate({ repo: ROOT, root: empty, cli: path.join(empty, 'no-cli.mjs') });
       assert.equal(out.exitCode, 1);
       assert.equal(out.doc.status, 'fail');
-      // G1 validates the real built-in definitions from the repo, so it passes even with an empty evidence root;
-      // every evidence-dependent gate must fail or pend (nothing fabricated).
-      assert.deepEqual(out.doc.byStatus.pass, ['G1'], `unexpected passing gates on empty evidence: ${out.doc.byStatus.pass.join(',')}`);
-      assert.ok(out.doc.counts.fail + out.doc.counts.pending === 12);
+      // G1 validates the real built-in definitions from the repo and G10 packs
+      // the real repo (whitelist incl. cordis.patch.yml), so both pass even
+      // with an empty evidence root; every evidence-dependent gate must fail or
+      // pend (nothing fabricated).
+      assert.deepEqual(out.doc.byStatus.pass, ['G1', 'G10'], `unexpected passing gates on empty evidence: ${out.doc.byStatus.pass.join(',')}`);
+      assert.ok(out.doc.counts.fail + out.doc.counts.pending === 11);
       assert.equal(readIfExists(path.join(empty, 'harness', 'results', 'v0.2.0', 'release-gate.json'))?.status, 'fail');
     } finally {
       rmTmp(empty);

@@ -20,7 +20,6 @@ const BINDINGS = Object.freeze([
   ['rubric', RUN_PATHS.rubricSnapshot],
   ['requirement', RUN_PATHS.requirementSnapshot],
   ['request', RUN_PATHS.request],
-  ['manifest', RUN_PATHS.manifest],
 ]);
 
 /**

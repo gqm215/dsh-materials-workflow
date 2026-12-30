@@ -5,7 +5,7 @@
 
 DSH 插件 bundle：**资料工坊（Materials Workflow）**。把收集来的粗素材按需求整理成可验证的成果文档；来源冻结、阶段闸门、覆盖账本、独立验证、人工审批和证明包由 Host 插件代码强制执行，而不是依赖一段 Skill 提示词。
 
-> **版本状态（2026-12-30）**：0.2.0 核心实现已完成，状态为 **implemented / verification pending**。**尚未发布到 npm**，发布门禁尚未通过；真实质量 rubric 评测、真实中文 OCR（`chi_sim`）、Office/pdftotext 默认路径与三流程真实 E2E 尚未完成。当前请从仓库或本地 bundle 安装。最终验证结果以合并前进度/CI 与 `npm run release:gate` 为准；发布记录与门槛见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+> **版本状态（2026-12-30）**：0.2.0 核心实现与**真实工具 E2E** 已完成（发布机实测：真实中文 OCR `chi_sim`、LibreOffice DOCX、`xelatex` 中文 PDF、`pdftotext`；`tests/e2e` 10/10 通过、0 跳过；G6/G7/G8 有真实证据），状态仍为 **implemented / verification pending**。**尚未发布到 npm**，发布门禁尚未通过：仍缺真实质量 rubric 评测（模型评审 + 人工盲评签字，G5）、干净 profile 的 DSH Desktop 安装冒烟与真实交互探针（G9；当前仅完成源码静态探针与本地自测）、以及 G11–G13 的签署记录；G12 独立审查的当前结论为 **FAIL**（待修复后复审）。当前请从仓库或本地 bundle 安装。最终验证结果以合并前进度/CI 与 `npm run release:gate` 为准；发布记录与门槛见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 它做什么
 

@@ -2,7 +2,7 @@
 
 把收集来的粗素材整理成「某一份需求对应的成果文档」，并让整个过程**可控制、可验证、可追溯**。它不是一个提示词：阶段状态机、产物哈希、覆盖账本、任务板、独立验证、证明包和人工审批都由 DSH Host 插件里的代码负责；模型只做需求抽取、写作、评审等语义工作。
 
-> **0.2.0 状态（2026-12-30）**：核心实现已完成（implemented / verification pending）；尚未发布 npm，发布门禁未通过；真实模型质量评测、真实中文 OCR、Office/pdftotext 与三流程真实 E2E 尚未完成。最终验证结果以合并前进度/CI 与 `npm run release:gate` 为准。安装与完整的限制说明以仓库 [README.md](../README.md) 为准；本文是 v0.2 的用法与边界说明，取代 v0.1 的同名文档。
+> **0.2.0 状态（2026-12-30）**：核心实现与**真实工具 E2E** 已完成（发布机实测：真实中文 OCR `chi_sim`、LibreOffice DOCX、`xelatex` 中文 PDF、`pdftotext`；`tests/e2e` 10/10 通过、0 跳过；G6/G7/G8 有真实证据）；状态仍为 implemented / verification pending。尚未发布 npm，发布门禁未通过：仍缺真实质量 rubric 评测（模型评审 + 人工盲评签字，G5）、干净 profile 的 DSH Desktop 安装冒烟与真实交互探针（G9；当前仅完成源码静态探针与本地自测）以及 G11–G13 签署记录；G12 独立审查的当前结论为 **FAIL**（待修复后复审）。最终验证结果以合并前进度/CI 与 `npm run release:gate` 为准。安装与完整的限制说明以仓库 [README.md](../README.md) 为准；本文是 v0.2 的用法与边界说明，取代 v0.1 的同名文档。
 
 ## 它包含什么
 

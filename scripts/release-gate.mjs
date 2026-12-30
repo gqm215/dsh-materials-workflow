@@ -123,6 +123,7 @@ export async function runReleaseGate(options = {}) {
     } else {
       const t = readJson(testsPath);
       const errors = [];
+      const notes = [];
       const totals = t.totals ?? {};
       if (t.kind !== 'materials-workflow/test-evidence') errors.push(`unexpected kind ${t.kind}`);
       if (t.exitCode !== 0) errors.push(`npm test exitCode=${t.exitCode}`);
@@ -130,7 +131,20 @@ export async function runReleaseGate(options = {}) {
       if (!(totals.pass >= 1)) errors.push(`no passing tests recorded (pass=${totals.pass})`);
       if (typeof totals.tests !== 'number' || totals.tests < 1) errors.push('missing TAP totals.tests');
       if (Array.isArray(t.failed) && t.failed.length) errors.push(`failed list non-empty: ${t.failed.slice(0, 5).join(' | ')}`);
-      if (t.head && head && t.head !== head) errors.push(`test evidence stale: head=${t.head} current=${head}（重跑 node scripts/harness-tests.mjs）`);
+      if (t.head && head && t.head !== head) {
+        // Tests are bound to the source commit they ran on. A later
+        // evidence/records-only commit (harness/results/**, docs/reviews/**)
+        // does not change code/tests, so the evidence remains valid if every
+        // path changed between t.head and HEAD is in those evidence areas.
+        const diff = spawnSync('git', ['diff', '--name-only', `${t.head}..${head}`], { cwd: repo, encoding: 'utf8', timeout: 30000 });
+        const changed = String(diff.stdout ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        const evidenceOnly = diff.status === 0 && changed.length > 0 && changed.every((f) => f.startsWith('harness/results/') || f.startsWith('docs/reviews/'));
+        if (!evidenceOnly) {
+          errors.push(`test evidence stale: head=${t.head} current=${head} changed=${changed.slice(0, 8).join(',') || '(unknown)'}（重跑 node scripts/harness-tests.mjs）`);
+        } else {
+          notes.push(`test evidence ran on ${t.head}; later evidence-only commits: ${changed.length} path(s) under harness/results/ or docs/reviews/`);
+        }
+      }
       if (!t.head) errors.push('test evidence missing head');
       if (!isDateStr(t.generatedAt)) errors.push('test evidence missing generatedAt');
       const realToolSkipped = Array.isArray(t.realToolSkipped) ? t.realToolSkipped : [];
@@ -138,7 +152,7 @@ export async function runReleaseGate(options = {}) {
       if (realToolSkipped.length) errors.push(`real-tool tests skipped: ${realToolSkipped.length}（G6 要求 REAL_TOOLS 零跳过）`);
       push('G2', '确定性测试：npm test 全绿（Linux+Windows 本地记录；跳过项清单）', errors.length ? 'fail' : 'pass', {
         errors,
-        details: { command: t.command, exitCode: t.exitCode, totals, skippedCount: t.skippedCount ?? skipped.length, skipped: skipped.slice(0, 20), realToolSkipped, head: t.head ?? null, evidence: path.relative(root, testsPath).replaceAll('\\', '/') },
+        details: { command: t.command, exitCode: t.exitCode, totals, skippedCount: t.skippedCount ?? skipped.length, skipped: skipped.slice(0, 20), realToolSkipped, head: t.head ?? null, notes, evidence: path.relative(root, testsPath).replaceAll('\\', '/') },
         evidence: testsPath,
       });
     }
