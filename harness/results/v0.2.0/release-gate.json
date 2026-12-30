@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "materials-workflow/release-gate",
   "version": "0.2.0",
-  "generatedAt": "2026-12-30T06:37:57.600Z",
-  "commit": "5f9424827fee7660698e46b846c60057de45599c",
+  "generatedAt": "2026-12-30T06:38:58.005Z",
+  "commit": "334b43bfb9c8f548e161d4753d8d53a35a6d57db",
   "repo": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow",
   "root": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow",
   "status": "fail",
@@ -81,7 +81,9 @@
         "skipped": [],
         "realToolSkipped": [],
         "head": "5f9424827fee7660698e46b846c60057de45599c",
-        "notes": [],
+        "notes": [
+          "test evidence ran on 5f9424827fee7660698e46b846c60057de45599c; later evidence-only commits: 66 path(s) under harness/results/ or docs/reviews/"
+        ],
         "evidence": "harness/results/v0.2.0/tests.json"
       },
       "evidence": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\harness\\results\\v0.2.0\\tests.json",
@@ -467,7 +469,7 @@
             "deepExit": 0,
             "deepTail": [
               "PASS evidence verify --deep  run=digest-card-20261230-e54d  status=complete",
-              "checkedAt: 2026-12-30T06:38:00.677Z",
+              "checkedAt: 2026-12-30T06:39:20.431Z",
               "deepChecked: claims=4 gates=52 skipped=0"
             ]
           }
