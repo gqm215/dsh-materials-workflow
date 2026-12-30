@@ -311,6 +311,11 @@ test('TEST-FMT-09 html clean: visible text + raw attributes/comments scanned; ex
   const forbid = cleanArtifact({ format: 'html', artifact: okHtml, policy: 'none', externalLinks: 'forbid' });
   assert.equal(forbid.ok, false);
   assert.ok(forbid.hits.some((h) => h.rule === 'EXTERNAL_URL' && h.where === 'raw'));
+  // Unquoted href must not bypass the raw-HTML external URL check.
+  const unquotedHtml = okHtml.replace('href="https://example.com/reading"', 'href=https://example.com/reading');
+  const forbidUnquoted = cleanArtifact({ format: 'html', artifact: unquotedHtml, policy: 'none', externalLinks: 'forbid' });
+  assert.equal(forbidUnquoted.ok, false);
+  assert.ok(forbidUnquoted.hits.some((h) => h.rule === 'EXTERNAL_URL' && h.where === 'raw'), JSON.stringify(forbidUnquoted.hits));
   // html-single-file is a separate gate: external <img> fails it, clean alone focuses on markers/URLs.
   const extImg = '<!DOCTYPE html><html><body><img src="https://example.com/a.png"><p>正文。</p></body></html>';
   assert.equal(htmlSingleFileCheck(extImg).ok, false);

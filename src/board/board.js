@@ -26,7 +26,7 @@ import { nowIso } from '../time.js';
 import { readState, writeState, appendEventsIdempotent } from '../journal.js';
 import { randomUUID } from 'node:crypto';
 import { resolveWorkspace } from '../run/paths.js';
-import { findRunDir, loadRunForRead, resolveRunId } from '../run/resolve.js';
+import { findRunDir, loadRunForRead, resolveRunId, assertWritableRun } from '../run/resolve.js';
 import { recoverRunLocked } from '../run/recover.js';
 import { assertLeaseOwned } from '../run/guards.js';
 import { currentStage } from '../run/stage-plan.js';
@@ -487,7 +487,7 @@ export async function taskAction(workspace, args = {}, actor = {}, opts = {}) {
   const clock = opts.clock;
 
   const read = await loadRunForRead(ws, runId, { validate: null });
-  if (read.v1) throw err('LEGACY_RUN_READ_ONLY', `v1 run ${runId} 只读：materials_task 不可用；请先 materials migrate --run ${runId}`);
+  assertWritableRun(read, runId);
   if (action === 'status') {
     const state = read.state;
     const board = await readBoard(runDir, { runId });

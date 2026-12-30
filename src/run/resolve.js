@@ -117,3 +117,35 @@ export async function loadRunForRead(workspace, runId, { validate = null } = {})
     : await layoutForRun(workspace, runId);
   return { v1: false, runId, runDir, stateFile, state, requirement, layout };
 }
+
+/**
+ * True for a read-only historical archive: either a v0.1 run (rec.v1) or a
+ * migrated v0.1 archive (`schemaVersion:2`, `legacy:true`/`readOnly:true`).
+ * These must never enter any write/recovery path.
+ */
+export function isReadOnlyHistoricalRun(rec) {
+  if (!rec) return false;
+  if (rec.v1) return true;
+  const s = rec.state;
+  return Boolean(s && isPlainState(s) && (s.legacy === true || s.readOnly === true || s.migratedFrom));
+}
+
+function isPlainState(s) {
+  return typeof s === 'object' && s !== null && !Array.isArray(s);
+}
+
+/**
+ * Reject every write action on read-only v0.1 runs / migrated legacy archives
+ * BEFORE any lock or recovery (so rejected writes never mutate evidence,
+ * events, or state). Throws LEGACY_RUN_READ_ONLY; returns rec otherwise.
+ */
+export function assertWritableRun(rec, runId) {
+  if (isReadOnlyHistoricalRun(rec)) {
+    const kind = rec?.v1 ? 'v1 run' : 'v1 迁移归档（只读）';
+    throw new MaterialsError('LEGACY_RUN_READ_ONLY', {
+      message: `${kind} ${runId} 只读：写操作被拒绝，不会修改其状态/事件/证据；请先 materials migrate --run ${runId}`,
+      details: { runId, readOnly: true, legacy: true },
+    });
+  }
+  return rec;
+}

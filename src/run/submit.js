@@ -24,7 +24,7 @@ import { MaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { RUN_PATHS } from '../constants.js';
 import { resolveWorkspace } from './paths.js';
-import { loadRunForRead, resolveRunId } from './resolve.js';
+import { loadRunForRead, resolveRunId, assertWritableRun } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
 import { evidenceHooks } from './evidence-hooks.js';
 import { currentStage, advanceState, hasHumanFinalGate } from './stage-plan.js';
@@ -38,7 +38,7 @@ import {
   writeVerificationAggregate,
   writeVerifyBriefings,
 } from './verify.js';
-import { materializeVerifyTasks, reopenVerifyTasks, readBoard } from './board-lite.js';
+import { materializeVerifyTasks, reopenVerifyTasks, readBoard, listVerifyTasks } from './board-lite.js';
 import {
   publishCommit,
   commitApproveOnly,
@@ -55,12 +55,14 @@ import { recordCheckAttempts } from '../evidence/build.js';
 import { deepClone, isPlainObject } from './util.js';
 import { runRenderPhase0 } from './render-phase0.js';
 import { afterExtractHook, isExtractStage } from './intake-pipeline.js';
+import { assertSnapshotIntegrity } from './snapshot-integrity.js';
 
 function argError(message, details) {
   return new MaterialsError('INVALID_ARGUMENT', { message, ...(details ? { details } : {}) });
 }
 
-async function loadCtx(workspace, runDir, fallbackRequirement = null) {
+async function loadCtx(workspace, runDir, fallbackRequirement = null, state = null) {
+  if (state) await assertSnapshotIntegrity({ runDir, state });
   const [requirement, workflow, preset] = await Promise.all([
     readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null),
     readJsonIfExists(path.join(runDir, RUN_PATHS.definitionSnapshot)).catch(() => null),
@@ -182,7 +184,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
   const stage = args.stage;
   const runId = await resolveRunId(ws, args.run, actor, { allowOmit: true });
   const rec = await loadRunForRead(ws, runId, { validate: null });
-  if (rec.v1) throw new MaterialsError('LEGACY_RUN_READ_ONLY', { message: `v1 run ${runId} 只读；写操作请先 materials migrate --run ${runId}`, details: { runId } });
+  assertWritableRun(rec, runId);
   const runDir = rec.runDir;
   const layout = rec.layout;
   let requirement = rec.requirement;
@@ -192,7 +194,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     await assertLeaseOwned(lease);
     const rr = await recoverRunLocked({ workspace: ws, runDir, layout, requirement, clock });
     let state = rr.state;
-    const ctx = await loadCtx(ws, runDir, requirement);
+    const ctx = await loadCtx(ws, runDir, requirement, state);
     requirement = ctx.requirement;
     const workflow = ctx.workflow;
     const preset = ctx.preset;
@@ -241,6 +243,8 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
         workflow: pre.workflow,
         preset: pre.preset,
         clock,
+        expectedRevision,
+        expectedStage: stage,
       });
     } catch (err) {
       renderError = err;
@@ -256,7 +260,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     await assertLeaseOwned(lease);
     const rr = await recoverRunLocked({ workspace: ws, runDir, layout, requirement, clock });
     let state = rr.state;
-    const ctx = await loadCtx(ws, runDir, requirement);
+    const ctx = await loadCtx(ws, runDir, requirement, state);
     const reqNow = ctx.requirement;
     const workflow = ctx.workflow;
     const preset = ctx.preset;
@@ -364,14 +368,33 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
           'VERIFY_SUBJECT_STALE', 'VERIFY_REPORT_TAMPERED', 'VERIFY_SESSION_MISMATCH',
           'VERIFY_VERDICT_FAILED', 'VERIFY_OPEN_FINDING', 'VERIFY_FINDING_STATUS_INVALID', 'VERIFY_REPORT_INVALID',
         ]);
+        // Report-fixable verification defects (rubric below threshold, key
+        // claim not covered/confirmed, acceptance conflict, uncovered domain):
+        // these failures often carry a claim/A# ref rather than a VT id. The
+        // affected verifier report(s) must be reopenable, otherwise the run is
+        // stuck forever at verify (VT done -> cannot claim -> same failure).
+        const REPORT_FIXABLE = new Set([
+          'VERIFY_REPORT_INVALID', 'VERIFY_KEY_CLAIM_UNCOVERED', 'VERIFY_KEY_CLAIM_NOT_CONFIRMED',
+          'VERIFY_ACCEPTANCE_UNCOVERED', 'ACCEPTANCE_STATUS_CONFLICT', 'VERIFY_DOMAIN_UNCOVERED',
+          'RUBRIC_MISSING', 'RUBRIC_NOT_PASSED', 'RUBRIC_SCORE_INVALID', 'RUBRIC_SCORE_MISSING',
+          'RUBRIC_THRESHOLD_FAILED', 'RUBRIC_THRESHOLD_TAMPERED', 'RUBRIC_VERDICT_CONTRADICTION',
+          'RUBRIC_WEIGHTED_MISMATCH', 'RUBRIC_WEIGHTED_MISSING',
+        ]);
         const VT_ID = /^VT-\d+$/;
         const staleIds = [...new Set(results.flatMap((r) => (r.failures ?? []).filter((f) => REOPEN_CODES.has(f.code) && typeof f.ref === 'string' && VT_ID.test(f.ref)).map((f) => f.ref)))];
-        if (staleIds.length > 0) {
+        const needsAllDoneVts = results.some((r) => (r.failures ?? []).some((f) => REPORT_FIXABLE.has(f.code)));
+        let reopenIds = staleIds;
+        if (needsAllDoneVts) {
+          const boardNow = await readBoard(runDir, { runId: state.runId });
+          const doneIds = listVerifyTasks(boardNow).filter((t) => t.status === 'done').map((t) => t.id);
+          reopenIds = [...new Set([...reopenIds, ...doneIds])];
+        }
+        if (reopenIds.length > 0) {
           await assertLeaseOwned(lease);
-          const reopened = await reopenVerifyTasks({ runDir, runId: state.runId, ids: staleIds, now });
+          const reopened = await reopenVerifyTasks({ runDir, runId: state.runId, ids: reopenIds, now });
           if (reopened.changed) {
             nextState.dataRevisions.board = reopened.board.revision;
-            events.push({ type: 'verify/reopened', runId, revision: state.revision + 1, taskIds: staleIds, reason: 'subject-stale' });
+            events.push({ type: 'verify/reopened', runId, revision: state.revision + 1, taskIds: reopenIds, reason: needsAllDoneVts ? 'report-fixable' : 'subject-stale' });
           }
         }
       }

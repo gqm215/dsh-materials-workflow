@@ -402,3 +402,94 @@ test('TEST-MIG-05: ownership/naming — existing handwritten requirements/<id>.j
     await cleanupWorkspace(ws);
   }
 });
+
+test('TEST-MIG-06: migrated legacy archive is strictly read-only — every write/ledger/task action rejects LEGACY_RUN_READ_ONLY BEFORE lock/recovery (no state/events/evidence bytes changed), status not stale, evidence verify stays green', async () => {
+  const ws = await makeWorkspace('mw-mig06-');
+  try {
+    await createV1Run(ws, { runId: 'REQ-V1-006' });
+    const rep = await migrateRuns(ws, {});
+    assert.equal(rep.runs[0].status, 'migrated');
+    const target = 'req-v1-006';
+    const owner = { sessionId: OWNER, agentKind: 'main', source: 'tool' };
+    const other = { sessionId: OTHER, agentKind: 'main', source: 'tool' };
+    const askHuman = async () => ({ decision: 'approve', optionId: 'approve', rawAnswer: '批准并继续', note: 'x' });
+    askHuman.via = 'userQuestions';
+    let st = await getRunStatus(ws, { run: target });
+    assert.equal(st.legacy, true);
+    assert.equal(st.readOnly, true);
+    assert.equal(st.evidence.stale, false, 'legacy archive evidence must not be reported stale');
+    assert.deepEqual(st.evidence.reasons, []);
+
+    const filesOf = async () => {
+      const out = new Map();
+      for (const root of [
+        path.join(ws, '_dsh', 'runs', target),
+        path.join(ws, 'evidence', target),
+        path.join(ws, 'deliverables', target),
+      ]) {
+        for (const rel of await listFilesRel(root)) out.set(`${root.replace(ws, '')}/${rel}`, await hashFile(path.join(root, ...rel.split('/'))));
+      }
+      out.set(`requirements/${target}.json`, await hashFile(path.join(ws, 'requirements', `${target}.json`)));
+      return out;
+    };
+    const before = await filesOf();
+    const legacy = (e) => e?.code === 'LEGACY_RUN_READ_ONLY';
+    const attempts = [
+      ['submit', () => submitStage(ws, { run: target, stage: 'approval', expectedRevision: 1, summary: 'x' }, owner, {})],
+      ['approve', () => approveStage(ws, { run: target, stage: 'approval', expectedRevision: 1 }, askHuman, owner, {})],
+      ['revise', () => reviseRequirement(ws, { run: target, expectedRevision: 1, changes: { audience: 'x' }, reason: 'x' }, owner, {})],
+      ['resume', () => resumeRun(ws, { run: target, expectedRevision: 1 }, other, {})],
+      ['verify-claim', () => verifyAction(ws, { run: target, action: 'claim' }, owner, {})],
+      ['ledger-write', () => ledgerAction(ws, { run: target, action: 'mark-bulk', marks: [{ unitId: 'SRC-001', state: 'used', reason: 'x' }] }, owner, {})],
+      ['ledger-read', () => ledgerAction(ws, { run: target, action: 'summary' }, owner, {})],
+      ['task-create', () => taskAction(ws, { run: target, action: 'create', tasks: [{ kind: 'write', title: 'x', stageId: 'draft', outputContract: { artifacts: ['30_draft/x.md'] } }] }, owner, {})],
+      ['task-status', () => taskAction(ws, { run: target, action: 'status' }, owner, {})],
+    ];
+    for (const [label, fn] of attempts) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(fn, legacy, `${label} must reject migrated legacy archive`);
+    }
+    const after = await filesOf();
+    assert.equal(after.size, before.size);
+    for (const [k, v] of before) assert.equal(after.get(k), v, `migrated archive file changed by rejected write: ${k}`);
+    const ev = await verifyEvidence(ws, target);
+    assert.equal(ev.ok, true, JSON.stringify(ev.issues));
+    assert.equal(ev.legacy, true);
+    st = await getRunStatus(ws, { run: target });
+    assert.equal(st.legacy, true);
+    assert.equal(st.evidence.stale, false);
+  } finally {
+    await cleanupWorkspace(ws);
+  }
+});
+
+test('TEST-MIG-07: migration never silently skips a corrupt target archive (conflict + issue, bytes untouched); deleting required legacy state fields makes the archive unreadable instead of passing lax validation', async () => {
+  const ws = await makeWorkspace('mw-mig07-');
+  try {
+    await createV1Run(ws, { runId: 'REQ-V1-007' });
+    const first = await migrateRuns(ws, {});
+    assert.equal(first.runs[0].status, 'migrated');
+    const target = 'req-v1-007';
+    const reportPath = path.join(ws, 'evidence', target, 'report.md');
+    const goodReport = await readFile(reportPath, 'utf8');
+    await writeFile(reportPath, `${goodReport}\n篡改的证明报告\n`, 'utf8');
+    const corruptSha = await hashFile(reportPath);
+    const second = await migrateRuns(ws, {});
+    const row = second.runs.find((r) => r.sourceRunId === 'REQ-V1-007');
+    assert.equal(row.status, 'conflict');
+    assert.ok((row.issues ?? []).some((i) => i.code === 'MIGRATION_TARGET_EVIDENCE_CORRUPT'), JSON.stringify(row.issues));
+    assert.equal(await hashFile(reportPath), corruptSha, 'corrupt evidence must not be overwritten by a skipped migration');
+
+    // Delete an essential legacy state field: the archive must be RUN_UNREADABLE,
+    // never pass a lax legacy validation path.
+    const stateFile = path.join(ws, '_dsh', 'runs', target, '.workflow', 'state.json');
+    const state = JSON.parse(await readFile(stateFile, 'utf8'));
+    delete state.hashes;
+    delete state.actors;
+    delete state.budget;
+    await writeFile(stateFile, JSON.stringify(state, null, 2) + '\n', 'utf8');
+    await assert.rejects(() => getRunStatus(ws, { run: target }), (e) => e?.code === 'RUN_UNREADABLE');
+  } finally {
+    await cleanupWorkspace(ws);
+  }
+});

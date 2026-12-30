@@ -168,7 +168,7 @@ export async function buildReleaseFixture({ nlResult, qualityResult, freezeBasel
   fs.writeFileSync(fakeCli, '// gate-logic fixture: simulates `materials evidence verify` success\nprocess.exit(0);\n', 'utf8');
 
   // allowed package content (injected pack manifest; not repo evidence)
-  const packFiles = ['package.json', 'index.js', 'bin/materials.mjs', 'src/constants.js', 'src/api.js', 'workflows/general-refine.yaml', 'presets/digest-card.yaml', 'rubrics/base-v1.yaml', 'templates/x.md', 'locale/zh.json', 'icon.svg', 'README.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/MIGRATION-0.1-to-0.2.md'];
+  const packFiles = ['package.json', 'index.js', 'cordis.patch.yml', 'bin/materials.mjs', 'src/constants.js', 'src/api.js', 'workflows/general-refine.yaml', 'presets/digest-card.yaml', 'rubrics/base-v1.yaml', 'templates/x.md', 'locale/zh.json', 'icon.svg', 'README.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/MIGRATION-0.1-to-0.2.md'];
   const packJson = path.join(tmp, 'pack.json');
   wj(packJson, [{ files: packFiles.map((p) => ({ path: p })) }]);
 

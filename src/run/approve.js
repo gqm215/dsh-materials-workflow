@@ -25,8 +25,9 @@ import { MaterialsError, isMaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { RUN_PATHS } from '../constants.js';
 import { resolveWorkspace } from './paths.js';
-import { loadRunForRead, resolveRunId } from './resolve.js';
+import { loadRunForRead, resolveRunId, assertWritableRun } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
+import { assertSnapshotIntegrity } from './snapshot-integrity.js';
 import { evidenceHooks } from './evidence-hooks.js';
 import { currentStage, advanceState, resolveOnReject, reopenState, reopenTargetIndex, hasHumanFinalGate } from './stage-plan.js';
 import { assertActiveOwner, assertOwnerIdentity, assertLeaseOwned, assertStateForCommit, throwStale, throwStageMismatch, requireExpectedRevision, nextApprovalId } from './guards.js';
@@ -343,7 +344,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
   const requestId = typeof args.requestId === 'string' && args.requestId.length > 0 ? args.requestId : null;
   const runId = await resolveRunId(ws, args.run, actor, { allowOmit: true });
   const rec = await loadRunForRead(ws, runId, { validate: null });
-  if (rec.v1) throw new MaterialsError('LEGACY_RUN_READ_ONLY', { message: `v1 run ${runId} 只读；写操作请先 materials migrate --run ${runId}`, details: { runId } });
+  assertWritableRun(rec, runId);
   const runDir = rec.runDir;
   const layout = rec.layout;
   let requirement = rec.requirement;
@@ -363,6 +364,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
     await recoverRunLocked({ workspace: ws, runDir, layout, requirement, clock });
     const state = await readState(runDir, { allowMissing: false });
     const ctx = await readCtx();
+    await assertSnapshotIntegrity({ runDir, state });
     assertOwnerIdentity(state, actor);
     if (requestId) {
       const replay = await approveReplayLookup({ runDir, requestId, args, state, workflow: ctx.workflow, preset: ctx.preset, requirement: ctx.requirement, layout });
@@ -428,6 +430,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
     await recoverRunLocked({ workspace: ws, runDir, layout, requirement, clock });
     const state = await readState(runDir, { allowMissing: false });
     const ctx = await readCtx();
+    await assertSnapshotIntegrity({ runDir, state });
     const { workflow, preset, requirement: reqNow } = ctx;
     assertOwnerIdentity(state, actor);
     // Idempotent replay before CAS: a duplicate request that already committed returns its record.

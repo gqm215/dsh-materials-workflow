@@ -327,9 +327,11 @@ export function scanClean({
       }
     }
     if (externalLinks === 'forbid') {
-      const hrefRe = /href\s*=\s*["']\s*(https?:\/\/[^"']+)["']/gi;
+      // Quoted OR unquoted attribute forms (`href="https://…"` AND
+      // `href=https://…`), so a raw HTML link cannot bypass EXTERNAL_URL.
+      const hrefRe = /href\s*=\s*(?:["']\s*(https?:\/\/[^"']+)["']|(https?:\/\/[^\s>]+))/gi;
       let hm;
-      while ((hm = hrefRe.exec(raw)) !== null) hits.push(makeHit(CLEAN_RULES.EXTERNAL_URL, 'raw', hm[1]));
+      while ((hm = hrefRe.exec(raw)) !== null) hits.push(makeHit(CLEAN_RULES.EXTERNAL_URL, 'raw', hm[1] ?? hm[2]));
     }
   }
   // Citation/policy checks.

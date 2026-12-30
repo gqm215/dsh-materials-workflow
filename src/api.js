@@ -24,6 +24,8 @@
  */
 
 import { MaterialsError } from './errors.js';
+import path from 'node:path';
+import { pathExists } from './fsx.js';
 import {
   loadDefinitions,
   validateDefinitions,
@@ -143,6 +145,12 @@ export async function getRunStatus(workspace, args = {}, opts = {}) {
     return await getRunStatusCore(workspace, args, opts);
   } catch (e) {
     if (e && e.code === 'RUN_UNREADABLE' && typeof args?.run === 'string') {
+      // A v2 state exists but is unreadable/corrupt (e.g. a migrated legacy
+      // archive with deleted required fields): never mask it by falling back
+      // to a same-named v0.1 run directory (case-insensitive filesystems).
+      const runDir = await findRunDir(workspace, args.run).catch(() => null);
+      const hasV2State = runDir ? await pathExists(path.join(runDir, '.workflow', 'state.json')).catch(() => false) : false;
+      if (hasV2State) throw e;
       const legacy = await readV1View(workspace, args.run);
       if (legacy) return legacy;
     }

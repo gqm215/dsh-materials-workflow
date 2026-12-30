@@ -662,6 +662,73 @@ function validateLegacyArchiveState(state, errors) {
     errors.push({ path: 'deliverable', message: 'cancelled legacy 归档 deliverable 必须为 null' });
   }
   validateDeliverable(state.deliverable ?? null, errors);
+  // Legacy archive structural fields: presence/type is still required even
+  // though the values are historical sentinels (owner null, empty history,
+  // zero budget, null request). Deleting them must not silently pass.
+  if (!isObj(state.hashes)) errors.push({ path: 'hashes', message: 'legacy 归档缺少 hashes 对象' });
+  else {
+    for (const key of ['definition', 'preset', 'rubric', 'requirement', 'manifest', 'request', 'templatesSnapshot']) {
+      const v = state.hashes[key];
+      if (v !== null && v !== undefined && !isHex(v)) errors.push({ path: `hashes.${key}`, message: `hashes.${key} 必须是 sha256 hex 或 null` });
+    }
+    for (const key of ['definition', 'requirement']) {
+      if (!isHex(state.hashes[key])) errors.push({ path: `hashes.${key}`, message: `legacy 归档 hashes.${key} 必须是 sha256 hex` });
+    }
+  }
+  if (!isObj(state.actors)) errors.push({ path: 'actors', message: 'legacy 归档缺少 actors 对象' });
+  else {
+    for (const key of ['producerSessionIds', 'verifierSessionIds']) {
+      if (!isStrArray(state.actors[key])) errors.push({ path: `actors.${key}`, message: `actors.${key} 必须是字符串数组` });
+    }
+  }
+  if (!isObj(state.budget)) errors.push({ path: 'budget', message: 'legacy 归档缺少 budget 对象' });
+  else {
+    if (!isInt(state.budget.maxWallMs) || state.budget.maxWallMs < 0) errors.push({ path: 'budget.maxWallMs', message: 'budget.maxWallMs 必须是非负整数' });
+    if (!isInt(state.budget.maxSubagents) || state.budget.maxSubagents < 0) errors.push({ path: 'budget.maxSubagents', message: 'budget.maxSubagents 必须是非负整数' });
+    if (state.budget.startedAt !== null && !isIso(state.budget.startedAt)) errors.push({ path: 'budget.startedAt', message: 'budget.startedAt 必须是 ISO UTC 或 null' });
+    if (typeof state.budget.softExceeded !== 'boolean') errors.push({ path: 'budget.softExceeded', message: 'budget.softExceeded 必须是布尔值' });
+  }
+  if (!isObj(state.dataRevisions)) errors.push({ path: 'dataRevisions', message: 'legacy 归档缺少 dataRevisions 对象' });
+  else {
+    for (const key of ['coverage', 'board', 'evidence']) {
+      if (!isInt(state.dataRevisions[key]) || state.dataRevisions[key] < 0) errors.push({ path: `dataRevisions.${key}`, message: `dataRevisions.${key} 必须是非负整数` });
+    }
+  }
+  if (!('startRequest' in state) || (state.startRequest !== null && !isObj(state.startRequest))) {
+    errors.push({ path: 'startRequest', message: 'legacy 归档 startRequest 必须存在且为 null 或对象' });
+  }
+  if (!isObj(state.confirmations)) errors.push({ path: 'confirmations', message: 'legacy 归档缺少 confirmations 对象' });
+  else {
+    for (const key of ['requirement', 'plan', 'final']) {
+      if (!isObj(state.confirmations[key]) || typeof state.confirmations[key].status !== 'string') {
+        errors.push({ path: `confirmations.${key}`, message: `confirmations.${key}.status 必须存在` });
+      }
+    }
+  }
+  if (!Array.isArray(state.changeRecords)) errors.push({ path: 'changeRecords', message: 'legacy 归档 changeRecords 必须是数组' });
+  if (state.ownerSessionId !== null && state.ownerSessionId !== undefined && !isStr(state.ownerSessionId)) {
+    errors.push({ path: 'ownerSessionId', message: 'legacy 归档 ownerSessionId 必须为 null 或字符串' });
+  }
+  if (!Array.isArray(state.ownershipHistory)) errors.push({ path: 'ownershipHistory', message: 'legacy 归档 ownershipHistory 必须是数组' });
+  if (!isObj(state.migratedFrom) || !isStr(state.migratedFrom.runId)) {
+    errors.push({ path: 'migratedFrom', message: 'legacy 归档必须记录 migratedFrom.runId' });
+  } else {
+    if (!isHex(state.migratedFrom.stateSha256)) errors.push({ path: 'migratedFrom.stateSha256', message: 'migratedFrom.stateSha256 必须是 sha256 hex' });
+    if (!isHex(state.migratedFrom.requirementSha256)) errors.push({ path: 'migratedFrom.requirementSha256', message: 'migratedFrom.requirementSha256 必须是 sha256 hex' });
+    if (state.migratedFrom.migratedAt !== undefined && !isIso(state.migratedFrom.migratedAt)) errors.push({ path: 'migratedFrom.migratedAt', message: 'migratedFrom.migratedAt 必须是 ISO UTC' });
+  }
+  if (state.status === 'completed' && isObj(state.outcome)) {
+    if (typeof state.outcome.acceptanceMet !== 'boolean') errors.push({ path: 'outcome.acceptanceMet', message: 'outcome.acceptanceMet 必须是布尔值' });
+    if (!isObj(state.outcome.acceptance) || !['met', 'partial', 'unmet'].every((k) => isInt(state.outcome.acceptance[k]))) {
+      errors.push({ path: 'outcome.acceptance', message: 'outcome.acceptance 必须是 {met,partial,unmet} 整数' });
+    }
+    if (!isInt(state.outcome.gaps) || state.outcome.gaps < 0) errors.push({ path: 'outcome.gaps', message: 'outcome.gaps 必须是非负整数' });
+    if (!isStr(state.outcome.evidenceDir)) errors.push({ path: 'outcome.evidenceDir', message: 'outcome.evidenceDir 必须是非空字符串' });
+    if (!isIso(state.outcome.verifiedAt)) errors.push({ path: 'outcome.verifiedAt', message: 'outcome.verifiedAt 必须是 ISO UTC' });
+    if (!isHex(state.outcome.candidateSha256)) errors.push({ path: 'outcome.candidateSha256', message: 'outcome.candidateSha256 必须是 sha256 hex' });
+    if (!isHex(state.outcome.deliverableSha256)) errors.push({ path: 'outcome.deliverableSha256', message: 'outcome.deliverableSha256 必须是 sha256 hex' });
+    if (!Array.isArray(state.outcome.acceptedGapIds)) errors.push({ path: 'outcome.acceptedGapIds', message: 'outcome.acceptedGapIds 必须是数组' });
+  }
   if (!Array.isArray(state.approvalRecords)) {
     errors.push({ path: 'approvalRecords', message: 'approvalRecords 必须是数组' });
   } else {

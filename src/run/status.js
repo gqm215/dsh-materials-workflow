@@ -120,6 +120,7 @@ export async function buildStatusView({ workspace, runDir, state, requirement = 
   const cur = currentStage(state);
   const derivedState = deriveRunState(state, wf);
   const ev = await evidenceStatusFor({ layout, state });
+  const legacyArchive = state.legacy === true || state.readOnly === true;
   const gaps = summarizeGaps(await readJsonIfExists(path.join(dir, 'ledger', 'gaps.json')).catch(() => null));
   const vtStats = verifyTaskStats(boardDoc);
   const coverage = await readJsonIfExists(path.join(dir, 'ledger', 'coverage.json')).catch(() => null);
@@ -197,8 +198,10 @@ export async function buildStatusView({ workspace, runDir, state, requirement = 
     },
     evidence: {
       exists: ev.exists,
-      stale: ev.stale,
-      reasons: ev.reasons ?? [],
+      // Historical legacy archives are complete snapshots by definition; they
+      // are never "stale" or in need of v0.2 evidence re-sealing.
+      stale: legacyArchive ? false : ev.stale,
+      reasons: legacyArchive ? [] : (ev.reasons ?? []),
       status: ev.status,
       generatedFromRevision: ev.generatedFromRevision,
       sealedAt: ev.sealedAt,

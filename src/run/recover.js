@@ -381,6 +381,18 @@ export async function recoverRunLocked({
   allowPublishRollback = true,
 }) {
   const dir = path.resolve(runDir);
+  // Read-only historical archives (v0.1 migrated legacy) are never recovered,
+  // reconciled, re-sealed or rewritten: their proof pack is the historical
+  // snapshot. Return a no-op before reading/writing anything.
+  let preState = null;
+  try {
+    preState = await readState(dir);
+  } catch {
+    preState = null;
+  }
+  if (preState && preState.schemaVersion === 2 && (preState.legacy === true || preState.readOnly === true || preState.migratedFrom)) {
+    return { action: 'none', kind: null, findings: ['legacy-archive-read-only-noop'], state: preState, noop: true };
+  }
   // Load snapshots lazily (state may be missing in staging / unreadable).
   let req = requirement;
   if (!req) req = await readJsonIfExists(path.join(dir, RUN_PATHS.requirementSnapshot)).catch(() => null);

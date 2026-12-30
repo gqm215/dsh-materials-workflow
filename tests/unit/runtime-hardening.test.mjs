@@ -225,6 +225,22 @@ test('BL-3: rubric report lowering thresholds (or self-reporting a higher weight
     const state = await readState(ws, runId);
     assert.equal(state.status, 'active');
     assert.equal(state.currentStageIndex, state.stages.findIndex((s) => s.id === 'verify'), 'verify not passed');
+    // RC-B5: report-fixable verification failures must reopen the affected VT
+    // (not leave a done VT that can never be claimed again → dead end).
+    const reopenedBoard = await readBoard(ws, runId);
+    assert.ok(reopenedBoard.tasks.filter((t) => t.kind === 'verify').every((t) => t.status === 'ready'), JSON.stringify(reopenedBoard.tasks.filter((t) => t.kind === 'verify').map((t) => [t.id, t.status])));
+    assert.equal(await exists(path.join(runDirOf(ws, runId), '40_verify', 'verifications', 'archive')), true, 'bad report archived');
+    const claim2 = await verifyAction(ws, { run: runId, action: 'claim' }, actor(VERIFIER), {});
+    assert.equal(claim2.ok, true, claim2.text);
+    const honest = verificationReport({
+      runId, taskId: claim2.taskId, verifier: VERIFIER, subject: claim2.subject,
+      overrides: { rubric: { scores: { accuracy: 4 }, weightedAverage: 4, verdict: 'pass' } },
+    });
+    const sub2 = await verifyAction(ws, { run: runId, action: 'submit', taskId: claim2.taskId, report: honest }, actor(VERIFIER), {});
+    assert.equal(sub2.ok, true, sub2.text);
+    const ok = await submit(ws, runId, 'verify', '修正报告后独立验证完成');
+    assert.equal(ok.ok, true, ok.text);
+    assert.equal((await status(ws, runId)).currentStage.id, 'approval', 'verify dead-end fixed: corrected report can pass');
   } finally {
     await cleanupWorkspace(ws);
   }
@@ -1160,6 +1176,33 @@ test('BL-8: declared checks cannot replace or weaken engine checks: decoy clean-
     await writeFile(mapFile, mapOrig, 'utf8');
     await writeFile(sideFile, sideOrig, 'utf8');
     void revision;
+  } finally {
+    await cleanupWorkspace(ws);
+  }
+});
+
+test('RC-B6: snapshot tamper — weakening .workflow/requirement.json is rejected with SNAPSHOT_TAMPERED at submit and approve (no revision/state change); restoring bytes re-enables the run', async () => {
+  const ws = await makeWorkspace('mw-hard-snap-');
+  try {
+    const runId = 'hard-snap-0001';
+    await startFake(ws, { reqId: runId });
+    await approve(ws, runId, 'confirm-requirement', makeAskHuman());
+    const reqFile = path.join(runDirOf(ws, runId), '.workflow', 'requirement.json');
+    const orig = await readFile(reqFile, 'utf8');
+    const tampered = JSON.parse(orig);
+    tampered.deliverable.minChars = 1;
+    tampered.acceptance = [];
+    await writeFile(reqFile, JSON.stringify(tampered, null, 2) + '\n', 'utf8');
+    const before = await status(ws, runId);
+    await assert.rejects(() => submit(ws, runId, 'extract', 'x'), (e) => e?.code === 'SNAPSHOT_TAMPERED');
+    await assert.rejects(() => approve(ws, runId, 'confirm-plan', makeAskHuman()), (e) => e?.code === 'SNAPSHOT_TAMPERED');
+    const afterTamper = await status(ws, runId);
+    assert.equal(afterTamper.revision, before.revision, 'rejected snapshot tamper never commits a revision');
+    assert.equal(afterTamper.currentStage.id, before.currentStage.id);
+    // Restoring the exact snapshot bytes lets the run proceed again.
+    await writeFile(reqFile, orig, 'utf8');
+    const st = await status(ws, runId);
+    assert.equal(st.revision, before.revision);
   } finally {
     await cleanupWorkspace(ws);
   }

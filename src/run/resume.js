@@ -19,8 +19,9 @@ import { MaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { RUN_PATHS } from '../constants.js';
 import { resolveWorkspace } from './paths.js';
-import { loadRunForRead } from './resolve.js';
+import { loadRunForRead, assertWritableRun } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
+import { assertSnapshotIntegrity } from './snapshot-integrity.js';
 import { evidenceHooks } from './evidence-hooks.js';
 import { assertLeaseOwned, assertStateForCommit, throwStale } from './guards.js';
 import { buildStatusView } from './status.js';
@@ -46,7 +47,7 @@ export async function resumeRun(workspace, args = {}, actor = {}, opts = {}) {
     }
   }
   const rec = await loadRunForRead(ws, args.run, { validate: null });
-  if (rec.v1) throw new MaterialsError('LEGACY_RUN_READ_ONLY', { message: `v1 run ${rec.runId} 只读；写操作请先 materials migrate --run ${rec.runId}`, details: { runId: rec.runId } });
+  assertWritableRun(rec, rec.runId);
   const runDir = rec.runDir;
   const layout = rec.layout;
 
@@ -55,6 +56,7 @@ export async function resumeRun(workspace, args = {}, actor = {}, opts = {}) {
     await assertLeaseOwned(lease);
     await recoverRunLocked({ workspace: ws, runDir, layout, requirement: rec.requirement, clock });
     const state = await readState(runDir, { allowMissing: false });
+    await assertSnapshotIntegrity({ runDir, state });
     const requirement = await readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null);
     const workflow = await readJsonIfExists(path.join(runDir, RUN_PATHS.definitionSnapshot)).catch(() => null);
     const preset = await readJsonIfExists(path.join(runDir, RUN_PATHS.presetSnapshot)).catch(() => null);

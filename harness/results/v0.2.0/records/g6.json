@@ -1,0 +1,68 @@
+{
+  "gate": "G6",
+  "status": "pass",
+  "signedBy": "lead (root agent, release-machine run; independent reviewer may re-sign)",
+  "signedAt": "2026-12-30T05:41:27.209Z",
+  "realTools": {
+    "libreoffice": "pass (soffice --headless, DOCX write)",
+    "xelatex": "pass (TeX Live 2026, ctex/xeCJK + ctexart Chinese smoke)",
+    "pdftotext": "pass (25.02.0)",
+    "skipped": 0,
+    "tesseract": "pass (5.4.0, chi_sim+eng+osd via TESSDATA_PREFIX cache)",
+    "passed": 10
+  },
+  "fixtures": [
+    {
+      "workflow": "general-refine",
+      "case": "digest-card (md, references) full gate/verify/publish/evidence",
+      "status": "pass"
+    },
+    {
+      "workflow": "general-refine",
+      "case": "digest-card with real tesseract chi_sim OCR image source → skill:ocr extraction registered → claims quote actual OCR lines",
+      "status": "pass"
+    },
+    {
+      "workflow": "review-guide",
+      "case": "review-handbook (md, none) question units + independent verify",
+      "status": "pass"
+    },
+    {
+      "workflow": "review-guide",
+      "case": "open-book (default html single-file, externalLinks=allow)",
+      "status": "pass"
+    },
+    {
+      "workflow": "review-guide",
+      "case": "review-handbook (real Office DOCX via LibreOffice; engine validates render-notes/final-map, sidecar from builtin DOCX extraction)",
+      "status": "pass"
+    },
+    {
+      "workflow": "faithful-reconstruct",
+      "case": "ppt2book md fallback (real pptx → slide/image units → outline → md)",
+      "status": "pass"
+    },
+    {
+      "workflow": "faithful-reconstruct",
+      "case": "ppt2book real LaTeX PDF (agent textbook.tex+final-map → engine xelatex 2 passes → pdftotext sidecar → publish PDF)",
+      "status": "pass"
+    }
+  ],
+  "ocrReal": true,
+  "officeReal": true,
+  "pdftotextReal": true,
+  "latexReal": true,
+  "gapAndRejectCovered": true,
+  "reverifyCovered": true,
+  "notSatisfiedAcceptanceCovered": true,
+  "coverageEvidence": {
+    "gaps": "tests/unit/gate-claims.test.mjs (TRACE_GAP_REQUIRED, partial requires gap), tests/unit/gate-faithful.test.mjs (unplaced slide/image require excluded/failed + gap), gate-extract-hardening (partial/failed extraction → gap)",
+    "reverify": "tests/unit/runtime-hardening.test.mjs BL-2 (tampered report → VT reopened + honest re-verify), BL-4 (stale candidate → reopen + restore + re-verify), BL-4b (clean fail at final rejects)",
+    "notSatisfiedAcceptance": "tests/unit/gate-claims.test.mjs traceability partial/unmet + gap; verification gate requires acceptance verdicts met/partial/unmet matching trace (ACCEPTANCE_STATUS_CONFLICT/VERIFY_ACCEPTANCE_UNCOVERED)",
+    "reject": "tests/unit/runtime-lifecycle.test.mjs TEST-GATE-03 (requirement stay / plan reopen / final reopen to draft + re-verify)"
+  },
+  "evidence": [
+    "harness/results/v0.2.0/records/e2e-release.txt"
+  ],
+  "note": "真实运行记录见 records/e2e-release.txt：tests=10 pass=10 fail=0 skipped=0，含真实中文 OCR（chi_sim）、LibreOffice DOCX、xelatex+ctex 中文 PDF、pdftotext。最终审批在 E2E 中为 test-double（humanApproval none），真实人工审批由 G9/真实使用承担；本记录仅声明工具链与流程 E2E。"
+}

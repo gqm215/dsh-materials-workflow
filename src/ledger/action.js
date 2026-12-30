@@ -28,7 +28,7 @@ import { MaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { readState, writeState, appendEventsIdempotent } from '../journal.js';
 import { resolveWorkspace } from '../run/paths.js';
-import { findRunDir, loadRunForRead, resolveRunId } from '../run/resolve.js';
+import { findRunDir, loadRunForRead, resolveRunId, assertWritableRun } from '../run/resolve.js';
 import { readBoard } from '../run/board-lite.js';
 import { recoverRunLocked } from '../run/recover.js';
 import { assertLeaseOwned } from '../run/guards.js';
@@ -221,7 +221,7 @@ async function readAction({ workspace, args, actor }) {
   const { runId, runDir } = await resolveRun(workspace, args, actor);
   if (await readV1View(workspace, runId)) throw err('LEGACY_RUN_READ_ONLY', `v1 run ${runId} 只读；materials_ledger 仅支持 v2 run；请先 materials migrate --run ${runId}`);
   const rec = await loadRunForRead(workspace, runId, { validate: null });
-  if (rec.v1) throw err('LEGACY_RUN_READ_ONLY', `v1 run ${runId} 只读；materials_ledger 仅支持 v2 run；请先 materials migrate --run ${runId}`);
+  assertWritableRun(rec, runId);
   const state = rec.state;
   const { requirement, workflow } = await loadSnapshots(runDir);
   const board = await readBoard(runDir, { runId });
@@ -302,9 +302,10 @@ async function writeAction({ workspace, args, actor, opts }) {
   const action = args.action;
   const { ws, runId, runDir } = await resolveRun(workspace, args, actor);
   if (await readV1View(ws, runId)) throw err('LEGACY_RUN_READ_ONLY', `v1 run ${runId} 只读：materials_ledger 不可用；请先 materials migrate --run ${runId}`, { runId });
-  // v1 runs are read-only for ledger writes (checked before locking; no v1 writes).
   const rec = await loadRunForRead(ws, runId, { validate: null });
-  if (rec.v1) throw err('LEGACY_RUN_READ_ONLY', `v1 run ${runId} 只读：materials_ledger 不可用；请先 materials migrate --run ${runId}`, { runId });
+  // v1 runs and migrated legacy archives are read-only (checked before
+  // locking; rejected writes never touch state/events/evidence).
+  assertWritableRun(rec, runId);
   return withRunLock(runDir, async (lease) => {
     const now = nowIso(clock);
     await assertLeaseOwned(lease);

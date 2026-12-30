@@ -38,6 +38,7 @@ import { finalSubjects, summarizeGaps, gapsInfoFor } from './subjects.js';
 import { readBoard, listVerifyTasks } from './board-lite.js';
 import { recordCheckAttempts } from '../evidence/build.js';
 import { applyJournalIdempotency, makeIdempotencyRecord } from './idempotency.js';
+import { assertSnapshotIntegrity } from './snapshot-integrity.js';
 import { assertLeaseOwned, assertStateForCommit } from './guards.js';
 import { evaluateClean } from './clean-eval.js';
 import { verifyFreshness } from './verify-freshness.js';
@@ -83,6 +84,7 @@ function cleanPassed(state) {
  * @param {boolean} input.waived - policy/no-final-gate path (no human approval)
  */
 export async function checkPublishPreconditions({ runDir, layout, state, requirement, workflow, preset = null, approval = null, waived = false }) {
+  await assertSnapshotIntegrity({ runDir, state });
   const failures = [];
   const add = (code, message, extra = {}) => failures.push({ code, message, ...extra });
   // Pass workflow/preset so the recomputed clean subject uses the SAME

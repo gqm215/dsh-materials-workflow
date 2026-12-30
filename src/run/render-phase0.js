@@ -46,6 +46,25 @@ function renderErr(code, message, details) {
 }
 
 /**
+ * Phase 0 runs outside the run lock (slow render/compile). Before writing any
+ * engine-owned 50_final outputs, re-check that the run is still active at the
+ * exact revision/stage this submission was validated against. A late/concurrent
+ * submission that lost the race must abort here and never overwrite a winner's
+ * candidate/sidecar/trace/render.json (the Phase-B lock re-checks + commits).
+ */
+async function assertPhase0StillCurrent(dir, expectedRevision, expectedStage) {
+  if (expectedRevision === null || expectedRevision === undefined) return;
+  const st = await readJsonIfExists(path.join(dir, '.workflow', 'state.json')).catch(() => null);
+  if (!st || typeof st !== 'object') throw renderErr('STALE_STATE', '渲染 Phase 0 期间无法读取运行状态，放弃写入产物');
+  const cur = st.stages?.[st.currentStageIndex];
+  if (st.status !== 'active' || st.revision !== expectedRevision || (expectedStage !== null && expectedStage !== undefined && cur?.id !== expectedStage)) {
+    throw renderErr('STALE_STATE', `渲染 Phase 0 期间 run 已变化（当前 status=${st.status}, revision=${st.revision}, stage=${cur?.id ?? '?'}；本次基于 revision=${expectedRevision}, stage=${expectedStage}），放弃写入产物`, {
+      expectedRevision, actualRevision: st.revision, expectedStage, actualStage: cur?.id ?? null, status: st.status,
+    });
+  }
+}
+
+/**
  * @param {object} args
  * @param {string} args.runDir
  * @param {object} args.state
@@ -56,7 +75,7 @@ function renderErr(code, message, details) {
  * @param {() => Date} [args.clock]
  * @returns {Promise<{handled:boolean, adapter:string, skipped?:boolean, candidateRel?:string, candidateSha256?:string}>}
  */
-export async function runRenderPhase0({ runDir, state, stageDef, requirement, workflow, preset, clock } = {}) {
+export async function runRenderPhase0({ runDir, state, stageDef, requirement, workflow, preset, clock, expectedRevision = null, expectedStage = null } = {}) {
   const dir = path.resolve(runDir);
   const format = requirement?.deliverable?.format ?? null;
   const adapter = resolveAdapter({ format, workflow, preset });
@@ -64,7 +83,7 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
     // Office (docx/pptx/pdf): candidate, render-notes and final-map are
     // agent-authored; the engine validates them, builds the sidecar and final
     // traceability, and writes render.json. Never fabricates a candidate.
-    return runOfficePhase0({ dir, state, stageDef, requirement, workflow, preset, clock, adapter });
+    return runOfficePhase0({ dir, state, stageDef, requirement, workflow, preset, clock, adapter, expectedRevision, expectedStage });
   }
   if (adapter !== 'builtin-md' && adapter !== 'builtin-html' && adapter !== 'latex-pdf') {
     return { handled: false, adapter, skipped: true };
@@ -116,7 +135,7 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
   const externalLinks = preset?.externalLinks ?? workflow?.externalLinks ?? 'forbid';
 
   if (adapter === 'latex-pdf') {
-    return runLatexPhase0({ dir, state, requirement, candidateFileHint: requirement?.deliverable?.file, draftRel, draftSha, template, tplAbs, tplContent, clock });
+    return runLatexPhase0({ dir, state, requirement, candidateFileHint: requirement?.deliverable?.file, draftRel, draftSha, template, tplAbs, tplContent, clock, expectedRevision, expectedStage });
   }
 
   // Reference list human titles come from the frozen manifest (file basename),
@@ -155,6 +174,7 @@ export async function runRenderPhase0({ runDir, state, stageDef, requirement, wo
   }
   const candidateRel = `50_final/candidate/${candidateFile}`;
   const candAbs = path.join(dir, '50_final', 'candidate', candidateFile);
+  await assertPhase0StillCurrent(dir, expectedRevision, expectedStage);
   await mkdir(path.dirname(candAbs), { recursive: true });
   const candBytes = Buffer.byteLength(render.content, 'utf8');
   await writeFileAtomic(candAbs, render.content);
@@ -246,7 +266,7 @@ function runPdftotext(pdfPath) {
  * the real candidate bytes (docx/pptx built-in extraction, pdf pdftotext or
  * agent skill-pdf text), write the final traceability matrix and render.json.
  */
-async function runOfficePhase0({ dir, state, stageDef, requirement, workflow, preset, clock, adapter }) {
+async function runOfficePhase0({ dir, state, stageDef, requirement, workflow, preset, clock, adapter, expectedRevision = null, expectedStage = null }) {
   const format = adapterFormat(adapter);
   const candidateFile = requirement?.deliverable?.file;
   if (typeof candidateFile !== 'string' || candidateFile.length === 0) {
@@ -284,6 +304,7 @@ async function runOfficePhase0({ dir, state, stageDef, requirement, workflow, pr
   } else {
     sidecar = sidecarFromOfficeCandidate({ format, bytes: res.candidate.data });
   }
+  await assertPhase0StillCurrent(dir, expectedRevision, expectedStage);
   await mkdir(path.join(dir, '50_final'), { recursive: true });
   await writeFileAtomic(path.join(dir, '50_final', 'deliverable.txt'), sidecar.text);
 
@@ -355,7 +376,7 @@ async function runOfficePhase0({ dir, state, stageDef, requirement, workflow, pr
  * with xelatex, copies assets/template, builds PDF candidate + sidecar +
  * final traceability + render.json. A failed compile never yields a candidate.
  */
-async function runLatexPhase0({ dir, state, requirement, candidateFileHint, draftRel, draftSha, template, tplAbs, tplContent, clock }) {
+async function runLatexPhase0({ dir, state, requirement, candidateFileHint, draftRel, draftSha, template, tplAbs, tplContent, clock, expectedRevision = null, expectedStage = null }) {
   const candidateFile = candidateFileHint;
   if (typeof candidateFile !== 'string' || candidateFile.length === 0) {
     throw renderErr('INVALID_ARGUMENT', 'LaTeX Phase 0 缺少 requirement.deliverable.file');
@@ -400,6 +421,7 @@ async function runLatexPhase0({ dir, state, requirement, candidateFileHint, draf
   if (result.ok !== true) throw latexFailureError(result, { runDir: dir, candidateFile });
   const pdfBytes = await readFile(result.pdfPath);
   if (pdfBytes.length === 0) throw latexFailureError({ ...result, ok: false, reason: 'PDF_NOT_PRODUCED' });
+  await assertPhase0StillCurrent(dir, expectedRevision, expectedStage);
 
   // ---- PDF candidate (engine-owned) ----
   const candidateRel = `50_final/candidate/${candidateFile}`;

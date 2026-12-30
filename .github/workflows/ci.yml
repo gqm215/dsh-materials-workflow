@@ -25,6 +25,8 @@ jobs:
         run: npm ci
       - name: Run engine tests
         run: npm test
+      - name: Run built-in workflow E2E (real OCR/Office/LaTeX suites self-skip when toolchain is absent)
+        run: npm run test:e2e
 
   test-windows:
     name: test (windows)
@@ -38,6 +40,8 @@ jobs:
         run: npm ci
       - name: Run engine tests
         run: npm test
+      - name: Run built-in workflow E2E (real OCR/Office/LaTeX suites self-skip when toolchain is absent)
+        run: npm run test:e2e
 
   manifest:
     name: manifest

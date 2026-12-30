@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "materials-workflow/definitions-evidence",
   "version": "0.2.0",
-  "generatedAt": "2026-12-29T18:52:11.522Z",
+  "generatedAt": "2026-12-30T05:12:41.856Z",
   "workspace": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow",
   "ok": true,
   "counts": {
@@ -16,14 +16,6 @@
   "openbookPromptSha256": "2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f",
   "expectedOpenbookPromptSha256": "2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f",
   "errors": [],
-  "warnings": [
-    {
-      "severity": "warning",
-      "code": "DEF_LEGACY_V1",
-      "file": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\workflows\\materials.json",
-      "scope": "bundle",
-      "message": "D:\\AI_Lab\\dsh\\plugins\\dsh-materials-workflow\\workflows\\materials.json：v1 旧定义不加载（v0.2 仅加载 schemaVersion 2 的 workflow/preset/rubric；旧定义请走迁移）"
-    }
-  ],
+  "warnings": [],
   "diagnosticsErrorCount": 0
 }

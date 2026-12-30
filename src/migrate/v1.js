@@ -992,6 +992,24 @@ export async function migrateRuns(workspace, opts = {}) {
           continue;
         }
         if (existing.ours && existing.complete) {
+          // An "already migrated" target is only skipped after its legacy
+          // proof pack verifies; corrupt evidence must surface as a conflict
+          // (never silently skip a broken archive).
+          // eslint-disable-next-line no-await-in-loop
+          const targetRunDir = defaultRunDir(ws, plan.targetId);
+          // eslint-disable-next-line no-await-in-loop
+          const targetReq = await readJsonIfExists(path.join(targetRunDir, RUN_PATHS.requirementSnapshot)).catch(() => null);
+          // eslint-disable-next-line no-await-in-loop
+          const targetLayout = await layoutForRun(ws, plan.targetId, { requirement: targetReq ?? undefined });
+          // eslint-disable-next-line no-await-in-loop
+          const evCheck = await verifyLegacyEvidence({ workspace: ws, runId: plan.targetId, state, runDir: targetRunDir, layout: targetLayout, requirement: targetReq });
+          if (!evCheck.ok) {
+            const issues = [...plan.issues, { code: 'MIGRATION_TARGET_EVIDENCE_CORRUPT', message: `既有迁移归档证据校验失败：${(evCheck.issues ?? []).slice(0, 3).map((i) => `${i.file}:${i.reason}`).join('; ')}` }];
+            report.runs.push({ ...baseRow, status: 'conflict', issues });
+            report.summary.conflicts += 1;
+            report.issues.push({ sourceRunId: plan.sourceRunId, code: 'MIGRATION_TARGET_EVIDENCE_CORRUPT' });
+            continue;
+          }
           report.runs.push({ ...baseRow, status: 'skipped', reason: 'already-migrated', deliverablePublished: Boolean(state?.deliverable), targetStateStatus: state?.status ?? null });
           report.summary.skipped += 1;
           continue;

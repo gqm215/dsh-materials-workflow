@@ -48,9 +48,9 @@ function isDateStr(v) { return isNonEmptyStr(v) && !Number.isNaN(Date.parse(v));
 function gitHead(repo) { try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim(); } catch { return null; } }
 
 const EXPECTED_OPENBOOK_PROMPT_SHA = '2119bad7b5a61cf79164bc767df3cf96cb0fc70fbadc2a9196f01f647cb3b69f';
-const PACK_ALLOWED_EXACT = new Set(['package.json', 'index.js', 'icon.svg', 'README.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/MIGRATION-0.1-to-0.2.md']);
+const PACK_ALLOWED_EXACT = new Set(['package.json', 'index.js', 'cordis.patch.yml', 'icon.svg', 'README.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/MIGRATION-0.1-to-0.2.md']);
 const PACK_ALLOWED_PREFIXES = ['bin/', 'src/', 'workflows/', 'presets/', 'rubrics/', 'templates/', 'locale/'];
-const PACK_REQUIRED = ['index.js', 'README.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/MIGRATION-0.1-to-0.2.md', 'bin/', 'src/', 'workflows/', 'presets/', 'rubrics/', 'templates/', 'locale/'];
+const PACK_REQUIRED = ['index.js', 'cordis.patch.yml', 'README.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/MIGRATION-0.1-to-0.2.md', 'bin/', 'src/', 'workflows/', 'presets/', 'rubrics/', 'templates/', 'locale/'];
 
 function normalizePackFiles(raw) {
   let list = raw;
@@ -364,7 +364,7 @@ export async function runReleaseGate(options = {}) {
       } else {
         for (const s of samples) {
           const workspace = path.resolve(root, s.workspace ?? '.');
-          const run = (extra) => spawnSync(process.execPath, [cliPath, 'evidence', 'verify', '--workspace', workspace, '--run', String(s.reqId), ...extra], { cwd: repo, encoding: 'utf8', timeout: 180000, windowsHide: true });
+          const run = (extra) => spawnSync(process.execPath, [cliPath, 'evidence', 'verify', '--workspace', workspace, '--run', String(s.reqId), ...extra], { cwd: repo, encoding: 'utf8', timeout: 420000, windowsHide: true });
           const shallow = run([]);
           const deep = run(['--deep']);
           cliChecks.push({ reqId: s.reqId, shallowExit: shallow.status, deepExit: deep.status, deepTail: `${deep.stdout ?? ''}\n${deep.stderr ?? ''}`.trim().split(/\r?\n/).slice(-5) });

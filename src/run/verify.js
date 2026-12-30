@@ -27,8 +27,9 @@ import { computeScopeHash, listVerifyTasks, patchBoardTask, readBoard, reopenVer
 import { verifyFreshness } from './verify-freshness.js';
 import { currentStage } from './stage-plan.js';
 import { deepClone, deepEqual, hashCanonical, isPlainObject } from './util.js';
-import { findRunDir, loadRunForRead } from './resolve.js';
+import { findRunDir, loadRunForRead, assertWritableRun } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
+import { assertSnapshotIntegrity } from './snapshot-integrity.js';
 import { assertLeaseOwned, assertStateForCommit } from './guards.js';
 import { RUN_PATHS } from '../constants.js';
 import { computeKeyClaims } from '../ledger/claims.js';
@@ -645,10 +646,14 @@ export async function verifyAction(workspace, args = {}, actor = {}, opts = {}) 
     throw new MaterialsError('RUN_REQUIRED', { message: 'materials_verify 必须显式提供 run（runId）' });
   }
   const runDir = await findRunDir(workspace, args.run);
+  // Reject read-only v0.1 runs / migrated legacy archives BEFORE any lock or
+  // recovery for every action (next/status/claim/submit).
+  const preRec = await loadRunForRead(workspace, args.run, { validate: null });
+  assertWritableRun(preRec, args.run);
   // Read state once for workflow/requirement + role hints.
   if (action === 'next' || action === 'status') {
-    const rec = await loadRunForRead(workspace, args.run);
-    if (rec.v1) throw new MaterialsError('LEGACY_RUN_READ_ONLY', { message: 'v1 run 只读；请先迁移' });
+  const rec = await loadRunForRead(workspace, args.run);
+  assertWritableRun(rec, rec.runId);
     const board = await readBoard(runDir, { runId: rec.runId });
     const tasks = listVerifyTasks(board);
     const summary = tasks.map((t) => ({ id: t.id, taskDefId: t.taskDefId ?? t.coversTaskDefId ?? null, role: t.role, title: t.title, covers: t.covers ?? [], status: t.status, attempts: t.attempts ?? 0, claimedBy: t.claim?.sessionId ?? null, verdict: t.result?.verdict ?? null, subject: t.subject ?? null }));
@@ -678,6 +683,7 @@ export async function verifyAction(workspace, args = {}, actor = {}, opts = {}) 
     await assertLeaseOwned(lease);
     await recoverRunLocked({ workspace, runDir, clock });
     let state = await readLockedState(runDir);
+    await assertSnapshotIntegrity({ runDir, state });
     const requirement = await readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null);
     const workflow = await readJsonIfExists(path.join(runDir, RUN_PATHS.definitionSnapshot)).catch(() => null);
     if (action === 'claim') {
