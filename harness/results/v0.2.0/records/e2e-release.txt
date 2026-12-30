@@ -1,13 +1,13 @@
-✔ E2E general-refine + digest-card (md, references): start→requirement gate→extract→corpus→plan+board→plan gate→draft→engine render→independent verify→final approve→publish→evidence verify (153430.7539ms)
-✔ E2E review-guide + review-handbook (md, citationPolicy none): question units enumerated, markers stripped, independent verify, final approve→publish→evidence verify (42103.4316ms)
-✔ E2E review-guide + open-book (default html): single-file html rendered by engine, externalLinks=allow link, clean+citationPolicy pass, publish+evidence verify (39094.635ms)
-✔ E2E faithful-reconstruct + ppt2book (md fallback, no LaTeX): real pptx extraction→file/slide/image units→outline gate→plan→write(textbook+image-map)→engine builtin-md render→independent verify→final approve→publish→evidence verify (36534.6171ms)
-✔ E2E faithful-reconstruct + ppt2book (real LaTeX PDF): agent textbook.tex+final-map → engine xelatex compile → candidate/sidecar(pdftotext)/trace/render.json → independent verify → approve → publish PDF → evidence verify (62201.1671ms)
-✔ E2E review-guide + review-handbook (real Office DOCX): LibreOffice writes candidate → agent render-notes + final-map → engine validates/builds sidecar+trace+render.json → independent verify → approve → publish → evidence verify (23326.3068ms)
-✔ E2E real Chinese OCR (chi_sim): tesseract text → skill:ocr extraction registered at extract submit → claims quote actual OCR lines → engine render → independent verify → approve → publish → evidence verify (20881.8235ms)
-✔ startRun auto-extracts txt/docx/pptx built-in sources into extraction/index.jsonl + meta/blocks/normalized/[slides] and enumerates file units (12632.3938ms)
-✔ startRun blocks with TOOLCHAIN_MISSING when the format requires Office and office is unverified/absent (no run/requirement created) (9586.2976ms)
-✔ preflight toolchain result is part of real start (warnings recorded, never fabricated): md/html paths record OCR/pdftotext probe results (9600.0688ms)
+✔ E2E general-refine + digest-card (md, references): start→requirement gate→extract→corpus→plan+board→plan gate→draft→engine render→independent verify→final approve→publish→evidence verify (25700.2496ms)
+✔ E2E review-guide + review-handbook (md, citationPolicy none): question units enumerated, markers stripped, independent verify, final approve→publish→evidence verify (9950.495ms)
+✔ E2E review-guide + open-book (default html): single-file html rendered by engine, externalLinks=allow link, clean+citationPolicy pass, publish+evidence verify (11493.6615ms)
+✔ E2E faithful-reconstruct + ppt2book (md fallback, no LaTeX): real pptx extraction→file/slide/image units→outline gate→plan→write(textbook+image-map)→engine builtin-md render→independent verify→final approve→publish→evidence verify (10290.1702ms)
+✔ E2E faithful-reconstruct + ppt2book (real LaTeX PDF): agent textbook.tex+final-map → engine xelatex compile → candidate/sidecar(pdftotext)/trace/render.json → independent verify → approve → publish PDF → evidence verify (28783.6631ms)
+✔ E2E review-guide + review-handbook (real Office DOCX): LibreOffice writes candidate → agent render-notes + final-map → engine validates/builds sidecar+trace+render.json → independent verify → approve → publish → evidence verify (58254.9388ms)
+✔ E2E real Chinese OCR (chi_sim): tesseract text → skill:ocr extraction registered at extract submit → claims quote actual OCR lines → engine render → independent verify → approve → publish → evidence verify (23151.9641ms)
+✔ startRun auto-extracts txt/docx/pptx built-in sources into extraction/index.jsonl + meta/blocks/normalized/[slides] and enumerates file units (17631.5472ms)
+✔ startRun blocks with TOOLCHAIN_MISSING when the format requires Office and office is unverified/absent (no run/requirement created) (14890.8521ms)
+✔ preflight toolchain result is part of real start (warnings recorded, never fabricated): md/html paths record OCR/pdftotext probe results (4123.5455ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -15,4 +15,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 407540.649
+ℹ duration_ms 205624.6249

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/start-request",
+  "idempotencyKey": null,
+  "source": "tool",
+  "commandRequestId": null,
+  "invocation": null,
+  "flags": null,
+  "nlPrompt": null,
+  "userUtterance": null,
+  "answers": null,
+  "candidate": null,
+  "provenance": {
+    "title": {
+      "source": "flag",
+      "detail": "start input"
+    },
+    "mode": {
+      "source": "preset",
+      "detail": "digest-card"
+    },
+    "operations": {
+      "source": "preset",
+      "detail": "digest-card"
+    },
+    "deliverable.format": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.file": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.structure": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.structureSource": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.minChars": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.minBytes": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.citationPolicy": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "sources.dirs": {
+      "source": "flag",
+      "detail": "start input"
+    },
+    "acceptance": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "audience": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "language": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "depth": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "granularity": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "directories.work": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "directories.deliverables": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "directories.evidence": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "budget": {
+      "source": "preset",
+      "detail": "general-refine.budget"
+    },
+    "rules": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "template.name": {
+      "source": "preset",
+      "detail": "digest-card.template"
+    },
+    "authority": {
+      "source": "preset",
+      "detail": "general-refine"
+    }
+  },
+  "evidence": null,
+  "decidedAt": "2026-12-30T06:31:38.485Z",
+  "decision": {
+    "status": "started",
+    "authority": "none",
+    "reqId": "digest-card-20261230-e54d",
+    "candidateHash": "7d81b8b6a82d2e2fb327e53ee71db9766a80fe4165c3d6606cd63534bd948d44"
+  }
+}

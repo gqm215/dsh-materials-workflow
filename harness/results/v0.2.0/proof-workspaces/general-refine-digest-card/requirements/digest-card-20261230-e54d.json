@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 2,
+  "kind": "materials-workflow/requirement",
+  "id": "digest-card-20261230-e54d",
+  "title": "信息熵复习摘要卡（G8 证明样例）",
+  "workflow": "general-refine",
+  "preset": "digest-card",
+  "mode": "faithful",
+  "operations": [
+    "understand",
+    "organize",
+    "induce",
+    "digest"
+  ],
+  "sources": {
+    "dirs": [
+      "sources"
+    ]
+  },
+  "deliverable": {
+    "format": "md",
+    "file": "deliverable.md",
+    "structure": [
+      "核心结论",
+      "关键要点",
+      "依据与来源",
+      "适用边界与待确认"
+    ],
+    "structureSource": "explicit",
+    "minChars": 600,
+    "minBytes": 512,
+    "citationPolicy": "references"
+  },
+  "acceptance": [
+    {
+      "id": "A1",
+      "text": "核心结论精炼且每条有来源依据，不新增源外事实",
+      "verify": "deliverable"
+    },
+    {
+      "id": "A2",
+      "text": "关键要点覆盖全部验收标准与核心概念",
+      "verify": "deliverable"
+    },
+    {
+      "id": "A3",
+      "text": "依据与来源可追溯，引用编号与参考文献一致",
+      "verify": "deliverable"
+    },
+    {
+      "id": "A4",
+      "text": "适用边界、待确认事项与来源缺口已明确披露",
+      "verify": "deliverable"
+    }
+  ],
+  "audience": "",
+  "language": "zh-CN",
+  "depth": "overview",
+  "granularity": "brief",
+  "parameters": {},
+  "authority": {
+    "order": "manifest",
+    "rule": "earlier-wins"
+  },
+  "directories": {
+    "work": "_dsh",
+    "deliverables": "deliverables/digest-card-20261230-e54d",
+    "evidence": "evidence/digest-card-20261230-e54d"
+  },
+  "budget": {
+    "maxWallMs": 7200000,
+    "maxSubagents": 6,
+    "longRunning": false
+  },
+  "template": {
+    "name": "digest-card"
+  },
+  "rules": {
+    "forbiddenPatterns": [
+      "claims.jsonl",
+      "materials_start",
+      "materials_submit",
+      "materials_approve",
+      "materials_status",
+      "materials_revise",
+      "materials_resume",
+      "materials_task",
+      "materials_ledger",
+      "materials_verify",
+      "【提取失败】",
+      "【质量不足】",
+      "【提取存疑】",
+      "【单源】",
+      "【未核实】"
+    ],
+    "internalMarkerPatterns": [
+      "[[mw:"
+    ]
+  },
+  "provenance": {
+    "title": {
+      "source": "flag",
+      "detail": "start input"
+    },
+    "mode": {
+      "source": "preset",
+      "detail": "digest-card"
+    },
+    "operations": {
+      "source": "preset",
+      "detail": "digest-card"
+    },
+    "deliverable.format": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.file": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.structure": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.structureSource": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.minChars": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.minBytes": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "deliverable.citationPolicy": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "sources.dirs": {
+      "source": "flag",
+      "detail": "start input"
+    },
+    "acceptance": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "audience": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "language": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "depth": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "granularity": {
+      "source": "preset",
+      "detail": "digest-card.defaults"
+    },
+    "directories.work": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "directories.deliverables": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "directories.evidence": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "budget": {
+      "source": "preset",
+      "detail": "general-refine.budget"
+    },
+    "rules": {
+      "source": "default",
+      "detail": "engine default"
+    },
+    "template.name": {
+      "source": "preset",
+      "detail": "digest-card.template"
+    },
+    "authority": {
+      "source": "preset",
+      "detail": "general-refine"
+    }
+  },
+  "assumptions": [
+    {
+      "id": "H1",
+      "text": "来源按 sources.dirs 列出的目录读取；运行开始后来源清单冻结。"
+    },
+    {
+      "id": "H2",
+      "text": "关键字段来自调用方/预设；非关键字段由预设或引擎默认填充。"
+    }
+  ],
+  "createdAt": "2026-12-30T06:31:38.485Z",
+  "updatedAt": "2026-12-30T06:31:38.485Z",
+  "revision": 1
+}
