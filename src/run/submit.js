@@ -28,7 +28,7 @@ import { loadRunForRead, resolveRunId } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
 import { evidenceHooks } from './evidence-hooks.js';
 import { currentStage, advanceState, hasHumanFinalGate } from './stage-plan.js';
-import { assertActiveOwner, assertLeaseOwned, throwStale, throwStageMismatch, requireExpectedRevision } from './guards.js';
+import { assertActiveOwner, assertOwnerIdentity, assertLeaseOwned, assertStateForCommit, throwStale, throwStageMismatch, requireExpectedRevision } from './guards.js';
 import { resolveDeclaredArtifacts, observeArtifacts, artifactDiff } from './artifacts.js';
 import { evaluateChecks } from '../gates/evaluate.js';
 import { buildStatusView } from './status.js';
@@ -106,12 +106,13 @@ async function performPublishRetry({ workspace, runDir, layout, actor, stage, ex
     const workflow = ctx.workflow;
     const preset = ctx.preset;
     const stageDef = stageDefOf(workflow, stage);
-    assertActiveOwner(state, actor);
+    assertOwnerIdentity(state, actor);
     const subjectDigest = requestId ? idempotencySubjectDigest({ stage, artifacts: [], summary: summary.trim() }) : null;
     if (requestId) {
       const rec = await checkIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest });
       if (rec) return { ...rec.result, replayed: true };
     }
+    assertActiveOwner(state, actor);
     throwStale(state, expectedRevision);
     const cur = currentStage(state);
     if (!cur || cur.id !== stage) throwStageMismatch(state, stage);
@@ -129,7 +130,7 @@ async function performPublishRetry({ workspace, runDir, layout, actor, stage, ex
     }
     await assertLeaseOwned(lease);
     const pub = await publishCommit({
-      workspace: ws, runDir, layout, state, requirement, workflow,
+      workspace: ws, runDir, layout, state, requirement, workflow, preset,
       approvalRecord: null, existingApproval: approval, waived,
       now, clock,
       lease,
@@ -193,7 +194,11 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     requirement = ctx.requirement;
     const workflow = ctx.workflow;
     const preset = ctx.preset;
-    assertActiveOwner(state, actor);
+    // Order: identity (verifier/non-owner) first, then requestId replay, then
+    // active check. A request that already committed (e.g. the single
+    // submit+auto-publish transaction that later crashed and rolled forward to
+    // completed) must replay its stored result instead of failing RUN_NOT_ACTIVE.
+    assertOwnerIdentity(state, actor);
     const stageDef = stageDefOf(workflow, stage);
     if (!stageDef) throw argError(`流程中没有阶段 ${stage}`, { stage, stages: (workflow?.stages ?? []).map((s) => s.id) });
     let subjectDigest = null;
@@ -203,6 +208,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
       const stored = await checkIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest });
       if (stored) return { replayed: { ...stored.result, replayed: true } };
     }
+    assertActiveOwner(state, actor);
     throwStale(state, expectedRevision);
     const cur = currentStage(state);
     if (!cur || cur.id !== stage) throwStageMismatch(state, stage);
@@ -231,13 +237,14 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     const workflow = ctx.workflow;
     const preset = ctx.preset;
     const stageDef = stageDefOf(workflow, stage);
-    assertActiveOwner(state, actor);
+    assertOwnerIdentity(state, actor);
     let subjectDigest = null;
     if (requestId) {
       subjectDigest = idempotencySubjectDigest({ stage, artifacts: pre.declared.map((a) => a.path), summary });
       const stored = await checkIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest });
       if (stored) return { ...stored.result, replayed: true };
     }
+    assertActiveOwner(state, actor);
     throwStale(state, expectedRevision);
     const cur = currentStage(state);
     if (!cur || cur.id !== stage) throwStageMismatch(state, stage);
@@ -292,7 +299,15 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
       const code = artifactChanged ? 'ARTIFACT_CHANGED_DURING_SUBMIT' : (firstFailureCode(results) ?? 'CHECK_FAILED');
       const events = [{ type: 'stage/failed', runId, revision: state.revision + 1, stageId: stage, code, failureCodes: failedChecks.flatMap((c) => (c.failures ?? []).map((f) => f.code ?? c.code ?? 'CHECK_FAILED')), summary }];
       if (stageDef.kind === 'verify') {
-        const staleIds = [...new Set(results.flatMap((r) => (r.failures ?? []).filter((f) => f.code === 'VERIFY_SUBJECT_STALE' && typeof f.ref === 'string').map((f) => f.ref)))];
+        // BL-2/BL-4: stale OR tampered reports (hash/verdict/session mismatch)
+        // are never trusted again: reopen the affected VT (claim cleared, old
+        // report archived, attempts kept) so the verifier must redo it.
+        const REOPEN_CODES = new Set([
+          'VERIFY_SUBJECT_STALE', 'VERIFY_REPORT_TAMPERED', 'VERIFY_SESSION_MISMATCH',
+          'VERIFY_VERDICT_FAILED', 'VERIFY_OPEN_FINDING', 'VERIFY_FINDING_STATUS_INVALID', 'VERIFY_REPORT_INVALID',
+        ]);
+        const VT_ID = /^VT-\d+$/;
+        const staleIds = [...new Set(results.flatMap((r) => (r.failures ?? []).filter((f) => REOPEN_CODES.has(f.code) && typeof f.ref === 'string' && VT_ID.test(f.ref)).map((f) => f.ref)))];
         if (staleIds.length > 0) {
           await assertLeaseOwned(lease);
           const reopened = await reopenVerifyTasks({ runDir, runId: state.runId, ids: staleIds, now });
@@ -307,6 +322,7 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
       nextState.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
       const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: false, stage, runId, code, revision: nextState.revision, replayed: false }, at: now }) : null;
       await assertLeaseOwned(lease);
+      assertStateForCommit(nextState);
       const commitRes = await commit(runDir, {
         kind: 'stage', newState: nextState, events, clock,
         ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),
@@ -355,11 +371,104 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     }
     curAfter = currentStage(working);
     const autoPublish = curAfter?.kind === 'builtin-publish';
+    if (autoPublish) {
+      // BL-6: waived/none auto publish is ONE publishCommit carrying the submit
+      // advance in `preparedState` → one newState / one journal / revision +1.
+      // There is no "submit committed, publish pending" crash window, and a
+      // requestId replay can never return a fake ok:true without publishing.
+      const preparedState = deepClone(working);
+      preparedState.revision = state.revision;
+      preparedState.updatedAt = now;
+      preparedState.dataRevisions = { ...state.dataRevisions };
+      await assertLeaseOwned(lease);
+      const pub = await publishCommit({
+        workspace: ws, runDir, layout, state, requirement: reqNow, workflow, preset,
+        approvalRecord: null, existingApproval: null, waived: true, now, clock,
+        preparedState, lease, extraEvents: events,
+        idempotency: requestId ? { requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage, runId, revision: state.revision + 1, status: 'completed', replayed: false } } : null,
+      });
+      if (pub.ok) {
+        const finalState = pub.state;
+        try {
+          await recordCheckAttempts(runDir, { stageId: stage, stageKind: stageDef.kind, attempt: stageRec.attempts, outcome: 'passed', summary, checks: results, at: now, txId: pub.txId });
+        } catch { /* audit best-effort */ }
+        const view = await buildStatusView({ workspace: ws, runDir, state: finalState, requirement: reqNow, workflow, preset, layout, clock });
+        const result = {
+          ok: true,
+          stage,
+          runId,
+          revision: finalState.revision,
+          status: 'completed',
+          checks: results,
+          publish: { ok: true, revision: finalState.revision, deliverable: finalState.deliverable, outcome: finalState.outcome, singleTransaction: true },
+          replayed: false,
+          view,
+          next: view.next,
+          text: `阶段 ${stage} 提交成功并已发布（免审批/自动流程，单一发布事务，revision=${finalState.revision}）：deliverables/${runId}/${reqNow.deliverable.file}；humanApproval=${finalState.outcome.humanApproval}；acceptanceMet=${finalState.outcome.acceptanceMet}`,
+        };
+        await finalizeIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest, result, at: now });
+        return result;
+      }
+      // Precondition/postcheck failure: record the submit advance + failed
+      // publish attempt as ONE pending state (+1), active@publish. No approval
+      // exists (waived/none), so retry is `submit(publish)`; recovery uses
+      // 50_final/candidate/<file> sha as the expected published bytes.
+      const code = pub.code ?? 'PUBLISH_FAILED';
+      const failures = pub.failures ?? [{ code, message: code }];
+      const pending = deepClone(working);
+      const pubIdx = publishStageIndex(pending);
+      const pubRec = pending.stages[pubIdx];
+      pubRec.attempts = (pubRec.attempts ?? 0) + 1;
+      pubRec.status = 'current';
+      pubRec.startedAt = pubRec.startedAt ?? now;
+      pubRec.completedAt = null;
+      pubRec.lastOutcome = 'failed';
+      pubRec.lastSummary = `publish failed: ${code}`;
+      pubRec.lastChecks = publishFailureResultChecks({ code, failures, now });
+      pending.status = 'active';
+      pending.completedAt = null;
+      pending.deliverable = null;
+      pending.outcome = null;
+      pending.currentStageIndex = pubIdx;
+      pending.revision = state.revision + 1;
+      pending.updatedAt = now;
+      pending.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+      const pendingEvents = [...events, { type: 'publish/failed', runId, revision: pending.revision, code, failures: failures.map((f) => ({ code: f.code, message: f.message })), pendingPublish: true }];
+      const pendingIdem = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: false, stage, runId, revision: pending.revision, code, autoPublish: true, pendingPublish: true, replayed: false }, at: now }) : null;
+      await assertLeaseOwned(lease);
+      assertStateForCommit(pending);
+      const pendingCommit = await commit(runDir, { kind: 'stage', newState: pending, events: pendingEvents, clock, ...(pendingIdem ? { idempotency: { record: pendingIdem } } : {}), rebuildEvidence: hooks.rebuildEvidence, upsertIdempotency: hooks.upsertIdempotency });
+      try {
+        await recordCheckAttempts(runDir, { stageId: stage, stageKind: stageDef.kind, attempt: stageRec.attempts, outcome: 'passed', summary, checks: results, at: now, txId: pendingCommit.txId });
+        await recordCheckAttempts(runDir, { stageId: 'publish', stageKind: 'builtin-publish', attempt: pubRec.attempts, outcome: 'failed', summary: pubRec.lastSummary, checks: pubRec.lastChecks, at: now, txId: pendingCommit.txId });
+      } catch { /* audit best-effort */ }
+      const view = await buildStatusView({ workspace: ws, runDir, state: pending, requirement: reqNow, workflow, preset, layout, clock });
+      const result = {
+        ok: false,
+        stage,
+        runId,
+        code,
+        failedChecks: pubRec.lastChecks,
+        checks: results,
+        revision: pending.revision,
+        status: 'active',
+        autoPublish: true,
+        pendingPublish: true,
+        publish: { ok: false, code, failures, revision: pending.revision },
+        replayed: false,
+        view,
+        next: view.next,
+        text: `阶段 ${stage} 已提交，但自动发布前置失败（${code}）；run 保持 active@publish（revision=${pending.revision}）；修复后 materials_submit({stage:'publish', expectedRevision:${pending.revision}}) 重试（免审批流程）`,
+      };
+      await finalizeIdempotency(runDir, { requestId, kind: 'submit', stageId: stage, subjectDigest, result, at: now });
+      return result;
+    }
     working.revision = state.revision + 1;
     working.updatedAt = now;
     working.dataRevisions = { ...working.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
-    const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage, runId, revision: working.revision, replayed: false, autoPublish }, at: now }) : null;
+    const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage, runId, revision: working.revision, replayed: false, autoPublish: false }, at: now }) : null;
     await assertLeaseOwned(lease);
+    assertStateForCommit(working);
     const commitRes = await commit(runDir, {
       kind: 'stage', newState: working, events, clock,
       ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),
@@ -369,32 +478,8 @@ export async function submitStage(workspace, args = {}, actor = {}, opts = {}) {
     try {
       await recordCheckAttempts(runDir, { stageId: stage, stageKind: stageDef.kind, attempt: stageRec.attempts, outcome: 'passed', summary, checks: results, at: now, txId: commitRes.txId });
     } catch { /* audit best-effort */ }
-
-    let finalState = working;
-    let publishOutcome = null;
-    if (autoPublish) {
-      // Waived/none flow: the engine publishes in the same call, as its own
-      // single publish transaction (§6.1.1 免审批流程; §5.9.2). The submit
-      // commit (+1) is followed by publishCommit (+1).
-      await assertLeaseOwned(lease);
-      const pub = await publishCommit({
-        workspace: ws, runDir, layout, state: working, requirement: reqNow, workflow,
-        approvalRecord: null, existingApproval: null, waived: true, now, clock,
-        lease,
-        idempotency: requestId ? { requestId, kind: 'submit', stageId: stage, subjectDigest, result: { ok: true, stage: 'publish', runId, revision: working.revision + 1, replayed: false } } : null,
-      });
-      if (pub.ok) {
-        finalState = pub.state;
-        publishOutcome = { ok: true, revision: finalState.revision, deliverable: finalState.deliverable, outcome: finalState.outcome };
-      } else {
-        const code = pub.code ?? 'PUBLISH_FAILED';
-        const failures = pub.failures ?? [{ code, message: code }];
-        await assertLeaseOwned(lease);
-        const ao = await commitApproveOnly({ workspace: ws, runDir, layout, state: working, requirement: reqNow, workflow, approvalRecord: null, existingApproval: null, code, failures, now, clock, requestId, subjectDigest, stageId: stage, result: { ok: false, stage: 'publish', runId, revision: working.revision + 1, code, replayed: false }, evidenceHooks: hooks });
-        finalState = ao.state;
-        publishOutcome = { ok: false, code, revision: finalState.revision, failedChecks: finalState.stages[finalState.currentStageIndex]?.lastChecks ?? [] };
-      }
-    }
+    const finalState = working;
+    const publishOutcome = null;
     const view = await buildStatusView({ workspace: ws, runDir, state: finalState, requirement: reqNow, workflow, preset, layout, clock });
     const okFinal = !publishOutcome || publishOutcome.ok;
     const result = {

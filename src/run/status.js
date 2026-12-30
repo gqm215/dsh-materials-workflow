@@ -43,15 +43,17 @@ export function deriveRunState(state, workflow = null) {
   return 'unknown';
 }
 
-function nextFor({ state, derivedState, runId, board }) {
+function nextFor({ state, derivedState, runId, board, workflow = null }) {
   if (state.status !== 'active') return null;
   const cur = currentStage(state);
+  // NB-R7: stage records do not carry `gate`; resolve it from the workflow stage definition.
+  const curGate = cur ? ((workflow?.stages ?? []).find((s) => s.id === cur.id)?.gate ?? 'custom') : null;
   const expectedRevision = state.revision;
   if (derivedState === 'awaiting-reconfirm') {
     return { tool: 'materials_approve', args: { run: runId, expectedRevision, gate: 'change' }, reason: '重确认：调用 materials_approve（gate=change）确认变更；或用 materials_revise 调整' };
   }
   if (cur?.kind === 'approval') {
-    return { tool: 'materials_approve', args: { run: runId, expectedRevision, stage: cur.id }, reason: `确认门 gate=${cur.gate}：由 owner 经真人通道调用 materials_approve` };
+    return { tool: 'materials_approve', args: { run: runId, expectedRevision, stage: cur.id }, reason: `确认门 gate=${curGate}：由 owner 经真人通道调用 materials_approve` };
   }
   if (cur?.kind === 'builtin-publish') {
     return { tool: 'materials_submit', args: { run: runId, stage: cur.id, expectedRevision, summary: '重试发布（保留已有批准）' }, reason: '发布前置失败后重试发布；批准 subject 必须仍与当前候选一致' };
@@ -84,19 +86,20 @@ async function deliverableDriftFor(layout, state) {
   }
 }
 
-function nextActionsFor({ state, derivedState, runId, board, next, ownerSessionId }) {
+function nextActionsFor({ state, derivedState, runId, board, next, ownerSessionId, workflow = null }) {
   const actions = [];
   const expectedRevision = state.revision;
   if (next) actions.push(next);
   if (state.status !== 'active') return actions;
   const cur = currentStage(state);
+  const curGate = cur ? ((workflow?.stages ?? []).find((s) => s.id === cur.id)?.gate ?? 'custom') : null;
   if (derivedState === 'awaiting-reconfirm') {
     actions.push({ tool: 'materials_revise', args: { run: runId, expectedRevision, changes: {}, reason: '<说明>' }, reason: '如变更内容需调整，先 materials_revise 再重确认' });
   }
   if (cur?.kind === 'verify') {
     actions.push({ tool: 'materials_submit', args: { run: runId, stage: cur.id, expectedRevision, summary: '<摘要>' }, reason: '全部 VT done 后由 owner 提交 verify' });
   }
-  if (cur?.kind === 'approval' && cur.gate === 'requirement') {
+  if (cur?.kind === 'approval' && curGate === 'requirement') {
     actions.push({ tool: 'materials_revise', args: { run: runId, expectedRevision, changes: {}, reason: '<说明>' }, reason: '需求有误时先修订需求（需求门 stay）' });
   }
   return actions;
@@ -130,8 +133,8 @@ export async function buildStatusView({ workspace, runDir, state, requirement = 
   const lastFailure = cur && cur.lastOutcome === 'failed' && failedChecks.length > 0
     ? { stageId: cur.id, code: failureCode, failureCodes, checks: failedChecks, summary: cur.lastSummary ?? null }
     : (cur && cur.lastOutcome === 'rejected' ? { stageId: cur.id, code: 'HUMAN_REJECTED', checks: cur.lastChecks ?? [], summary: cur.lastSummary ?? null } : null);
-  const next = nextFor({ state, derivedState, runId: state.runId, board: boardDoc });
-  const nextActions = nextActionsFor({ state, derivedState, runId: state.runId, board: boardDoc, next, ownerSessionId: state.ownerSessionId });
+  const next = nextFor({ state, derivedState, runId: state.runId, board: boardDoc, workflow: wf });
+  const nextActions = nextActionsFor({ state, derivedState, runId: state.runId, board: boardDoc, next, ownerSessionId: state.ownerSessionId, workflow: wf });
   const humanFinal = hasHumanFinalGate(wf);
   return {
     ok: true,

@@ -6,7 +6,12 @@
 import path from 'node:path';
 import { hashFile, pathExists } from '../../fsx.js';
 import { enumerateSources, parseManifest } from '../../run/sources.js';
-import { readText, fail, failure, ok, runRel, readJsonlSafe } from './helpers.js';
+import {
+  readExtractionIndex,
+  checkExtractionComplete,
+  verifyExtractionIntegrity,
+} from '../../extract/contract.js';
+import { readText, fail, failure, ok, readJsonSafe, readJsonlSafe } from './helpers.js';
 
 export async function requiredArtifacts(ctx) {
   const declared = Array.isArray(ctx.declaredArtifacts) ? ctx.declaredArtifacts : [];
@@ -111,101 +116,145 @@ export async function manifestIntegrity(ctx) {
   return ok(scope, { manifestSha256: actualManifestSha, files: Object.fromEntries(current.files.map((f) => [f.path, `sha256:${f.sha256}`])) });
 }
 
-function extractionIndex(ctx) {
-  return readJsonlSafe(path.join(ctx.runDir, 'extraction', 'index.jsonl'));
+/* -------------------------------------------------------------------------- */
+/* extraction-complete / extraction-integrity (BL-9)                          */
+/* Delegated to the strong `src/extract/contract.js` validators.              */
+/* -------------------------------------------------------------------------- */
+
+const EXTRACTION_SCOPE = Object.freeze({
+  examined: 0,
+  sources: 0,
+  ok: 0,
+  partial: 0,
+  lowQuality: 0,
+  doubtful: 0,
+  failed: 0,
+  missing: 0,
+});
+
+/** Read frozen manifest entries; missing/invalid manifest is reported, never silently treated as 0 sources. */
+async function manifestForExtraction(ctx) {
+  const text = await readText(path.join(ctx.runDir, '00_intake', 'manifest.jsonl'));
+  if (text === null) return { entries: [], error: '00_intake/manifest.jsonl 缺失（没有可校验的来源）' };
+  try {
+    return { entries: parseManifest(text), error: null };
+  } catch (err) {
+    return { entries: [], error: `00_intake/manifest.jsonl 无法解析：${err?.message ?? String(err)}` };
+  }
 }
 
 /**
- * Basic extraction-complete: every manifest source has an index entry with a
- * legal status. Deep block/hash/gap checks (extraction-integrity, skills
- * contract) remain PR-09 (listed as a limitation in the hand-off).
+ * Units for extraction→coverage mapping. Coverage units use `state`; the
+ * extract contract reads `status`, so map `status = state` when presenting
+ * coverage rows (failed/uncertain mapping is required for non-ok sources).
+ * Falls back to the frozen units inventory (no states → fail-closed for
+ * failed sources), or undefined when neither exists (mapping skipped by the
+ * contract; per-source rows/meta/blocks/hashes are still validated).
  */
-export async function extractionComplete(ctx) {
-  const manifestText = await readText(path.join(ctx.runDir, '00_intake', 'manifest.jsonl'));
-  let entries = [];
-  try {
-    entries = parseManifest(manifestText ?? '');
-  } catch {
-    entries = [];
+async function unitsForExtraction(ctx) {
+  const coverage = await readJsonSafe(path.join(ctx.runDir, 'ledger', 'coverage.json'));
+  if (coverage && Array.isArray(coverage.units)) {
+    return coverage.units.map((u) => (
+      u && typeof u === 'object' && u.status === undefined && typeof u.state === 'string'
+        ? { ...u, status: u.state }
+        : u
+    ));
   }
-  const index = await extractionIndex(ctx);
-  const statuses = ['ok', 'partial', 'low_quality', 'doubtful', 'failed'];
-  if (!index.exists || index.error) {
-    return fail({ examined: 0, sources: entries.length, ok: 0, partial: 0, lowQuality: 0, failed: 0, missing: entries.length }, [
-      failure('EXTRACTION_INCOMPLETE', index.error ? `提取索引无法解析：${index.error}` : '提取索引 extraction/index.jsonl 缺失'),
-    ]);
-  }
-  const bySource = new Map();
-  for (const row of index.rows) {
-    const id = row?.sourceId ?? row?.source ?? row?.id;
-    if (typeof id === 'string') bySource.set(id, row);
-  }
-  const counts = { ok: 0, partial: 0, low_quality: 0, doubtful: 0, failed: 0 };
-  const missing = [];
-  const badStatus = [];
-  for (const entry of entries) {
-    const row = bySource.get(entry.id) ?? bySource.get(entry.path);
-    if (!row) {
-      missing.push(entry.id);
-      continue;
-    }
-    if (statuses.includes(row.status)) counts[row.status] += 1;
-    else badStatus.push({ sourceId: entry.id, status: row.status });
-  }
-  const scope = {
-    examined: entries.length,
-    sources: entries.length,
-    ok: counts.ok,
-    partial: counts.partial,
-    lowQuality: counts.low_quality,
-    doubtful: counts.doubtful,
-    failed: counts.failed,
-    missing: missing.length,
-  };
-  const failures = [];
-  for (const id of missing) failures.push(failure('EXTRACTION_MISSING', `来源 ${id} 在 extraction/index.jsonl 没有登记`, { ref: id }));
-  for (const b of badStatus) failures.push(failure('EXTRACTION_STATUS_INVALID', `来源 ${b.sourceId} 的提取状态非法：${String(b.status)}`, { ref: b.sourceId }));
-  if (failures.length > 0) return fail(scope, failures);
-  return ok(scope, { index: { sources: entries.length, counts } });
+  const inventory = await readJsonlSafe(path.join(ctx.runDir, 'units', 'units.jsonl'));
+  if (inventory.exists && !inventory.error && inventory.rows.length > 0) return inventory.rows;
+  return undefined;
 }
 
-/** Basic extraction-integrity: verify registered output file hashes. */
-export async function extractionIntegrity(ctx) {
-  const index = await extractionIndex(ctx);
-  if (!index.exists || index.error) {
-    return fail({ examined: 0, files: 0, mismatched: 0 }, [failure('EXTRACTION_INCOMPLETE', index.error ? `提取索引无法解析：${index.error}` : '提取索引 extraction/index.jsonl 缺失')]);
-  }
-  const registered = [];
-  for (const row of index.rows) {
-    if (Array.isArray(row?.files)) {
-      for (const f of row.files) {
-        if (f && typeof f.path === 'string' && typeof f.sha256 === 'string') registered.push({ path: f.path, sha256: f.sha256 });
-      }
-    }
-    if (row?.hashes && typeof row.hashes === 'object') {
-      for (const [p, sha] of Object.entries(row.hashes)) {
-        if (typeof p === 'string' && typeof sha === 'string') registered.push({ path: p, sha256: sha });
-      }
-    }
-  }
-  const mismatched = [];
-  const missing = [];
-  for (const f of registered) {
-    const abs = runRel(ctx, f.path);
-    if (!abs || !(await pathExists(abs))) {
-      missing.push(f.path);
+/** Missing/invalid gaps doc is treated as "no gaps": a required unit→gap mapping then fails closed. */
+async function gapsForExtraction(ctx) {
+  const doc = await readJsonSafe(path.join(ctx.runDir, 'ledger', 'gaps.json'));
+  if (doc && Array.isArray(doc.gaps)) return doc;
+  return [];
+}
+
+/** Normalize contract failure records to the gate failure shape `{code, message, ref?}`. */
+function extractionFailures(list) {
+  const out = [];
+  for (const f of list ?? []) {
+    if (typeof f === 'string') {
+      out.push(failure('EXTRACTION_INCOMPLETE', f));
       continue;
     }
-    const actual = await hashFile(abs);
-    if (actual !== f.sha256) mismatched.push({ path: f.path, expected: f.sha256, actual });
+    if (!f || typeof f !== 'object') continue;
+    out.push({
+      code: f.code ?? 'EXTRACTION_INCOMPLETE',
+      message: f.message ?? f.detail ?? '提取校验失败',
+      ...(f.sourceId ? { ref: f.sourceId } : {}),
+    });
   }
-  const scope = { examined: registered.length, files: registered.length, mismatched: mismatched.length, missing: missing.length };
-  if (registered.length === 0) {
-    return fail(scope, [failure('EXTRACTION_INDEX_EMPTY', '提取索引未登记任何可校验文件（空检查不得通过）')]);
+  return out;
+}
+
+/**
+ * `extraction-complete` (§6.4.1): every manifest source is registered in
+ * `extraction/index.jsonl` with matching sha256, valid builtin/skill
+ * meta/blocks/hashes, and failed/low_quality/doubtful sources map to
+ * failed/uncertain units + a gap. No manifest sources or no manifest at all is
+ * a fail-closed `EXTRACTION_INCOMPLETE` (never a vacuous pass).
+ */
+export async function extractionComplete(ctx) {
+  const manifest = await manifestForExtraction(ctx);
+  if (manifest.error) {
+    return fail({ ...EXTRACTION_SCOPE }, [failure('EXTRACTION_INCOMPLETE', manifest.error)]);
   }
-  const failures = [];
-  for (const m of mismatched) failures.push(failure('EXTRACTION_TAMPERED', `提取产物哈希不符：${m.path}`, { path: m.path }));
-  for (const m of missing) failures.push(failure('EXTRACTION_FILE_MISSING', `提取产物缺失：${m}`, { path: m }));
-  if (failures.length > 0) return fail(scope, failures);
-  return ok(scope, { files: registered.length });
+  if (manifest.entries.length === 0) {
+    return fail({ ...EXTRACTION_SCOPE }, [
+      failure('EXTRACTION_INCOMPLETE', '来源清单为 0 条：extraction-complete 不对空来源集通过（没有可校验的提取）'),
+    ]);
+  }
+  const idx = await readExtractionIndex(ctx.runDir);
+  if (idx.errors.length > 0) {
+    return fail({ ...EXTRACTION_SCOPE, sources: manifest.entries.length }, idx.errors.map((e) => failure('EXTRACTION_INCOMPLETE', `${e.file}: ${e.message}`)));
+  }
+  const units = await unitsForExtraction(ctx);
+  const gaps = await gapsForExtraction(ctx);
+  const out = await checkExtractionComplete({
+    runDir: ctx.runDir,
+    manifest: manifest.entries,
+    indexRows: idx.rows,
+    units,
+    gaps,
+  });
+  const scope = { ...EXTRACTION_SCOPE, ...(out.scope ?? {}) };
+  // engine vacuous-scope rule reads scope.examined: the manifest sources are
+  // the examined surface (sources=0 already failed above).
+  scope.examined = scope.sources;
+  const failures = extractionFailures(out.failures);
+  if (!out.ok || failures.length > 0) {
+    return fail(scope, failures, { sample: failures.slice(0, 10) });
+  }
+  return ok(scope, {
+    index: {
+      sources: scope.sources,
+      counts: { ok: scope.ok, partial: scope.partial, lowQuality: scope.lowQuality, doubtful: scope.doubtful, failed: scope.failed },
+    },
+  });
+}
+
+/**
+ * `extraction-integrity` (§6.4.1): recompute every registered
+ * meta/blocks/normalized/slides/image hash and structural record. Missing or
+ * empty index / zero hashed files fails (`EXTRACTION_INCOMPLETE`).
+ */
+export async function extractionIntegrity(ctx) {
+  const idx = await readExtractionIndex(ctx.runDir);
+  if (idx.errors.length > 0) {
+    return fail({ examined: 0, files: 0, mismatched: 0 }, idx.errors.map((e) => failure('EXTRACTION_INCOMPLETE', `${e.file}: ${e.message}`)));
+  }
+  const out = await verifyExtractionIntegrity({ runDir: ctx.runDir, indexRows: idx.rows });
+  const scope = {
+    examined: out.scope?.files ?? 0,
+    files: out.scope?.files ?? 0,
+    mismatched: out.scope?.mismatched ?? 0,
+  };
+  const failures = extractionFailures(out.failures);
+  if (!out.ok || failures.length > 0) {
+    return fail(scope, failures, { sample: (out.mismatches ?? []).slice(0, 10) });
+  }
+  return ok(scope, { files: scope.files });
 }

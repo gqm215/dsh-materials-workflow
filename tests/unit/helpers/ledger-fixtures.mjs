@@ -5,7 +5,7 @@
  */
 import path from 'node:path';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { hashText } from '../../../src/fsx.js';
+import { hashFile, hashText } from '../../../src/fsx.js';
 import {
   OWNER,
   VERIFIER,
@@ -132,6 +132,9 @@ export const S002_SLIDES = [
 
 /** Write extraction blocks/slides for S001/S002. */
 export async function writeExtraction(runDir, { s001 = S001_BLOCKS, s002 = S002_BLOCKS, slides = S002_SLIDES } = {}) {
+  const workspace = path.resolve(runDir, '..', '..', '..');
+  const s001SourceSha = await hashFile(path.join(workspace, 'sources', 'lecture-1.md'));
+  const s002SourceSha = await hashFile(path.join(workspace, 'sources', 'slides.pptx'));
   await mkdir(path.join(runDir, 'extraction', 'S001'), { recursive: true });
   await mkdir(path.join(runDir, 'extraction', 'S002'), { recursive: true });
   const s001Text = s001.map((b) => JSON.stringify(b)).join('\n') + (s001.length ? '\n' : '');
@@ -140,11 +143,49 @@ export async function writeExtraction(runDir, { s001 = S001_BLOCKS, s002 = S002_
   await writeFile(path.join(runDir, 'extraction', 'S001', 'blocks.jsonl'), s001Text, 'utf8');
   await writeFile(path.join(runDir, 'extraction', 'S002', 'blocks.jsonl'), s002Text, 'utf8');
   await writeFile(path.join(runDir, 'extraction', 'S002', 'slides.jsonl'), slidesText, 'utf8');
+  const metaText = (sourceId, extractor, status) => JSON.stringify({
+    schemaVersion: 2,
+    kind: 'materials-workflow/extraction-meta',
+    sourceId,
+    extractor,
+    tool: { name: 'ledger-fixture', version: '1' },
+    status,
+    issues: status === 'ok' ? [] : [{ code: 'EMPTY_EXTRACTION', detail: 'fixture has no blocks' }],
+    stats: {},
+    extractedAt: '2026-01-01T00:00:00.000Z',
+  }, null, 2) + '\n';
+  const s001Meta = metaText('S001', 'builtin-text', s001.length ? 'ok' : 'failed');
+  const s002Meta = metaText('S002', 'builtin-pptx', s002.length ? 'ok' : 'failed');
+  await writeFile(path.join(runDir, 'extraction', 'S001', 'meta.json'), s001Meta, 'utf8');
+  await writeFile(path.join(runDir, 'extraction', 'S002', 'meta.json'), s002Meta, 'utf8');
   // Extraction index rows with hashed files so engine-enforced extraction-integrity
   // (workflow.units declared) passes on later stage submissions.
   const indexRows = [
-    { sourceId: 'S001', path: 'sources/lecture-1.md', kind: 'md', extractor: 'builtin-text', status: s001.length ? 'ok' : 'failed', files: [{ path: 'extraction/S001/blocks.jsonl', sha256: hashText(s001Text) }] },
-    { sourceId: 'S002', path: 'sources/slides.pptx', kind: 'pptx', extractor: 'builtin-pptx', status: s002.length ? 'ok' : 'failed', files: [{ path: 'extraction/S002/blocks.jsonl', sha256: hashText(s002Text) }, { path: 'extraction/S002/slides.jsonl', sha256: hashText(slidesText) }] },
+    {
+      sourceId: 'S001',
+      path: 'sources/lecture-1.md',
+      sha256: s001SourceSha,
+      kind: 'md',
+      extractor: 'builtin-text',
+      status: s001.length ? 'ok' : 'failed',
+      issues: s001.length ? [] : [{ code: 'EMPTY_EXTRACTION' }],
+      metaSha256: hashText(s001Meta),
+      blocks: { path: 'extraction/S001/blocks.jsonl', sha256: hashText(s001Text), count: s001.length },
+      images: [],
+    },
+    {
+      sourceId: 'S002',
+      path: 'sources/slides.pptx',
+      sha256: s002SourceSha,
+      kind: 'pptx',
+      extractor: 'builtin-pptx',
+      status: s002.length ? 'ok' : 'failed',
+      issues: s002.length ? [] : [{ code: 'EMPTY_EXTRACTION' }],
+      metaSha256: hashText(s002Meta),
+      blocks: { path: 'extraction/S002/blocks.jsonl', sha256: hashText(s002Text), count: s002.length },
+      slidesSha256: hashText(slidesText),
+      images: [],
+    },
   ];
   await writeFile(path.join(runDir, 'extraction', 'index.jsonl'), indexRows.map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8');
 }

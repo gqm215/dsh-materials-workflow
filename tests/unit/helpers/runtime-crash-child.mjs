@@ -23,6 +23,10 @@ async function main() {
   }
   if (op === 'approve-final') {
     const runId = arg;
+    // The host marks its channel implementation with `.via`; only an explicit
+    // `via:'userQuestions'` counts as human approval (NB-R8/BL-5).
+    const askHuman = async () => ({ decision: 'approve', optionId: 'approve', rawAnswer: '批准并继续', note: 'ok' });
+    askHuman.via = 'userQuestions';
     const res = await approveStage(
       ws,
       {
@@ -31,7 +35,7 @@ async function main() {
         expectedRevision: Number(process.env.EXPECTED_REVISION),
         ...(process.env.REQUEST_ID ? { requestId: process.env.REQUEST_ID } : {}),
       },
-      async () => ({ decision: 'approve', optionId: 'approve', rawAnswer: '批准并继续', note: 'ok' }),
+      askHuman,
       { sessionId: owner, agentKind: 'main', source: 'tool' },
       {},
     );

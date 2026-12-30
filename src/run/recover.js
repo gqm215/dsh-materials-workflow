@@ -49,6 +49,9 @@ import { currentStage } from './stage-plan.js';
 import { publishStageIndex } from './publish.js';
 import { applyJournalIdempotency } from './idempotency.js';
 import { startCandidateHash } from './requirement.js';
+import { evaluateClean } from './clean-eval.js';
+import { verifyFreshness } from './verify-freshness.js';
+import { readBoard, listVerifyTasks } from './board-lite.js';
 
 async function shaOrNull(file) {
   try {
@@ -143,7 +146,9 @@ async function destVerdict(layout, file, expectedSha) {
   if (files.length !== 1 || files[0] !== file) return { status: 'mismatch', reason: 'file-set-mismatch', files };
   const abs = path.join(layout.deliverablesDir, file);
   const sha = await shaOrNull(abs);
-  if (!sha || (expectedSha && sha !== expectedSha)) return { status: 'mismatch', reason: 'sha256-mismatch', sha, expectedSha };
+  // BL-6: absent expected hash (no approval + cannot read the approved candidate)
+  // is never a pass — an arbitrary dest must not be marked completed.
+  if (!sha || !expectedSha || sha !== expectedSha) return { status: 'mismatch', reason: 'sha256-mismatch', sha, expectedSha: expectedSha ?? null };
   return { status: 'ok', sha };
 }
 
@@ -259,21 +264,64 @@ async function reconcileNoJournal({ workspace, runDir, layout, requirement, work
     const cur = currentStage(state);
     if (cur?.kind === 'builtin-publish') {
       const approval = latestPublishApproval(state);
-      const expectedSha = approval?.subjects?.candidateSha256 ?? null;
+      // BL-6: waived/none flows have no approval record; expected bytes are the
+      // current rendered candidate `50_final/candidate/<file>` (never "any dest").
+      let expectedSha = approval?.subjects?.candidateSha256 ?? null;
+      if (!expectedSha && requirement?.deliverable?.file) {
+        expectedSha = await shaOrNull(path.join(path.resolve(runDir), '50_final', 'candidate', requirement.deliverable.file));
+      }
       const dest = await destVerdict(layout, requirement.deliverable.file, expectedSha);
       if (dest.status === 'ok') {
-        // Roll-forward: dest bytes match the approved candidate (or the current
-        // candidate in a waived flow). Never mark a valid publish failed.
-        const completed = await buildNoJournalCompletedState({ runDir, layout, state, requirement, workflow, approval, now });
-        await buildEvidenceForState({ workspace, runDir, layout, state: completed, requirement, seal: true, clock });
-        await writeState(runDir, completed);
-        const events = [
-          { type: 'publish/completed', runId: state.runId, revision: completed.revision, dest: layout.deliverablesDir, files: [{ path: requirement.deliverable.file, sha256: dest.sha, bytes: completed.deliverable.bytes }], recovered: true, approvalId: approval?.id ?? null },
-          { type: 'run/completed', runId: state.runId, revision: completed.revision, status: 'completed', recovered: true },
-        ];
-        await appendEventsIdempotent(runDir, events, { txId: `nojournal-publish:${state.runId}:${completed.revision}`, clock });
-        findings.push('publish-roll-forward-no-journal');
-        state = completed;
+        // BL-4/BL-6: before rolling forward, re-validate the CURRENT candidate
+        // bytes: clean-deliverable must pass on a fresh scan and every done VT
+        // must still bind to them. A tampered/clean-violating candidate means
+        // the dest is NOT a valid publish => isolate, record publish/failed, and
+        // never mark completed.
+        let blocked = null;
+        try {
+          const presetSnap = await readJsonIfExists(path.join(path.resolve(runDir), RUN_PATHS.presetSnapshot)).catch(() => null);
+          const clean = await evaluateClean({ runDir, requirement, workflow, preset: presetSnap });
+          if (!clean.ok) {
+            blocked = { code: 'CLEAN_DELIVERABLE_FAILED', reason: 'clean-failed', message: (clean.failures ?? []).slice(0, 3).map((f) => f.detail ?? f.code ?? 'clean failure').join('；') };
+          } else {
+            const boardNow = await readBoard(runDir, { runId: state.runId });
+            const vts = listVerifyTasks(boardNow);
+            if (vts.length > 0) {
+              const fresh = await verifyFreshness({ runDir, state, requirement, board: boardNow });
+              if (!fresh.ok) {
+                blocked = { code: fresh.issues[0]?.code ?? 'VERIFY_SUBJECT_STALE', reason: 'verify-stale-or-tampered', message: (fresh.issues ?? []).map((i) => i.message).join('；') };
+              }
+            }
+          }
+        } catch (err) {
+          blocked = { code: 'CLEAN_DELIVERABLE_FAILED', reason: 'recheck-failed', message: `发布前复核异常：${err?.code ?? err?.message ?? String(err)}` };
+        }
+        if (blocked) {
+          let moved = null;
+          try {
+            moved = await isolateDest({ runDir, layout, file: requirement.deliverable.file, now, reason: blocked.reason });
+          } catch (err) {
+            findings.push(`publish-isolation-failed:${err?.code ?? err?.message}`);
+          }
+          if (moved) {
+            await appendEventsIdempotent(runDir, [{ type: 'publish/failed', runId: state.runId, revision: state.revision, code: blocked.code, details: { dest: layout.deliverablesDir, reason: blocked.reason, message: blocked.message, movedTo: moved.to, recovered: true } }], { txId: `nojournal-publish-blocked:${state.runId}:${state.revision}:${dest.sha ?? 'x'}`, clock });
+            findings.push(`publish-roll-forward-blocked:${blocked.code}`);
+          }
+        } else {
+          // Roll-forward: dest bytes match the approved candidate (or the current
+          // candidate in a waived flow) and the current bytes pass clean/verify.
+          // Never mark a valid publish failed.
+          const completed = await buildNoJournalCompletedState({ runDir, layout, state, requirement, workflow, approval, now });
+          await buildEvidenceForState({ workspace, runDir, layout, state: completed, requirement, seal: true, clock });
+          await writeState(runDir, completed);
+          const events = [
+            { type: 'publish/completed', runId: state.runId, revision: completed.revision, dest: layout.deliverablesDir, files: [{ path: requirement.deliverable.file, sha256: dest.sha, bytes: completed.deliverable.bytes }], recovered: true, approvalId: approval?.id ?? null },
+            { type: 'run/completed', runId: state.runId, revision: completed.revision, status: 'completed', recovered: true },
+          ];
+          await appendEventsIdempotent(runDir, events, { txId: `nojournal-publish:${state.runId}:${completed.revision}`, clock });
+          findings.push('publish-roll-forward-no-journal');
+          state = completed;
+        }
       } else if (dest.status === 'mismatch') {
         // Dest exists but does not match the approved candidate => isolate.
         let moved = null;

@@ -35,10 +35,12 @@ import { MaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { hashCanonical, deepClone, isPlainObject } from './util.js';
 import { finalSubjects, summarizeGaps, gapsInfoFor } from './subjects.js';
-import { readBoard } from './board-lite.js';
+import { readBoard, listVerifyTasks } from './board-lite.js';
 import { recordCheckAttempts } from '../evidence/build.js';
 import { applyJournalIdempotency, makeIdempotencyRecord } from './idempotency.js';
-import { assertLeaseOwned } from './guards.js';
+import { assertLeaseOwned, assertStateForCommit } from './guards.js';
+import { evaluateClean } from './clean-eval.js';
+import { verifyFreshness } from './verify-freshness.js';
 
 export function publishStageIndex(state) {
   return (state.stages ?? []).findIndex((s) => s.kind === 'builtin-publish');
@@ -80,7 +82,7 @@ function cleanPassed(state) {
  * @param {object|null} input.approval - final approval record (new or from state)
  * @param {boolean} input.waived - policy/no-final-gate path (no human approval)
  */
-export async function checkPublishPreconditions({ runDir, layout, state, requirement, workflow, approval = null, waived = false }) {
+export async function checkPublishPreconditions({ runDir, layout, state, requirement, workflow, preset = null, approval = null, waived = false }) {
   const failures = [];
   const add = (code, message, extra = {}) => failures.push({ code, message, ...extra });
   const subjects = await finalSubjects({ runDir, requirement, state });
@@ -104,7 +106,9 @@ export async function checkPublishPreconditions({ runDir, layout, state, require
   const finalApproval = Boolean(approval && (approval.gate === 'final' || (approval.confirms ?? []).includes('final')));
   if (finalApproval) {
     const expected = approval.subjects ?? {};
-    const keys = ['candidateSha256', 'deliverableFile', 'sidecarSha256', 'traceabilityFinalSha256', 'finalMapSha256', 'verificationReportSha256', 'gapsDigest'];
+    // BL-4: approval binds candidate/sidecar/maps/report/gaps AND the fresh clean
+    // result + verification binding digest computed at question time.
+    const keys = ['candidateSha256', 'deliverableFile', 'sidecarSha256', 'traceabilityFinalSha256', 'finalMapSha256', 'verificationReportSha256', 'gapsDigest', 'cleanDigest', 'vtDigest', 'vtCount'];
     if (expected.acceptedGapIdsHash !== undefined) keys.push('acceptedGapIdsHash');
     for (const key of keys) {
       if (expected[key] !== subjects[key]) {
@@ -119,8 +123,24 @@ export async function checkPublishPreconditions({ runDir, layout, state, require
   } else {
     add('APPROVAL_REQUIRED', '发布需要 final 批准记录或显式 waived 流程');
   }
-  const clean = cleanPassed(state);
-  if (!clean.ok) add('CLEAN_DELIVERABLE_FAILED', `render 阶段 clean-deliverable 未通过/未记录（${clean.reason}），不能发布`);
+  // BL-4/BL-9: re-run clean-deliverable on the CURRENT candidate bytes + sidecar
+  // (never rely on the historical render-stage check).
+  const freshClean = await evaluateClean({ runDir, requirement, workflow, preset });
+  if (!freshClean.ok) {
+    const hitRules = [...new Set((freshClean.hits ?? []).map((h) => h.rule ?? h.ruleId ?? 'hit'))];
+    add('CLEAN_DELIVERABLE_FAILED', `当前候选/侧车 clean 复扫未通过（命中：${hitRules.join(', ') || 'scan error'}）；不得发布含内部标记/违规的内容`, { hits: hitRules, failures: (freshClean.failures ?? []).slice(0, 8).map((f) => f.detail ?? f.code ?? 'clean failure') });
+  }
+  // BL-4: every done VT must still be bound to the CURRENT candidate/sidecar
+  // (report bytes/session/verdict + subjects recomputed). Stale/tampered
+  // verification blocks publishing even if the approval record matches.
+  const board = await readBoard(runDir, { runId: state.runId });
+  if (listVerifyTasks(board).length > 0) {
+    const fresh = await verifyFreshness({ runDir, state, requirement, board });
+    for (const issue of fresh.issues ?? []) {
+      const code = ['VERIFY_SUBJECT_STALE', 'VERIFY_REPORT_TAMPERED', 'VERIFY_SESSION_MISMATCH'].includes(issue.code) ? issue.code : 'VERIFY_SUBJECT_STALE';
+      if (!failures.some((f) => f.code === code && f.message === issue.message)) add(code, issue.message, { taskId: issue.taskId });
+    }
+  }
   let targetExists = false;
   try {
     targetExists = await pathExists(layout.deliverablesDir);
@@ -398,6 +418,7 @@ export async function commitApproveOnly({
       at: now,
     })
     : null;
+  assertStateForCommit(next);
   const res = await commit(runDir, {
     kind: 'approve',
     newState: next,
@@ -451,17 +472,21 @@ export async function publishCommit({
   idempotency = null,
   preparedState = null,
   lease = null,
+  preset = null,
+  extraEvents = [],
   now,
   clock,
 }) {
   const approval = approvalRecord ?? existingApproval ?? null;
-  const pre = await checkPublishPreconditions({ runDir, layout, state, requirement, workflow, approval, waived });
+  const pre = await checkPublishPreconditions({ runDir, layout, state, requirement, workflow, preset, approval, waived });
   if (!pre.ok) {
     return { ok: false, precheck: true, code: pre.code, failures: pre.failures, subjects: pre.subjects };
   }
   const { completed, approveOnly, deliverable, outcome } = await buildPublishedNewState({
     runDir, layout, state, requirement, workflow, approvalRecord, existingApproval, waived, now, precheck: pre, preparedState,
   });
+  // NB-R11: never persist/derive evidence for an inconsistent completed state.
+  assertStateForCommit(completed);
   const pubIdx = publishStageIndex(completed);
   const dest = layout.deliverablesDir;
   const tmp = path.join(path.dirname(dest), `.tmp-publish-${state.runId}-${randomUUID().slice(0, 8)}`);
@@ -473,7 +498,7 @@ export async function publishCommit({
     await rm(tmp, { recursive: true, force: true }).catch(() => {});
     return { ok: false, precheck: true, code: err?.code === 'APPROVAL_SUBJECT_MISMATCH' ? 'APPROVAL_SUBJECT_MISMATCH' : 'PUBLISH_FAILED', failures: [{ code: 'PUBLISH_FAILED', message: err?.message ?? String(err) }], subjects: pre.subjects };
   }
-  const events = [];
+  const events = [...extraEvents];
   if (approvalRecord) {
     events.push({ type: 'approval/approved', runId: state.runId, revision: completed.revision, gate: approvalRecord.gate, approvalId: approvalRecord.id, subjectHash: approvalRecord.subjectHash });
     events.push({ type: 'stage/completed', runId: state.runId, revision: completed.revision, stageId: approvalRecord.stageId });

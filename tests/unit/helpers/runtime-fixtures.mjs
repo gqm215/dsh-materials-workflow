@@ -284,8 +284,8 @@ export async function writeRenderFixture({ ws, runId, candidateText = CANDIDATE_
     adapter: 'builtin-md',
     writer: 'engine',
     candidate: { file: 'deliverable.md', sha256: candidateSha },
-    claims: [{ claimId: 'C001', section: '## 结论', excerpt: EXCERPT, location: { kind: 'md', section: '## 结论', paragraphIndex: 0, excerpt: EXCERPT } }],
-    acceptance: [{ id: 'A1', section: '## 结论', excerpt: EXCERPT }],
+    claims: [{ claimId: 'C001', section: '## 结论', excerpt: EXCERPT, location: { kind: 'md', section: '## 结论', paragraphIndex: 1, excerpt: EXCERPT } }],
+    acceptance: [{ id: 'A1', section: '## 结论', location: { kind: 'md', section: '## 结论', excerpt: EXCERPT } }],
     citations: [],
     strippedMarkers: 0,
   };

@@ -107,24 +107,25 @@ test('final-map-valid / key-claim-locations: missing key claim, short or non-sub
     assert.ok(kc.scope.mapped === 0);
     await writeFile(mapFile, mapOriginal, 'utf8');
 
-    // (b) excerpt too short (<16 normalized chars)
-    await rewriteJson(mapFile, (m) => { m.claims[0].excerpt = '太短了'; m.acceptance[0].excerpt = '太短了'; });
+    // (b) excerpt too short (<16 normalized chars). The canonical final-map
+    // schema carries excerpts in `location.excerpt` (validated by the delegate).
+    await rewriteJson(mapFile, (m) => { m.claims[0].location.excerpt = '太短了'; m.acceptance[0].location.excerpt = '太短了'; });
     res = await evaluateStage(env, { ws, kind: 'render' });
     fm = byType(res, 'final-map-valid');
     kc = byType(res, 'key-claim-locations');
     assert.equal(fm.ok, false);
-    assert.ok(fm.failures.some((f) => /长度必须 >=16/.test(f.message)), JSON.stringify(fm.failures));
+    assert.ok(fm.failures.some((f) => f.code === 'KEY_CLAIM_LOCATION_MISSING' && /excerpt 归一化后仅/.test(f.message)), JSON.stringify(fm.failures));
     assert.equal(kc.ok, false);
     assert.ok(codes(kc).includes('KEY_CLAIM_LOCATION_MISSING'));
     await writeFile(mapFile, mapOriginal, 'utf8');
 
     // (c) excerpt not present in sidecar
-    await rewriteJson(mapFile, (m) => { m.claims[0].excerpt = '这是一段在候选侧车中根本不存在的内容文本'; });
+    await rewriteJson(mapFile, (m) => { m.claims[0].location.excerpt = '这是一段在候选侧车中根本不存在的内容文本'; });
     res = await evaluateStage(env, { ws, kind: 'render' });
     fm = byType(res, 'final-map-valid');
     kc = byType(res, 'key-claim-locations');
     assert.equal(fm.ok, false);
-    assert.ok(fm.failures.some((f) => /不是候选侧车归一化文本的子串/.test(f.message)));
+    assert.ok(fm.failures.some((f) => /excerpt 在候选侧车中无法定位/.test(f.message)), JSON.stringify(fm.failures));
     assert.equal(kc.ok, false);
     await writeFile(mapFile, mapOriginal, 'utf8');
 
@@ -133,16 +134,16 @@ test('final-map-valid / key-claim-locations: missing key claim, short or non-sub
     res = await evaluateStage(env, { ws, kind: 'render' });
     fm = byType(res, 'final-map-valid');
     assert.equal(fm.ok, false);
-    assert.ok(fm.failures.some((f) => /writer 应为 engine/.test(f.message)), JSON.stringify(fm.failures));
+    assert.ok(fm.failures.some((f) => f.code === 'FINAL_MAP_INVALID' && /writer 必须为 engine/.test(f.message)), JSON.stringify(fm.failures));
     await writeFile(mapFile, mapOriginal, 'utf8');
 
     // (e) section not a visible heading / traceability final.location mismatch
-    await rewriteJson(mapFile, (m) => { m.claims[0].section = '## 根本不存在的章节'; });
+    await rewriteJson(mapFile, (m) => { m.claims[0].section = '## 根本不存在的章节'; m.claims[0].location.section = '## 根本不存在的章节'; });
     res = await evaluateStage(env, { ws, kind: 'render' });
     fm = byType(res, 'final-map-valid');
     kc = byType(res, 'key-claim-locations');
     assert.equal(fm.ok, false);
-    assert.ok(fm.failures.some((f) => /不是侧车可见标题/.test(f.message)));
+    assert.ok(fm.failures.some((f) => f.code === 'KEY_CLAIM_LOCATION_MISSING' && /不是侧车\/最终追踪中存在的标题/.test(f.message)), JSON.stringify(fm.failures));
     assert.equal(kc.ok, false);
     await writeFile(mapFile, mapOriginal, 'utf8');
     // traceability final.location differs from final-map acceptance section (both locatable)
@@ -153,7 +154,7 @@ test('final-map-valid / key-claim-locations: missing key claim, short or non-sub
     const trace = byType(res, 'traceability-final');
     assert.equal(trace.ok, true, 'traceability-final accepts the new location (it is a real heading)');
     assert.equal(fm.ok, false);
-    assert.ok(fm.failures.some((f) => /与追踪行 final\.location "## 附录" 不一致/.test(f.message)), JSON.stringify(fm.failures));
+    assert.ok(fm.failures.some((f) => f.code === 'FINAL_MAP_INVALID' && /acceptance A1 的 section「## 结论」与最终追踪矩阵 final\.location 不一致/.test(f.message)), JSON.stringify(fm.failures));
     await writeFile(traceFile, traceOriginal, 'utf8');
     await writeFile(sidecarFile, sidecarOriginal, 'utf8');
 
@@ -163,7 +164,7 @@ test('final-map-valid / key-claim-locations: missing key claim, short or non-sub
     fm = byType(res, 'final-map-valid');
     const rr = byType(res, 'render-record-valid');
     assert.equal(fm.ok, false);
-    assert.ok(fm.failures.some((f) => /candidate\.sha256 与候选实际哈希不符/.test(f.message)));
+    assert.ok(fm.failures.some((f) => f.code === 'FINAL_MAP_INVALID' && /candidate\.sha256 与实际候选哈希不一致/.test(f.message)), JSON.stringify(fm.failures));
     assert.equal(rr.ok, false);
     assert.ok(rr.failures.some((f) => /candidate\.sha256 与候选实际哈希不符/.test(f.message)));
     await writeFile(candidateFile, candidateOriginal, 'utf8');
@@ -225,10 +226,13 @@ test('render-record-valid: missing render.json / wrong final-map writer / templa
     res = await evaluateStage(env, { ws, kind: 'render' });
     let clean = byType(res, 'clean-deliverable');
     assert.equal(clean.ok, false);
-    assert.ok(clean.failures.some((f) => f.code === 'CLEAN_HIT'), JSON.stringify(clean.failures));
+    assert.ok(clean.failures.some((f) => f.code === 'CLEAN_VIOLATION' && f.rule === 'INTERNAL_MARKER'), JSON.stringify(clean.failures));
+    assert.ok(clean.failures.some((f) => f.code === 'CLEAN_VIOLATION' && f.rule === 'CLAIMS_FILE'), JSON.stringify(clean.failures));
     const hitRules = clean.scope.hits.map((h) => h.rule);
-    assert.ok(hitRules.includes('internal-marker'), JSON.stringify(hitRules));
-    assert.ok(hitRules.includes('claims-file'), JSON.stringify(hitRules));
+    assert.ok(hitRules.includes('INTERNAL_MARKER'), JSON.stringify(hitRules));
+    assert.ok(hitRules.includes('CLAIMS_FILE'), JSON.stringify(hitRules));
+    // strong validator scans BOTH candidate and sidecar (neither can mask the other)
+    assert.ok(clean.scope.hits.some((h) => String(h.where ?? '').startsWith('sidecar:')), JSON.stringify(clean.scope.hits));
     // clean evidence is truncated/hashed safely; scope remains structured
     assert.ok(clean.scope.examined > 0);
     await writeFile(sidecarFile, sidecarOriginal, 'utf8');
@@ -244,9 +248,9 @@ test('render-record-valid: missing render.json / wrong final-map writer / templa
     let cp = byType(res, 'citation-policy');
     clean = byType(res, 'clean-deliverable');
     assert.equal(cp.ok, false);
-    assert.ok(cp.failures.some((f) => f.code === 'CITATION_POLICY_VIOLATION'), JSON.stringify(cp.failures));
+    assert.ok(cp.failures.some((f) => f.code === 'CLEAN_VIOLATION' && f.rule === 'CITATION_INLINE'), JSON.stringify(cp.failures));
     assert.equal(clean.ok, false);
-    assert.ok(clean.scope.hits.some((h) => h.rule === 'none-inline-citation'), JSON.stringify(clean.scope.hits));
+    assert.ok(clean.scope.hits.some((h) => h.rule === 'CITATION_INLINE'), JSON.stringify(clean.scope.hits));
     const fm = byType(res, 'final-map-valid');
     assert.equal(fm.ok, false, 'citationPolicy=none with [n] in text and empty map citations fails final-map-valid');
     // references policy: [n] without a final-map mapping is dangling
@@ -254,7 +258,7 @@ test('render-record-valid: missing render.json / wrong final-map writer / templa
     res = await evaluateStage(env, { ws, kind: 'render' });
     cp = byType(res, 'citation-policy');
     assert.equal(cp.ok, false);
-    assert.ok(cp.failures.some((f) => f.code === 'CITATION_DANGLING'), JSON.stringify(cp.failures));
+    assert.ok(cp.failures.some((f) => f.code === 'CLEAN_VIOLATION' && f.rule === 'CITATION_UNMAPPED'), JSON.stringify(cp.failures));
     await writeFile(sidecarFile, sidecarOriginal, 'utf8');
   } finally {
     await cleanupWorkspace(ws);

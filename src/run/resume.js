@@ -22,7 +22,7 @@ import { resolveWorkspace } from './paths.js';
 import { loadRunForRead } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
 import { evidenceHooks } from './evidence-hooks.js';
-import { assertLeaseOwned, throwStale } from './guards.js';
+import { assertLeaseOwned, assertStateForCommit, throwStale } from './guards.js';
 import { buildStatusView } from './status.js';
 import { deepClone } from './util.js';
 
@@ -118,6 +118,7 @@ export async function resumeRun(workspace, args = {}, actor = {}, opts = {}) {
     const events = [{ type: 'run/ownership-transferred', runId: state.runId, revision: next.revision, from: previousOwner, to: actor.sessionId, at: now }];
     const hooks = evidenceHooks({ workspace: ws, runDir, layout, requirement, clock });
     await assertLeaseOwned(lease);
+    assertStateForCommit(next);
     await commit(runDir, { kind: 'resume', newState: next, events, clock, rebuildEvidence: hooks.rebuildEvidence, upsertIdempotency: hooks.upsertIdempotency });
     const view = await buildView(next);
     return makeBrief(next, view, {

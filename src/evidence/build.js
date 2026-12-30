@@ -7,10 +7,20 @@
  *
  * Provenance discipline: model/human/workflow statements are labelled as such;
  * only engine recomputation (hashes, existence, ledger/board state, clean
- * scans) is engine-verified.
+ * scans, rubric thresholds/weightedAverage) is engine-verified.
+ *
+ * Evidence uses the SAME binding口径 as gates (BL-2/BL-3, NB-E6):
+ *   - verification tasks are bound through `verifyFreshness` (report bytes /
+ *     verdict / session / subject vs current candidate bytes);
+ *   - findings use the strict enum (`open`/`resolved`; `accepted`/`closed`
+ *     never hide blocking/major);
+ *   - rubric thresholds/weightedAverage are recomputed from the engine rubric
+ *     snapshot (`loadRubricContext` + `evaluateRubric`); self-reported values
+ *     are disclosed separately and never labelled engine-recomputed.
  */
 
 import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { appendJsonl, hashFile, hashText, listFiles, pathExists, readJsonIfExists, writeJsonAtomic, writeFileAtomic, jsonText } from '../fsx.js';
 import { nowIso } from '../time.js';
@@ -18,6 +28,15 @@ import { RUN_PATHS } from '../constants.js';
 import { hashCanonical, isPlainObject } from '../run/util.js';
 import { readBoard, listVerifyTasks } from '../run/board-lite.js';
 import { readVerificationReport } from '../run/verify.js';
+import {
+  verifyFreshness,
+  invalidFindingStatuses,
+  openBlockingOrMajorStrict,
+  FINDING_STATUSES,
+} from '../run/verify-freshness.js';
+import { evaluateClean } from '../run/clean-eval.js';
+import { loadRubricContext, evaluateRubric } from '../gates/rubric-eval.js';
+import { computeKeyClaimIds } from '../run/key-claims.js';
 import { renderReportHtml, renderReportMd } from './report.js';
 
 export const PROOF_KIND = 'materials-workflow/proof-pack';
@@ -25,13 +44,20 @@ export const PROOF_SCHEMA_VERSION = 2;
 export const TOOL_NAME = 'dsh-materials-workflow';
 export const TOOL_VERSION = '0.2.0';
 
+/**
+ * Whole-file provenance is the MOST CONSERVATIVE label for the file.
+ * Mixed model/engine files (`coverage.json`, `gaps.json`,
+ * `requirement-trace.json`) carry model-supplied content and are therefore
+ * labelled `model-attested` at file level; their internal `provenance` block
+ * still distinguishes which sub-fields the engine checks (NB-E7).
+ */
 export const EVIDENCE_FILE_PROVENANCE = Object.freeze({
-  'requirement-trace.json': 'engine-verified',
-  'coverage.json': 'engine-verified',
+  'requirement-trace.json': 'model-attested',
+  'coverage.json': 'model-attested',
   'claims.json': 'model-attested',
   'sources.json': 'engine-verified',
   'conflicts.json': 'model-attested',
-  'gaps.json': 'engine-verified',
+  'gaps.json': 'model-attested',
   'checks.json': 'engine-verified',
   'verification.json': 'model-attested',
   'approvals.json': 'human-attested',
@@ -42,6 +68,9 @@ export const EVIDENCE_FILE_PROVENANCE = Object.freeze({
   'report.md': 'engine-verified',
   'report.html': 'engine-verified',
 });
+
+/** Honest note for every reproduction row (NB-E1): shallow verify re-runs nothing. */
+export const SHALLOW_REPRODUCTION_NOTE = 'not re-executed by evidence verify (shallow); deep replay is a separate entry point';
 
 async function hashOrNull(file) {
   try {
@@ -54,7 +83,6 @@ async function hashOrNull(file) {
 async function readJsonlRows(file) {
   let text;
   try {
-    const { readFile } = await import('node:fs/promises');
     text = await readFile(file, 'utf8');
   } catch {
     return [];
@@ -98,12 +126,24 @@ export async function recordCheckAttempts(runDir, { stageId, stageKind, attempt,
   return rows.length;
 }
 
-function deriveHumanApproval(state, definition) {
-  if (state.outcome?.humanApproval) return state.outcome.humanApproval;
-  const finalRec = [...(state.approvalRecords ?? [])].reverse().find((r) => r && r.gate === 'final' && r.decision === 'approve');
-  if (finalRec) return finalRec.actor?.via === 'userQuestions' && finalRec.decidedBy === 'human' ? 'approved' : 'none';
-  if (state.confirmations?.final?.status === 'waived') return 'waived';
-  if (state.status === 'completed') return 'none';
+/**
+ * Derive `humanApproval` from approval records / confirmations / workflow.
+ * `approved` ONLY for a final approve record with `decidedBy==='human'` and
+ * `actor.via==='userQuestions'`; `policy` records → `waived`; waived final
+ * gate → `waived`; else `none` (or `pending-approval` while a human final gate
+ * is still ahead).
+ */
+export function deriveHumanApproval(state, definition) {
+  const records = Array.isArray(state?.approvalRecords) ? state.approvalRecords : [];
+  const finalApproves = records.filter((r) => r && r.decision === 'approve' && (r.gate === 'final' || (Array.isArray(r.confirms) && r.confirms.includes('final'))));
+  if (finalApproves.some((r) => r.decidedBy === 'human' && r.actor?.via === 'userQuestions')) return 'approved';
+  if (finalApproves.some((r) => r.decidedBy === 'policy')) return 'waived';
+  if (state?.confirmations?.final?.status === 'waived') return 'waived';
+  if (state?.status === 'completed') {
+    const finalGate = (definition?.stages ?? []).find((s) => s.kind === 'approval' && s.gate === 'final');
+    if (finalGate && (finalGate.policy ?? 'human') !== 'human') return 'waived';
+    return 'none';
+  }
   const hasHumanFinal = (definition?.stages ?? []).some((s) => s.kind === 'approval' && s.gate === 'final' && (s.policy ?? 'human') === 'human');
   return hasHumanFinal ? 'pending-approval' : 'none';
 }
@@ -129,6 +169,237 @@ function summarizeAcceptance(rows) {
     else if (row?.status === 'unmet') unmet += 1;
   }
   return { met, partial, unmet, total: rows.length, metAll: rows.length > 0 && partial === 0 && unmet === 0 };
+}
+
+/**
+ * Findings across readable VT reports; falls back to the aggregate only when
+ * no report carries findings (same logic in build + verify so evidence verify
+ * can re-derive the finding list).
+ */
+export function collectVerificationFindings({ reports = [], aggregate = null } = {}) {
+  const all = [];
+  for (const { task, report } of reports ?? []) {
+    for (const f of report?.findings ?? []) all.push({ ...f, taskId: task?.id ?? null });
+  }
+  if (all.length > 0) return all;
+  return Array.isArray(aggregate?.findings) ? aggregate.findings.map((f) => ({ ...f })) : [];
+}
+
+/** Strict finding summary (`open`/`resolved` only; accepted/closed never hide blocking/major). */
+export function summarizeFindings(findings = []) {
+  const list = Array.isArray(findings) ? findings : [];
+  const statuses = [...new Set(list.map((f) => String(f?.status ?? 'open')))].sort();
+  const findingStatuses = {};
+  for (const s of statuses) findingStatuses[s] = list.filter((f) => String(f?.status ?? 'open') === s).length;
+  const invalid = [];
+  for (const f of list) {
+    if (!FINDING_STATUSES.includes(f?.status ?? 'open')) invalid.push({ id: f?.id ?? null, taskId: f?.taskId ?? null, status: f?.status ?? null });
+  }
+  const openBM = openBlockingOrMajorStrict(list);
+  return {
+    findingStatuses,
+    invalidStatuses: invalid,
+    openBlocking: openBM.filter((f) => f.severity === 'blocking').length,
+    openMajor: openBM.filter((f) => f.severity === 'major').length,
+    openBlockingMajor: openBM.length,
+    invalidStatusesCount: invalid.length,
+    invalidFindingStatuses: invalidFindingStatuses(list),
+  };
+}
+
+/**
+ * Build `verification.rubric` for evidence: engine thresholds/weightedAverage
+ * from the rubric snapshot; self-reported values disclosed separately (BL-3).
+ */
+export function buildRubricEvidence({ rubricCtx = null, reports = [], openBlockingMajor = 0 } = {}) {
+  const rubric = rubricCtx?.rubric ?? null;
+  const reportObjs = (reports ?? []).map((r) => (r && r.report !== undefined ? r.report : r)).filter((r) => r && typeof r === 'object');
+  const ev = evaluateRubric({ rubric, reports: reportObjs, openBlockingMajor, required: Boolean(rubricCtx?.required) });
+  const issues = [...(rubricCtx?.issues ?? []), ...(ev.issues ?? [])].map((i) => ({ code: i.code ?? 'RUBRIC_ISSUE', message: i.message ?? String(i.code ?? '') }));
+  const c = ev.computed;
+  const snapshotSha = rubricCtx?.rubricSha256 ?? null;
+  if (c && ev.applicable !== false) {
+    return {
+      applicable: true,
+      required: Boolean(rubricCtx?.required),
+      id: c.rubricId ?? rubric?.id ?? null,
+      version: c.rubricVersion ?? rubric?.version ?? null,
+      rubricId: c.rubricId ?? rubric?.id ?? null,
+      rubricVersion: c.rubricVersion ?? rubric?.version ?? null,
+      rubricSnapshotSha256: snapshotSha,
+      thresholds: c.thresholds,
+      thresholdSource: 'engine-rubric-snapshot',
+      reportedThresholds: c.reportedThresholds ?? null,
+      scores: c.scores ?? {},
+      scoresProvenance: 'model-attested (dimension scores; engine only validates integer/scale)',
+      reportedScores: c.reportedScores ?? {},
+      weightedAverage: c.weightedAverage,
+      weightedAverageProvenance: 'engine-verified (recomputed from engine rubric snapshot)',
+      reportedWeightedAverage: c.reportedWeightedAverage,
+      minScore: c.minScore,
+      minScoreProvenance: 'engine-verified (min of validated dimension scores)',
+      openBlocking: c.openBlocking ?? openBlockingMajor,
+      reportedVerdict: c.reportedVerdict ?? null,
+      verdict: c.verdict,
+      enginePass: c.enginePass,
+      recomputed: true,
+      issues,
+      provenance: c.provenance,
+      attestation: {
+        weightedAverage: 'engine-verified',
+        minScore: 'engine-verified',
+        thresholds: 'engine-verified',
+        thresholdSource: 'engine-rubric-snapshot',
+        scores: 'model-attested',
+        reportedScores: 'model-attested',
+        reportedWeightedAverage: 'model-attested',
+        reportedThresholds: 'model-attested',
+        reportedVerdict: 'model-attested',
+      },
+    };
+  }
+  return {
+    applicable: Boolean(rubric) && ev.applicable !== false,
+    required: Boolean(rubricCtx?.required),
+    id: rubric?.id ?? null,
+    version: rubric?.version ?? null,
+    rubricId: rubric?.id ?? null,
+    rubricVersion: rubric?.version ?? null,
+    rubricSnapshotSha256: snapshotSha,
+    thresholds: null,
+    thresholdSource: null,
+    reportedThresholds: null,
+    scores: null,
+    scoresProvenance: null,
+    reportedScores: null,
+    weightedAverage: null,
+    weightedAverageProvenance: null,
+    reportedWeightedAverage: null,
+    minScore: null,
+    minScoreProvenance: null,
+    openBlocking: openBlockingMajor,
+    reportedVerdict: null,
+    verdict: null,
+    enginePass: null,
+    recomputed: false,
+    issues,
+    note: rubric
+      ? 'rubric 快照存在但无法重算（未重算；不得把报告自报值当作引擎重算）'
+      : '未应用 rubric：无引擎 rubric 快照（rubric was not applied / not recomputed；不得把报告自报值当作引擎重算）',
+    provenance: 'not-applicable (no engine-recomputed weightedAverage)',
+    attestation: null,
+  };
+}
+
+/**
+ * Merge `.workflow/checks-history.jsonl` with the current `state.stages[].lastChecks`
+ * so the sealed evidence always contains publish-stage attempts and failed
+ * attempts even when evidence is sealed before `recordCheckAttempts` appends
+ * them (NB-E3). Sorted by `at` ascending with a stable tie-break; deduped by
+ * `(stageId, checkId, at)`.
+ */
+export function buildCheckAttempts({ historyRows = [], state = null } = {}) {
+  // Identity is (stageId, checkId, attempt): `evaluateChecks` and `recordCheckAttempts`
+  // stamp their rows with slightly different `at` values (clock read at different
+  // points), so `at` is NOT a reliable duplicate key. `attempt` IS: a failed
+  // publish attempt (attempt 1) and the later successful publish (attempt 2)
+  // share checkIds but differ in attempt.
+  //
+  // The LATEST attempt's rows always come from `state.stages[].lastChecks`
+  // (deterministic shape, `synthesizedFromState:true`), regardless of whether
+  // `.workflow/checks-history.jsonl` already contains them. This keeps sealed
+  // evidence identical to a later rebuild (publish seals before recording the
+  // successful attempt; a rebuild after recording must not change checks.json).
+  // History rows are kept only for attempts that are no longer the latest
+  // (e.g. failed publish attempts).
+  const attemptKey = (stageId, checkId, attempt, at) => `${stageId ?? ''}\u0000${checkId ?? ''}\u0000${attempt ?? `at:${at ?? ''}`}`;
+  const synthesized = [];
+  const synthesizedKeys = new Set();
+  for (const s of state?.stages ?? []) {
+    for (const c of s?.lastChecks ?? []) {
+      if (!c || typeof c !== 'object') continue;
+      const at = c.at ?? null;
+      const stageId = c.stageId ?? s.id ?? null;
+      const attempt = s.attempts ?? null;
+      const key = attemptKey(stageId, c.checkId, attempt, at);
+      if (synthesizedKeys.has(key)) continue;
+      synthesizedKeys.add(key);
+      synthesized.push({
+        at,
+        txId: null,
+        stageId,
+        stageKind: s.kind ?? null,
+        attempt,
+        outcome: s.lastOutcome ?? null,
+        summary: s.lastSummary ?? null,
+        checkId: c.checkId,
+        type: c.type,
+        ok: c.ok,
+        detail: c.detail,
+        scope: c.scope,
+        failures: c.failures ?? [],
+        provenance: c.provenance,
+        durationMs: c.durationMs ?? 0,
+        synthesizedFromState: true,
+      });
+    }
+  }
+  const historyKept = [];
+  const seenHistory = new Set();
+  for (const r of historyRows ?? []) {
+    const key = attemptKey(r?.stageId, r?.checkId, r?.attempt, r?.at);
+    if (synthesizedKeys.has(key)) continue;
+    if (seenHistory.has(key)) continue;
+    seenHistory.add(key);
+    historyKept.push(r);
+  }
+  const merged = [
+    ...historyKept.map((row, order) => ({ row, order })),
+    ...synthesized.map((row, i) => ({ row, order: historyKept.length + i })),
+  ];
+  merged.sort((a, b) => {
+    const atA = String(a.row?.at ?? '');
+    const atB = String(b.row?.at ?? '');
+    if (atA < atB) return -1;
+    if (atA > atB) return 1;
+    return a.order - b.order;
+  });
+  return merged.map(({ row }) => row);
+}
+
+function summarizeCheckAttempts(attempts, stages = []) {
+  const rows = Array.isArray(attempts) ? attempts : [];
+  const passed = rows.filter((a) => a?.ok === true).length;
+  const failed = rows.filter((a) => a?.ok !== true).length;
+  const byStage = {};
+  for (const s of stages) {
+    const stageRows = rows.filter((a) => a?.stageId === s.id);
+    byStage[s.id] = {
+      attempts: stageRows.length,
+      passed: stageRows.filter((a) => a.ok === true).length,
+      failed: stageRows.filter((a) => a.ok !== true).length,
+    };
+  }
+  // Any attempt rows for stages not present in state.stages are still counted.
+  for (const a of rows) {
+    const id = a?.stageId;
+    if (id && !(id in byStage)) {
+      const stageRows = rows.filter((x) => x?.stageId === id);
+      byStage[id] = {
+        attempts: stageRows.length,
+        passed: stageRows.filter((x) => x.ok === true).length,
+        failed: stageRows.filter((x) => x.ok !== true).length,
+      };
+    }
+  }
+  const publishAttempts = rows.filter((a) => a?.stageId === 'publish' || a?.stageKind === 'builtin-publish');
+  return {
+    total: rows.length,
+    passed,
+    failed,
+    publishStage: { attempts: publishAttempts.length, passed: publishAttempts.filter((a) => a.ok === true).length, failed: publishAttempts.filter((a) => a.ok !== true).length },
+    byStage,
+  };
 }
 
 async function collectData({ workspace, runDir, layout, state, requirement }) {
@@ -161,7 +432,7 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
   const gapsSummary = summarizeGaps(gapsDoc);
   const acceptance = summarizeAcceptance(traceRows);
 
-  // --- verification ---
+  // --- verification (BL-2/BL-3: same binding口径 as gates) ---
   const vt = listVerifyTasks(board);
   const reports = [];
   for (const task of vt) {
@@ -169,63 +440,202 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     const report = await readVerificationReport(runDir, task.id);
     reports.push({ task, report });
   }
+  const reportByTask = new Map(reports.map(({ task, report }) => [task.id, report ?? null]));
   const aggregate = await readJsonIfExists(path.join(runDir, '40_verify', 'report.json')).catch(() => null);
-  const allFindings = [];
-  for (const { task, report } of reports) {
-    for (const f of report?.findings ?? []) allFindings.push({ ...f, taskId: task.id });
-  }
+  const freshness = await verifyFreshness({ runDir, state, requirement, board });
+  const freshById = new Map((freshness.tasks ?? []).map((t) => [t.id, t]));
+  const findingsList = collectVerificationFindings({ reports, aggregate });
+  const findingSummary = summarizeFindings(findingsList);
+
+  // key claims = key:true ∪ acceptance-evidence claims (same口径 as gates)
+  const keyClaimIds = await computeKeyClaimIds({ runDir, claims: claimsRows, traceRows });
+  const claimsById = new Map(claimsRows.filter((c) => c && typeof c.id === 'string').map((c) => [c.id, c]));
   const keyClaimRows = [];
   const kcMap = new Map();
-  for (const c of claimsRows) if (c && c.key === true && typeof c.id === 'string') kcMap.set(c.id, { claimId: c.id, verdicts: [] });
+  for (const id of keyClaimIds) kcMap.set(id, { claimId: id, key: claimsById.get(id)?.key === true, verdicts: [] });
   for (const { task, report } of reports) {
     for (const kc of report?.keyClaims ?? []) {
-      if (!kcMap.has(kc.claimId)) kcMap.set(kc.claimId, { claimId: kc.claimId, verdicts: [] });
+      if (!kc || typeof kc.claimId !== 'string') continue;
+      if (!kcMap.has(kc.claimId)) kcMap.set(kc.claimId, { claimId: kc.claimId, key: false, verdicts: [] });
       kcMap.get(kc.claimId).verdicts.push({ taskId: task.id, ...kc });
     }
   }
   keyClaimRows.push(...kcMap.values());
-  const verification = {
-    schemaVersion: 2,
-    kind: 'materials-workflow/verification',
-    runId: state.runId,
-    generatedAt: null,
-    criticalDomains: definition?.verification?.criticalDomains ?? [],
-    tasks: reports.map(({ task, report }) => ({
+
+  // rubric recomputation from the engine snapshot only (BL-3)
+  const rubricCtx = await loadRubricContext({ runDir, state, workflow: definition, preset });
+  const rubricSection = buildRubricEvidence({ rubricCtx, reports, openBlockingMajor: findingSummary.openBlockingMajor });
+
+  const verificationTasks = vt.map((task) => {
+    const report = reportByTask.get(task.id) ?? null;
+    const f = freshById.get(task.id) ?? {};
+    const taskIssues = (freshness.issues ?? []).filter((i) => i.taskId === task.id);
+    let binding;
+    if (f.binding === 'ok') binding = 'ok';
+    else if (task.status !== 'done') binding = { code: 'VERIFY_TASK_NOT_DONE' };
+    else if (taskIssues[0]?.code) binding = { code: taskIssues[0].code };
+    else if (f.binding === 'report-missing') binding = { code: 'VERIFY_REPORT_TAMPERED' };
+    else binding = { code: 'VERIFY_SUBJECT_STALE' };
+    const reportSha256 = f.reportSha256 ?? null;
+    const boardReportSha256 = f.boardReportSha256 ?? task.result?.reportSha256 ?? null;
+    return {
       id: task.id,
       taskDefId: task.taskDefId ?? task.coversTaskDefId ?? null,
-      role: task.role,
+      role: task.role ?? null,
       covers: task.covers ?? [],
       status: task.status,
       attempts: task.attempts ?? 0,
       claimSessionId: task.claim?.sessionId ?? task.result?.by?.sessionId ?? null,
+      boardSessionId: f.boardSessionId ?? task.result?.by?.sessionId ?? null,
+      reportSessionId: f.reportSessionId ?? report?.verifier?.sessionId ?? null,
       subjects: report?.subjects ?? task.subject ?? null,
       verdict: report?.verdict ?? task.result?.verdict ?? null,
+      boardVerdict: f.boardVerdict ?? task.result?.verdict ?? null,
+      reportVerdict: f.reportVerdict ?? report?.verdict ?? null,
+      reportSha256,
+      boardReportSha256,
+      reportShaMismatch: task.status === 'done' ? reportSha256 !== boardReportSha256 : false,
+      subjectMatches: f.subjectMatches === true,
+      binding,
+      tampered: (freshness.tamperedTaskIds ?? []).includes(task.id),
+      stale: (freshness.staleTaskIds ?? []).includes(task.id),
       findings: report?.findings ?? [],
       reportProvenance: 'model-attested',
-    })),
-    keyClaims: keyClaimRows.length > 0 ? keyClaimRows : (aggregate?.keyClaims ?? []),
+    };
+  });
+
+  // independence disclosure (NB-E6): sessions by role, reuse, empty-verifier
+  const producerSessionIds = [...(state.actors?.producerSessionIds ?? [])];
+  const verifierSessionIds = [...(state.actors?.verifierSessionIds ?? [])];
+  const roleBuckets = {
+    producer: [...new Set(producerSessionIds)].sort(),
+    verifier: [],
+    reviewer: [],
+  };
+  const taskIdsBySession = new Map();
+  for (const task of vt) {
+    const sid = task.claim?.sessionId ?? task.result?.by?.sessionId ?? null;
+    if (!sid) continue;
+    const role = task.role === 'reviewer' ? 'reviewer' : 'verifier';
+    if (!roleBuckets[role].includes(sid)) roleBuckets[role].push(sid);
+    if (!taskIdsBySession.has(sid)) taskIdsBySession.set(sid, []);
+    taskIdsBySession.get(sid).push(task.id);
+  }
+  for (const sid of verifierSessionIds) {
+    if (!roleBuckets.verifier.includes(sid) && !roleBuckets.reviewer.includes(sid)) roleBuckets.verifier.push(sid);
+  }
+  roleBuckets.verifier.sort();
+  roleBuckets.reviewer.sort();
+  const sessionRoles = {};
+  for (const [role, sids] of Object.entries(roleBuckets)) {
+    for (const sid of sids) {
+      if (!sessionRoles[sid]) sessionRoles[sid] = [];
+      if (!sessionRoles[sid].includes(role)) sessionRoles[sid].push(role);
+    }
+  }
+  for (const sid of Object.keys(sessionRoles)) sessionRoles[sid].sort();
+  const reusedSessionIds = Object.keys(sessionRoles)
+    .filter((sid) => sessionRoles[sid].length > 1 || (taskIdsBySession.get(sid)?.length ?? 0) > 1)
+    .sort();
+  const usedVerifierSessions = roleBuckets.verifier;
+  const verifiedBy = vt.map((task) => ({
+    taskId: task.id,
+    role: task.role ?? null,
+    sessionId: task.claim?.sessionId ?? task.result?.by?.sessionId ?? null,
+    status: task.status,
+    reportSha256: task.result?.reportSha256 ?? null,
+  }));
+  const disjoint = verifierSessionIds.length > 0 && !producerSessionIds.some((s) => verifierSessionIds.includes(s));
+  const verifierOnly = usedVerifierSessions.length > 0
+    && usedVerifierSessions.every((s) => !producerSessionIds.includes(s) && !roleBuckets.reviewer.includes(s))
+    && reusedSessionIds.length === 0;
+
+  const humanApproval = deriveHumanApproval(state, definition);
+  const reportsAllPass = vt.length > 0 && vt.every((t) => t.status === 'done' && (reportByTask.get(t.id)?.verdict ?? 'fail') === 'pass');
+  const rubricPass = !rubricSection.required ? true : (rubricSection.applicable ? rubricSection.verdict === 'pass' : false);
+  const verdict = reportsAllPass && findingSummary.openBlockingMajor === 0 && findingSummary.invalidStatusesCount === 0
+    && (freshness.tamperedTaskIds ?? []).length === 0 && (freshness.staleTaskIds ?? []).length === 0 && rubricPass ? 'pass' : 'fail';
+
+  const verification = {
+    schemaVersion: 2,
+    kind: 'materials-workflow/verification',
+    runId: state.runId,
+    // Aggregate generation time (when available); evidence assembly time is in
+    // `assembledAt` (set by buildEvidenceFiles) — never conflated (NB-E6).
+    generatedAt: aggregate?.generatedAt ?? null,
+    assembledAt: null,
+    criticalDomains: definition?.verification?.criticalDomains ?? [],
+    aggregate: aggregate
+      ? {
+        generatedAt: aggregate.generatedAt ?? null,
+        generatedFromRevision: aggregate.generatedFromRevision ?? null,
+        reportSha256: await hashOrNull(path.join(runDir, '40_verify', 'report.json')),
+        staleTaskIds: Array.isArray(aggregate.staleTaskIds) ? aggregate.staleTaskIds : [],
+      }
+      : null,
+    tasks: verificationTasks,
+    keyClaims: keyClaimRows,
     acceptance: aggregate?.acceptance ?? [],
-    findings: allFindings.length > 0 ? allFindings : (aggregate?.findings ?? []),
-    rubric: aggregate?.rubric ?? reports.find((r) => r.report?.rubric)?.report?.rubric ?? null,
-    stats: { total: vt.length, done: vt.filter((t) => t.status === 'done').length },
+    findings: findingsList,
+    findingStatuses: findingSummary.findingStatuses,
+    invalidStatuses: findingSummary.invalidStatuses,
+    openBlocking: findingSummary.openBlocking,
+    openMajor: findingSummary.openMajor,
+    openBlockingMajor: findingSummary.openBlockingMajor,
+    strictFindingRule: 'open = status !== "resolved"; accepted/closed never hide blocking/major; allowed statuses = open|resolved',
+    rubric: rubricSection,
+    verdict,
+    verdictSemantics: 'model-attested (derived from VT reports; engine only checks structural binding/findings enum/rubric thresholds)',
+    stats: {
+      total: vt.length,
+      done: vt.filter((t) => t.status === 'done').length,
+      openBlocking: findingSummary.openBlocking,
+      openMajor: findingSummary.openMajor,
+      openBlockingMajor: findingSummary.openBlockingMajor,
+      invalidFindings: findingSummary.invalidStatusesCount,
+    },
+    freshness: {
+      ok: freshness.ok === true,
+      issues: freshness.issues ?? [],
+      staleTaskIds: freshness.staleTaskIds ?? [],
+      tamperedTaskIds: freshness.tamperedTaskIds ?? [],
+    },
     independence: {
-      producerSessionIds: state.actors?.producerSessionIds ?? [],
-      verifierSessionIds: state.actors?.verifierSessionIds ?? [],
-      disjoint: !(state.actors?.producerSessionIds ?? []).some((s) => (state.actors?.verifierSessionIds ?? []).includes(s)),
-      note: 'role/session independence, not process isolation',
+      producerSessionIds,
+      verifierSessionIds,
+      sessionsByRole: roleBuckets,
+      sessionRoles,
+      reusedSessionIds,
+      verifiedBy,
+      disjoint,
+      verifierOnly,
+      verifierOnlyNote: verifierOnly
+        ? 'verifier 会话与 producer/reviewer 角色不重叠且无复用'
+        : (usedVerifierSessions.length === 0
+          ? 'verifier 列表为空或尚未 claim：disjoint=false（不适用，不得解读为独立验证已完成）'
+          : '存在角色复用或与 producer 重叠（见 reusedSessionIds/sessionRoles）；disjoint 仅表示 verifier 集合与 producer 集合无交集'),
+      note: 'role/session independence, not process isolation；同模型不同会话不等于新 spawn；空 verifier 列表时 disjoint=false',
     },
     modelInheritance: 'configured-not-verified',
-    modelInheritanceNote: '子代理模型继承由 DSH 派发时决定；运行期无法证明，标 configured-not-verified（见 §2.4）',
+    modelInheritanceNote: '子代理模型继承由 DSH 派发时决定；运行期无法证明，标 configured-not-verified（见 §2.4）。同模型/不同会话是已声明边界，不是 fresh spawn 的证明',
+    modelInheritanceBoundary: 'same-model/different-session is a declared boundary, not proof of a fresh spawn',
     humanReview: state.confirmations?.final?.status === 'confirmed' ? 'final-approval' : (state.confirmations?.final?.status === 'waived' ? 'not-performed' : 'pending'),
+    humanReviewNote: '人工复核记录见 approvals（human-attested）；policy/auto/test-double 不算人工批准',
     provenance: {
       structuralValidation: 'engine-verified',
       verdictsAndSemantics: 'model-attested',
+      binding: 'engine-verified',
+      bindingNote: 'engine-verified 仅指结构绑定（报告字节/会话/verdict/subject 对 board 与当前字节）；验证结论与语义支持仍为 model-attested',
       sessionBinding: 'engine-verified',
+      rubricThresholdsAndAverage: 'engine-verified (recomputed from engine rubric snapshot)',
+      rubricScores: 'model-attested',
+      findingsEnum: 'engine-verified (strict status enum); finding semantics model-attested',
     },
   };
 
-  // --- checks ---
+  // --- checks (NB-E3: include publish stage + failed attempts from state) ---
   const historyRows = await readJsonlRows(path.join(runDir, '.workflow', 'checks-history.jsonl'));
+  const attempts = buildCheckAttempts({ historyRows, state });
   const checks = {
     schemaVersion: 2,
     kind: 'materials-workflow/checks',
@@ -239,11 +649,12 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
       lastSummary: s.lastSummary ?? null,
       lastChecks: s.lastChecks ?? [],
     })),
-    attempts: historyRows,
-    provenance: { builtinChecks: 'engine-verified', commandChecks: 'workflow-declared' },
+    attempts,
+    summary: summarizeCheckAttempts(attempts, state.stages ?? []),
+    provenance: { builtinChecks: 'engine-verified', commandChecks: 'workflow-declared', synthesizedRows: 'engine-verified (from state.stages[].lastChecks; marked synthesizedFromState)' },
   };
 
-  // --- artifacts ---
+  // --- artifacts (+ fresh clean on current candidate bytes) ---
   const candidateFile = requirement?.deliverable?.file ?? 'deliverable.md';
   const candidateAbs = path.join(runDir, '50_final', 'candidate', candidateFile);
   const candidateSha = await hashOrNull(candidateAbs);
@@ -255,6 +666,14 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     candidateBytes = null;
   }
   const renderRecord = await readJsonIfExists(path.join(runDir, '50_final', 'render.json')).catch(() => null);
+  let clean = null;
+  if (requirement && requirement.deliverable) {
+    try {
+      clean = await evaluateClean({ runDir, requirement, workflow: definition, preset });
+    } catch (err) {
+      clean = { ok: false, failures: [{ code: 'CLEAN_SCAN_ERROR', detail: `clean 扫描异常：${err?.message ?? String(err)}` }], hits: [], cleanDigest: null, candidateSha256: null, sidecarSha256: null, policy: requirement.deliverable.citationPolicy ?? 'references', externalLinks: preset?.externalLinks ?? definition?.externalLinks ?? 'forbid', adapter: null, scope: null };
+    }
+  }
   const artifacts = {
     schemaVersion: 2,
     kind: 'materials-workflow/artifacts',
@@ -262,6 +681,33 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     candidate: candidateSha ? { file: candidateFile, path: `50_final/candidate/${candidateFile}`, bytes: candidateBytes, sha256: candidateSha } : null,
     deliverable: state.deliverable ? { ...state.deliverable, path: `deliverables/${state.runId}/${state.deliverable.file}` } : null,
     candidateMatchesDeliverable: state.deliverable && candidateSha ? state.deliverable.sha256 === candidateSha : null,
+    clean: clean
+      ? {
+        ok: clean.ok === true,
+        cleanDigest: clean.cleanDigest ?? null,
+        candidateSha256: clean.candidateSha256 ?? null,
+        sidecarSha256: clean.sidecarSha256 ?? null,
+        policy: clean.policy ?? null,
+        externalLinks: clean.externalLinks ?? null,
+        adapter: clean.adapter ?? null,
+        hits: Array.isArray(clean.hits) ? clean.hits.length : 0,
+        hitRules: [...new Set((clean.hits ?? []).map((h) => h?.rule ?? h?.ruleId ?? 'hit'))].sort(),
+        failures: (clean.failures ?? []).map((f) => ({ code: f.code ?? 'CLEAN_VIOLATION', rule: f.rule ?? null, where: f.where ?? null, detail: f.detail ?? f.code ?? 'clean failure' })),
+        scope: clean.scope
+          ? {
+            scanned: clean.scope.scanned ?? null,
+            chars: clean.scope.chars ?? 0,
+            policy: clean.scope.policy ?? null,
+            externalLinks: clean.scope.externalLinks ?? null,
+            citations: clean.scope.citations ?? 0,
+            references: clean.scope.references ?? 0,
+            dangling: clean.scope.dangling ?? 0,
+            html: clean.scope.html ?? null,
+          }
+          : null,
+        provenance: 'engine-verified (current candidate bytes + sidecar rescanned at evidence build; not a historical check)',
+      }
+      : null,
     sidecarSha256: await hashOrNull(path.join(runDir, '50_final', 'deliverable.txt')),
     traceabilityFinalSha256: await hashOrNull(path.join(runDir, '50_final', 'traceability.json')),
     finalMapSha256: await hashOrNull(path.join(runDir, '50_final', 'final-map.json')),
@@ -284,6 +730,7 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     stats: {
       total: claimsRows.length,
       key: claimsRows.filter((c) => c?.key === true).length,
+      keyClaimIds,
       singleSource: claimsRows.filter((c) => (c?.sources ?? []).filter((s) => typeof s?.source === 'string').length === 1).map((c) => c.id),
       byLabel: claimsRows.reduce((acc, c) => { const l = c?.label ?? '?'; acc[l] = (acc[l] ?? 0) + 1; return acc; }, {}),
     },
@@ -306,7 +753,12 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     extraction: extractionIndex,
     authority: authorityDoc ?? (requirement?.authority ? { ...requirement.authority, origin: 'requirement' } : (definition?.authority ? { ...definition.authority, origin: 'workflow' } : null)),
     skipped,
-    hashes: { manifest: state.hashes?.manifest ?? null, requirement: state.hashes?.requirement ?? null },
+    hashes: {
+      manifest: state.hashes?.manifest ?? null,
+      requirement: state.hashes?.requirement ?? null,
+      manifestActualSha256: await hashOrNull(path.join(runDir, '00_intake', 'manifest.jsonl')),
+      extractionIndexActualSha256: await hashOrNull(path.join(runDir, 'extraction', 'index.jsonl')),
+    },
     provenance: { hashesAndIndex: 'engine-verified', skillExtractionTools: 'workflow-declared' },
   };
   const targetRows = finalRows.length > 0 ? finalRows : traceRows;
@@ -318,26 +770,25 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     isFinal: finalRows.length > 0,
     acceptance: summarizeAcceptance(targetRows),
     rows: targetRows,
-    provenance: { rowTextAndEvidence: 'model-attested', locationsAndRefs: 'engine-verified (existence/locatability checked by gates)' },
+    provenance: { rowTextAndEvidence: 'model-attested', locationsAndRefs: 'engine-verified (existence/locatability checked by gates)', wholeFileProvenance: 'model-attested (most conservative: rows are model-supplied)' },
   };
   const gapsSnapshot = {
     schemaVersion: 2,
     kind: 'materials-workflow/gaps',
     runId: state.runId,
     ...gapsSummary,
-    provenance: { derivedLedger: 'engine-verified', resolution: 'model-attested' },
+    provenance: { derivedLedger: 'engine-verified', resolution: 'model-attested', wholeFileProvenance: 'model-attested (mixed: model resolution text)' },
   };
   const approvals = {
     schemaVersion: 2,
     kind: 'materials-workflow/approvals',
     runId: state.runId,
-    humanApproval: deriveHumanApproval(state, definition),
+    humanApproval,
     records: state.approvalRecords ?? [],
     confirmations: state.confirmations ?? null,
     ownershipHistory: state.ownershipHistory ?? [],
     provenance: { userQuestionsRecords: 'human-attested', policyRecords: 'workflow-declared', testDoubleRecords: 'test-double (不得作为人工批准)' },
   };
-  const targetRow = (requirement?.acceptance ?? []).length;
   const commands = {
     schemaVersion: 2,
     kind: 'materials-workflow/commands',
@@ -348,31 +799,44 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
     extraction: extractionIndex.map((e) => ({ sourceId: e.sourceId ?? e.source ?? null, status: e.status ?? null, extractor: e.extractor ?? null })),
     provenance: { argvExitCodeHashes: 'engine-verified', validatorScopeAndVerdict: 'workflow-declared' },
   };
+  // NB-E1: shallow only — no claim/gate is re-executed by evidence verify, and
+  // entries never claim `--deep` or point at a CLI that does not exist yet.
+  const reproductionRows = [
+    ...(state.stages ?? []).flatMap((s) => (s.lastChecks ?? []).map((c) => ({
+      kind: 'gate',
+      id: c.checkId,
+      name: c.checkId,
+      gateId: c.checkId,
+      stageId: s.id,
+      type: c.type,
+      ok: c.ok,
+      executedByShallowVerify: false,
+      note: SHALLOW_REPRODUCTION_NOTE,
+    }))),
+    ...keyClaimIds.map((claimId) => {
+      const c = claimsById.get(claimId);
+      return {
+        kind: 'claim',
+        id: claimId,
+        name: `claim:${claimId}`,
+        claimId,
+        anchors: Array.isArray(c?.sources) ? c.sources.map((s) => ({ source: s?.source ?? null, anchor: s?.anchor ?? null })) : [],
+        executedByShallowVerify: false,
+        note: SHALLOW_REPRODUCTION_NOTE,
+      };
+    }),
+  ];
   const reproductions = {
     schemaVersion: 2,
     kind: 'materials-workflow/reproductions',
     runId: state.runId,
-    reproductions: [
-      ...(state.stages ?? []).flatMap((s) => (s.lastChecks ?? []).map((c) => ({
-        kind: 'gate',
-        gateId: c.checkId,
-        stageId: s.id,
-        type: c.type,
-        command: `node bin/materials.mjs verify --run ${state.runId} --gate ${c.checkId}`,
-        ok: c.ok,
-        provenance: c.provenance ?? 'engine-verified',
-      }))),
-      ...claimsRows.filter((c) => c?.key === true && typeof c.id === 'string').map((c) => ({
-        kind: 'claim',
-        claimId: c.id,
-        command: `node bin/materials.mjs claim --run ${state.runId} --claim ${c.id}`,
-        anchors: Array.isArray(c.sources) ? c.sources.map((s) => ({ source: s?.source ?? null, anchor: s?.anchor ?? null })) : [],
-        provenance: 'engine-verified for anchor/quote; semantics model-attested',
-      })),
-    ],
+    mode: 'shallow',
+    note: '浅校验（shallow）：未重跑任何 claim/gate/外部校验器，也不重新执行验证结论；复跑条目仅为可复跑对象索引。深复跑（deep replay）是独立入口，当前未在此执行/未由本证明包声称。',
+    entries: reproductionRows,
+    rows: reproductionRows,
+    reproductions: reproductionRows,
     knownDrift: [],
-    note: 'SEMANTIC_SUPPORT_IS_NOT_PROVEN_BY_ENGINE: 语义支持/结论正确性属 model-attested；引擎仅复跑锚点/引文/哈希/结构检查。',
-    provenance: 'engine-verified',
+    provenance: 'engine-verified (hash/anchor index only; no claim/gate re-executed)',
   };
   const boardSnapshot = {
     schemaVersion: 2,
@@ -388,11 +852,12 @@ async function collectData({ workspace, runDir, layout, state, requirement }) {
   };
 
   return {
-    definition, preset, rubric, board, coverage, gapsDoc, authorityDoc,
+    definition, preset, rubric, rubricCtx, rubricSha256: rubricCtx?.rubricSha256 ?? null,
+    board, coverage, gapsDoc, authorityDoc,
     traceRows, finalRows, traceSource, acceptance, gapsSummary, aggregate,
     verification, checks, artifacts, coverageSnapshot, claimsSnapshot, conflictsSnapshot,
     sources, requirementTrace, gapsSnapshot, approvals, commands, reproductions, boardSnapshot,
-    manifestEntries, extractionIndex,
+    manifestEntries, extractionIndex, clean, humanApproval,
   };
 }
 
@@ -405,8 +870,9 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
   const now = generatedAt ?? nowIso(clock);
   const isSealed = seal === true;
   const finalSealedAt = isSealed ? (sealedAt ?? now) : null;
-  // freeze the aggregate verification timestamp to the evidence generation time
-  data.verification.generatedAt = now;
+  // Evidence assembly time is distinct from the aggregate's generation time.
+  data.verification.assembledAt = now;
+  if (!data.verification.generatedAt) data.verification.generatedAt = now;
   const rawFiles = [
     ['requirement-trace.json', data.requirementTrace],
     ['coverage.json', data.coverageSnapshot],
@@ -430,7 +896,7 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
     provenanceMap[name] = EVIDENCE_FILE_PROVENANCE[name] ?? 'engine-verified';
   }
 
-  const humanApproval = deriveHumanApproval(state, data.definition);
+  const humanApproval = data.humanApproval;
   const candidateSha = data.artifacts.candidate?.sha256 ?? null;
   const manifest = {
     schemaVersion: PROOF_SCHEMA_VERSION,
@@ -456,8 +922,12 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
       version: state.preset?.version ?? data.preset?.version ?? null,
       sha256: state.preset?.sha256 ?? state.hashes?.preset ?? null,
     },
-    rubric: data.rubric
-      ? { id: data.rubric.id ?? null, version: data.rubric.version ?? null, sha256: state.hashes?.rubric ?? hashCanonical(data.rubric) }
+    rubric: data.rubricCtx?.rubric
+      ? {
+        id: data.rubricCtx.rubric.id ?? null,
+        version: data.rubricCtx.rubric.version ?? null,
+        sha256: data.rubricCtx.rubricSha256 ?? state.hashes?.rubric ?? hashCanonical(data.rubricCtx.rubric),
+      }
       : null,
     requirementSha256: state.hashes?.requirement ?? null,
     sourcesManifestSha256: state.hashes?.manifest ?? null,
@@ -465,6 +935,17 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
       ? { path: `deliverables/${state.runId}/${state.deliverable.file}`, file: state.deliverable.file, bytes: state.deliverable.bytes, sha256: state.deliverable.sha256, format: state.deliverable.format ?? requirement?.deliverable?.format ?? null }
       : null,
     candidate: candidateSha ? { file: data.artifacts.candidate.file, sha256: candidateSha } : null,
+    clean: data.artifacts.clean
+      ? {
+        ok: data.artifacts.clean.ok,
+        cleanDigest: data.artifacts.clean.cleanDigest,
+        candidateSha256: data.artifacts.clean.candidateSha256,
+        sidecarSha256: data.artifacts.clean.sidecarSha256,
+        policy: data.artifacts.clean.policy,
+        externalLinks: data.artifacts.clean.externalLinks,
+        adapter: data.artifacts.clean.adapter,
+      }
+      : null,
     humanApproval,
     acceptance: { met: data.acceptance.met, partial: data.acceptance.partial, unmet: data.acceptance.unmet, metAll: data.acceptance.metAll },
     gaps: { open: data.gapsSummary.open, accepted: data.gapsSummary.accepted, resolved: data.gapsSummary.resolved },
@@ -477,6 +958,7 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
   };
 
   // Reports are generated from the same machine model; their hashes go into the manifest.
+  const vr = data.verification.rubric;
   const model = {
     manifest,
     requirement,
@@ -494,13 +976,13 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
     authority: data.sources.authority,
     conflicts: data.conflictsSnapshot,
     summary: {
-      verificationSummary: `VT done ${data.verification.stats.done}/${data.verification.stats.total}；open blocking/major 由发现列表披露；结论为 model-attested`,
-      rubricSummary: data.verification.rubric ? `weightedAverage=${data.verification.rubric.weightedAverage ?? '?'}（引擎重算）` : '未启用（no effective rubric）',
-      cleanSummary: (() => {
-        const renderStage = (state.stages ?? []).find((s) => s.kind === 'render');
-        const clean = (renderStage?.lastChecks ?? []).find((c) => c.type === 'clean-deliverable');
-        return clean ? `${clean.ok ? 'pass' : 'fail'}（hits=${clean.scope?.hits?.length ?? 0}）` : '未运行/未记录';
-      })(),
+      verificationSummary: `VT done ${data.verification.stats.done}/${data.verification.stats.total}；open blocking/major（严格规则）=${data.verification.openBlockingMajor}；invalid finding status=${data.verification.invalidStatuses?.length ?? 0}；结论为 model-attested（结构绑定 engine-verified）`,
+      rubricSummary: vr?.applicable
+        ? `引擎重算 weightedAverage=${vr.weightedAverage ?? '?'}（thresholdSource=${vr.thresholdSource}）；报告自报 reportedWeightedAverage=${vr.reportedWeightedAverage ?? '?'}（model-attested，未采信为引擎值）；scores 为 model-attested`
+        : `未应用/未启用 rubric（${vr?.required ? 'required=true 但无可用引擎 rubric 快照' : '无引擎 rubric 快照'}；未重算，不得引用自报值作为引擎重算）`,
+      cleanSummary: data.artifacts.clean
+        ? `${data.artifacts.clean.ok ? 'pass' : 'fail'}（当前候选/侧车复扫；hits=${data.artifacts.clean.hits}；cleanDigest=${data.artifacts.clean.cleanDigest ?? '?'}；engine-verified）`
+        : '未运行/未记录（无 requirement 或 clean 扫描未执行）',
     },
   };
   const md = renderReportMd(model);
@@ -517,21 +999,74 @@ export async function buildEvidenceFiles({ workspace, runDir, layout, state, req
   return { files, manifest, manifestText, model };
 }
 
+function sameDataRevisions(manifest, state) {
+  return (manifest?.dataRevisions?.coverage ?? 0) === (state.dataRevisions?.coverage ?? 0)
+    && (manifest?.dataRevisions?.board ?? 0) === (state.dataRevisions?.board ?? 0);
+}
+
 /**
  * Rebuild + write evidence for `state`. `seal:true` writes status:'complete'
  * with sealedAt (publish transaction / completed reconcile).
+ *
+ * NB-E5 idempotency: when an already-sealed manifest is at the same
+ * generatedFromRevision/dataRevisions, reuse its generatedAt/sealedAt and, if
+ * every rebuilt file + the manifest are byte-identical to disk, skip the write
+ * entirely (so two `buildEvidence` calls on a completed run keep sealedAt).
  */
 export async function buildEvidenceForState({ workspace, runDir, layout, state, requirement = null, seal = false, generatedAt = null, sealedAt = null, clock }) {
   const req = requirement ?? (await readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null));
   const evidenceDir = layout?.evidenceDir ?? path.join(path.resolve(workspace), 'evidence', state.runId);
-  const built = await buildEvidenceFiles({ workspace, runDir, layout, state, requirement: req, seal, generatedAt, sealedAt, clock });
+  const manifestFile = manifestFileOf(evidenceDir);
+  const existing = await readJsonIfExists(manifestFile).catch(() => null);
+  let reuseGeneratedAt = generatedAt;
+  let reuseSealedAt = sealedAt;
+  let existingSealedSame = false;
+  if (
+    seal === true
+    && isPlainObject(existing)
+    && existing.kind === PROOF_KIND
+    && existing.status === 'complete'
+    && existing.generatedFromRevision === state.revision
+    && sameDataRevisions(existing, state)
+    && typeof existing.generatedAt === 'string'
+    && typeof existing.sealedAt === 'string'
+  ) {
+    existingSealedSame = true;
+    reuseGeneratedAt = reuseGeneratedAt ?? existing.generatedAt;
+    reuseSealedAt = reuseSealedAt ?? existing.sealedAt;
+  }
+  const built = await buildEvidenceFiles({ workspace, runDir, layout, state, requirement: req, seal, generatedAt: reuseGeneratedAt, sealedAt: reuseSealedAt, clock });
+  if (existingSealedSame) {
+    const diskManifestText = await readFile(manifestFile, 'utf8').catch(() => null);
+    let identical = diskManifestText !== null && diskManifestText === built.manifestText;
+    if (identical) {
+      for (const f of built.files) {
+        // eslint-disable-next-line no-await-in-loop -- small evidence set
+        const diskSha = await hashOrNull(path.join(evidenceDir, ...f.path.split('/')));
+        if (diskSha !== f.sha256) { identical = false; break; }
+      }
+    }
+    if (identical) {
+      return {
+        manifest: existing,
+        evidenceDir,
+        files: Array.isArray(existing.evidenceFiles) ? existing.evidenceFiles : built.files.map((f) => ({ path: f.path, bytes: f.bytes, sha256: f.sha256, provenance: f.provenance })),
+        unchanged: true,
+      };
+    }
+  }
   // Write all non-manifest files first, then the manifest that hashes them.
   for (const f of built.files) {
     // eslint-disable-next-line no-await-in-loop -- ordered evidence write (manifest last)
     await writeFileAtomic(path.join(evidenceDir, ...f.path.split('/')), f.text);
   }
-  await writeFileAtomic(manifestFileOf(evidenceDir), built.manifestText);
-  return { manifest: built.manifest, evidenceDir, files: built.files.map((f) => ({ path: f.path, bytes: f.bytes, sha256: f.sha256, provenance: f.provenance })) };
+  await writeFileAtomic(manifestFile, built.manifestText);
+  return {
+    manifest: built.manifest,
+    evidenceDir,
+    files: built.files.map((f) => ({ path: f.path, bytes: f.bytes, sha256: f.sha256, provenance: f.provenance })),
+    unchanged: false,
+  };
 }
 
 /** Read evidence manifest (null when missing/unreadable). */
@@ -577,22 +1112,39 @@ export async function evidenceStatusFor({ layout, state }) {
   };
 }
 
-/** Public `buildEvidence(workspace, runId)` (§2.3): rebuild at current state; seals completed runs. */
+/**
+ * Public `buildEvidence(workspace, runId)` (§2.3): rebuild at current state;
+ * seals completed runs. Runs inside the run lock and re-reads
+ * state/requirement/workflow/preset inside the lock (NB-E5).
+ */
 export async function buildEvidence(workspace, runId) {
   const { loadRunForRead } = await import('../run/resolve.js');
-  const rec = await loadRunForRead(workspace, runId);
-  if (rec.v1) throw new (await import('../errors.js')).MaterialsError('LEGACY_RUN_READ_ONLY', { message: 'v1 run 证据只能通过迁移生成 legacy 包' });
-  const seal = rec.state.status === 'completed';
-  const built = await buildEvidenceForState({ workspace, runDir: rec.runDir, layout: rec.layout, state: rec.state, requirement: rec.requirement, seal });
-  return {
-    ok: true,
-    runId,
-    evidenceDir: built.evidenceDir,
-    manifest: built.manifest,
-    files: built.files,
-    sealed: seal,
-    generatedFromRevision: built.manifest.generatedFromRevision,
-  };
+  const { layoutForRun } = await import('../run/paths.js');
+  const { readState } = await import('../journal.js');
+  const { withRunLock } = await import('../lock.js');
+  const { MaterialsError } = await import('../errors.js');
+  const initial = await loadRunForRead(workspace, runId);
+  if (initial.v1) throw new MaterialsError('LEGACY_RUN_READ_ONLY', { message: 'v1 run 证据只能通过迁移生成 legacy 包' });
+  const runDir = initial.runDir;
+  return withRunLock(runDir, async () => {
+    const state = await readState(runDir);
+    if (!state) throw new MaterialsError('RUN_UNREADABLE', { message: `run 不存在或状态文件缺失：${runId}` });
+    const requirement = (await readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null)) ?? initial.requirement ?? null;
+    const layout = requirement ? await layoutForRun(workspace, runId, { requirement }) : initial.layout;
+    const seal = state.status === 'completed';
+    const built = await buildEvidenceForState({ workspace, runDir, layout, state, requirement, seal });
+    return {
+      ok: true,
+      runId,
+      evidenceDir: built.evidenceDir,
+      manifest: built.manifest,
+      files: built.files,
+      sealed: seal,
+      sealedAt: built.manifest.sealedAt ?? null,
+      unchanged: built.unchanged === true,
+      generatedFromRevision: built.manifest.generatedFromRevision,
+    };
+  });
 }
 
 /** Append an audit row for a control-plane attempt (used by tests/proof). */

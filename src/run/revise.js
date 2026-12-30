@@ -19,7 +19,8 @@ import { loadRunForRead, resolveRunId } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
 import { evidenceHooks } from './evidence-hooks.js';
 import { currentStage } from './stage-plan.js';
-import { assertActiveOwner, assertLeaseOwned, throwStale, requireExpectedRevision } from './guards.js';
+import { listVerifyTasks, readBoard, reopenVerifyTasks } from './board-lite.js';
+import { assertActiveOwner, assertLeaseOwned, assertStateForCommit, throwStale, requireExpectedRevision } from './guards.js';
 import {
   REVISABLE_TOP_FIELDS,
   CRITICAL_REVISION_FIELDS,
@@ -72,6 +73,29 @@ function validateSourceNarrowing(oldSources, nextSources) {
     }
   }
   if (nextDirs.length > oldDirs.size) throw argError('修订不得加入新来源');
+  // NB-R13: include/exclude filters may only NARROW the frozen source set.
+  //   - include: adding a pattern (or removing the list) widens → reject.
+  //     (Removing a pattern narrows → allowed; a wholly different pattern is
+  //     treated as widening because it can match previously-excluded files.)
+  //   - exclude: removing a pattern (or emptying the list) widens → reject;
+  //     adding patterns narrows → allowed.
+  const oldInclude = Array.isArray(oldSources?.include) && oldSources.include.length > 0 ? oldSources.include : null;
+  const nextInclude = Array.isArray(nextSources?.include) && nextSources.include.length > 0 ? nextSources.include : null;
+  if (oldInclude) {
+    if (!nextInclude) throw argError('修订不得删除 sources.include（会扩大来源范围；来源范围在启动时冻结）');
+    for (const pattern of nextInclude) {
+      if (!oldInclude.includes(pattern)) {
+        throw argError(`修订不得在 sources.include 中加入新匹配模式：${String(pattern)}（会扩大来源范围）`, { added: pattern, allowed: [...oldInclude] });
+      }
+    }
+  }
+  const oldExclude = Array.isArray(oldSources?.exclude) ? oldSources.exclude : [];
+  const nextExclude = Array.isArray(nextSources?.exclude) ? nextSources.exclude : [];
+  for (const pattern of oldExclude) {
+    if (!nextExclude.includes(pattern)) {
+      throw argError(`修订不得删除 sources.exclude 中的排除模式：${String(pattern)}（会扩大来源范围）`, { removed: pattern, required: [...oldExclude] });
+    }
+  }
 }
 
 /**
@@ -115,7 +139,6 @@ export async function reviseRequirement(workspace, args = {}, actor = {}, opts =
       if (stored) return { ...stored.result, replayed: true };
     }
     throwStale(state, expectedRevision);
-    const hooks = evidenceHooks({ workspace: ws, runDir, layout, requirement, clock });
     const oldReq = requirement;
     // ---- apply the patch to a clone ----
     const candidate = deepClone(oldReq);
@@ -157,12 +180,70 @@ export async function reviseRequirement(workspace, args = {}, actor = {}, opts =
         changedFields.push(field);
       }
     }
+    // NB-R3: once a final approval has been recorded (including the
+    // approve-only@publish failure path), critical requirement fields may no
+    // longer be revised: the recorded final approval binds the OLD bytes and
+    // must never be reused for a changed deliverable. Non-critical edits stay
+    // allowed (they do not change the approval subjects).
+    const finalApprovals = (state.approvalRecords ?? []).filter((r) => r && r.decision === 'approve' && (r.gate === 'final' || (Array.isArray(r.confirms) && r.confirms.includes('final'))));
+    if (finalApprovals.length > 0 && criticalChanged.length > 0) {
+      throw new MaterialsError('INVALID_RUN_TRANSITION', {
+        message: `最终批准已记录（${finalApprovals.map((r) => r.id).join(', ')}），关键字段不可再修订：${criticalChanged.join(', ')}；旧 final 批准不可复用于修订后的交付物（请人工驳回或新建 run）`,
+        details: { criticalChanged, finalApprovalIds: finalApprovals.map((r) => r.id) },
+      });
+    }
     const reconfirmMode = workflow?.reconfirm ?? 'on-change';
     const wasConfirmed = ['confirmed', 'invalidated'].includes(oldReq.__confirmationStatus ?? '') || ['confirmed', 'invalidated'].includes(state.confirmations?.requirement?.status ?? '')
       || ['confirmed', 'invalidated'].includes(state.confirmations?.plan?.status ?? '') || ['confirmed', 'invalidated'].includes(state.confirmations?.final?.status ?? '');
     const reconfirmRequired = criticalChanged.length > 0 && wasConfirmed;
     const baseRevision = state.revision + 1;
+    // BL-7/BL-4: a critical requirement revision while the run is already past
+    // verify (e.g. waiting at final approval) invalidates the verification that
+    // was bound to the OLD requirement (acceptance / deliverable path). Reopen
+    // the VTs now (claim cleared, old report archived, attempts kept) so the
+    // evidence rebuilt in this transaction never presents a stale done VT as
+    // current. approve(change) then rolls the stage back to verify and the owner
+    // re-dispatches verification; the old approval records stay immutable.
+    const reopenEvents = [];
+    let reopenedBoardRevision = null;
+    const verifyDef = (workflow?.stages ?? []).find((s) => s && s.kind === 'verify');
+    const verifyIdx = verifyDef ? state.stages.findIndex((s) => s.id === verifyDef.id) : -1;
+    const pastVerify = verifyIdx !== -1 && state.currentStageIndex > verifyIdx;
+    // When no reconfirm gate will be raised (reconfirm:'never', or nothing was
+    // confirmed yet), nothing would later roll the stage back: re-enter verify
+    // in this same transaction so the approval gate cannot reuse the old
+    // verification. With a reconfirm pending, approve(change) performs the
+    // rollback (NB-R1) after the human sees the change card.
+    const rollbackToVerifyNow = criticalChanged.length > 0 && pastVerify && !(reconfirmRequired && reconfirmMode !== 'never');
+    if (criticalChanged.length > 0 && pastVerify) {
+      const boardNow = await readBoard(runDir, { runId });
+      const vts = listVerifyTasks(boardNow);
+      if (vts.length > 0) {
+        await assertLeaseOwned(lease);
+        const reopened = await reopenVerifyTasks({ runDir, runId, ids: vts.map((t) => t.id), now });
+        if (reopened.changed) {
+          reopenedBoardRevision = reopened.board.revision;
+          reopenEvents.push({ type: 'verify/reopened', runId, revision: baseRevision, taskIds: vts.map((t) => t.id), reason: 'requirement-revised' });
+        }
+      }
+    }
     const next = deepClone(state);
+    if (rollbackToVerifyNow) {
+      for (let j = verifyIdx; j < next.stages.length; j += 1) {
+        const s = next.stages[j];
+        s.status = 'pending';
+        s.artifacts = [];
+        s.lastChecks = [];
+        s.lastSummary = null;
+        s.lastOutcome = null;
+        s.completedAt = null;
+      }
+      next.currentStageIndex = verifyIdx;
+      next.stages[verifyIdx].status = 'current';
+      next.stages[verifyIdx].startedAt = now;
+      next.confirmations.final = { status: 'invalidated' };
+      reopenEvents.push({ type: 'stage/reopened', runId, revision: baseRevision, stageId: verifyDef.id, reason: 'requirement-revised-reverify-required', fromStageIndex: state.currentStageIndex });
+    }
     next.hashes = { ...state.hashes, requirement: hashText(jsonText(nextReq)) };
     if (criticalChanged.length > 0) {
       if (reconfirmMode !== 'never') {
@@ -195,7 +276,14 @@ export async function reviseRequirement(workspace, args = {}, actor = {}, opts =
     next.changeRecords.push(changeRecord);
     next.revision = baseRevision;
     next.updatedAt = now;
-    next.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+    next.dataRevisions = {
+      ...state.dataRevisions,
+      evidence: (state.dataRevisions?.evidence ?? 0) + 1,
+      ...(reopenedBoardRevision !== null ? { board: reopenedBoardRevision } : {}),
+    };
+    // BL-7: evidence hooks must be built with the NEW requirement (candidate
+    // path / deliverable.file etc. may have changed), not the pre-patch one.
+    const hooks = evidenceHooks({ workspace: ws, runDir, layout, requirement: nextReq, clock });
     // ---- persist requirement files (old snapshot first; recovery reconciles windows) ----
     const oldText = oldReqText(await readFile(path.join(runDir, RUN_PATHS.requirementSnapshot), 'utf8'));
     await assertLeaseOwned(lease);
@@ -224,8 +312,10 @@ export async function reviseRequirement(workspace, args = {}, actor = {}, opts =
       reason,
     }];
     if (changeRecord.reconfirmRequired) events.push({ type: 'reconfirm/required', runId, revision: baseRevision, reason: next.reconfirm.reason, affects: next.reconfirm.affects, reconfirm: next.reconfirm });
+    events.push(...reopenEvents);
     const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'revise', stageId, subjectDigest, result: { ok: true, runId, revision: baseRevision, replayed: false }, at: now }) : null;
     await assertLeaseOwned(lease);
+    assertStateForCommit(next);
     const commitRes = await commit(runDir, {
       kind: 'revise', newState: next, events, clock,
       ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),

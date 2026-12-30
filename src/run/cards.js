@@ -147,9 +147,11 @@ export async function buildApprovalCard({ gate, stageDef = null, state, requirem
     } else {
       lines.push('- 验证聚合报告 40_verify/report.json 缺失/尚未生成。');
     }
-    const renderStage = (state.stages ?? []).find((s) => s.kind === 'render');
-    const clean = (renderStage?.lastChecks ?? []).find((c) => c.type === 'clean-deliverable');
-    lines.push(`- clean 检查：${clean ? (clean.ok ? '通过' : '未通过') : '未记录'}${clean ? `（hits=${clean.scope?.hits?.length ?? 0}，scanned=${clean.scope?.scanned ?? '?'}）` : ''}`);
+    // BL-4: show the FRESH clean scan of the current candidate/sidecar bytes,
+    // not the historical render-stage check result.
+    const { evaluateClean } = await import('./clean-eval.js');
+    const freshClean = await evaluateClean({ runDir, requirement, workflow, preset });
+    lines.push(`- clean 检查（当前候选字节实时复扫）：${freshClean.ok ? '通过' : '未通过'}（hits=${freshClean.hits?.length ?? 0}，scanned=${freshClean.scope?.scanned ?? '?'}，candidateSha256=\`${freshClean.candidateSha256 ?? '缺失'}\`，cleanDigest=\`${freshClean.cleanDigest}\`）`);
     lines.push('- 批准含义：humanApproval 将记为 approved；批准对象是候选字节及其绑定的侧车/追踪/映射/验证报告/缺口摘要（见 subjects）；发布失败会保留批准并在修复后用 submit(publish) 重试。');
   } else if (gate === 'change') {
     lines.push('### 变更差异');

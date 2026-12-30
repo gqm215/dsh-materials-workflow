@@ -5,6 +5,23 @@
 import { staleState, stageMismatch, MaterialsError } from '../errors.js';
 import { formatApprovalId } from '../ids.js';
 import { currentStage } from './stage-plan.js';
+import { assertValidState } from '../schema/state.js';
+
+/**
+ * NB-R11: every control-plane commit validates the new v2 state BEFORE it is
+ * written. A state violating confirmations/approval/outcome consistency (or
+ * schema shape) is never persisted; the write fails with STATE_INVALID.
+ */
+export function assertStateForCommit(state) {
+  assertValidState(state, {
+    mode: 'write',
+    errorFactory: (message, details) => new MaterialsError('STATE_INVALID', {
+      message: `拒绝提交非法运行状态（未写入）：${message}`,
+      details,
+    }),
+  });
+  return state;
+}
 
 /**
  * Assert lock ownership immediately before committing/writing (BL-2/BL-3).

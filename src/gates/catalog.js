@@ -63,11 +63,48 @@ export function assertCheckTypeKnown(type) {
   return type;
 }
 
-/** Which check types are engine-enforced for a stage kind (never removable). */
-export function engineEnforcedTypesForStage(stageKind) {
-  if (stageKind === 'verify') return ['verification-complete'];
+/**
+ * Which check types are engine-enforced for a stage (BL-8, §6.4.1). Never
+ * removable; `evaluateChecks` always appends these with normalized targets and
+ * ignores declared params for them (a declared check of the same type can only
+ * add an extra evaluation, never replace/weaken the engine one).
+ *
+ * Dynamic rules:
+ *   - extraction-integrity: any work/render/verify stage when workflow.units
+ *     declares units (extraction is then mandatory data);
+ *   - coverage-complete: work/render/verify stages after the plan gate (or any
+ *     such stage when the workflow has no plan gate) when units are declared;
+ *   - render: render-record-valid, final-map-valid, key-claim-locations,
+ *     clean-deliverable, citation-policy, traceability-final; html-single-file
+ *     for html deliverables; image-placement when image units are declared;
+ *   - verify: verification-complete.
+ */
+export function engineEnforcedTypesForStage(stageKind, { workflow = null, requirement = null, stageId = null } = {}) {
+  const units = Array.isArray(workflow?.units) ? workflow.units : [];
+  const hasUnits = units.length > 0;
+  const hasImageUnits = units.some((u) => u && u.type === 'image');
+  const format = requirement?.deliverable?.format ?? null;
+  const out = [];
   if (stageKind === 'render') {
-    return ['render-record-valid', 'final-map-valid', 'key-claim-locations', 'clean-deliverable', 'citation-policy', 'traceability-final', 'html-single-file', 'image-placement'];
+    out.push('render-record-valid', 'final-map-valid', 'key-claim-locations', 'clean-deliverable', 'citation-policy', 'traceability-final');
+    if (format === 'html') out.push('html-single-file');
+    if (hasImageUnits) out.push('image-placement');
   }
-  return [];
+  if (stageKind === 'verify') out.push('verification-complete');
+  if (['work', 'render', 'verify'].includes(stageKind)) {
+    if (hasUnits) out.push('extraction-integrity');
+    if (hasUnits) {
+      const stages = workflow?.stages ?? [];
+      const stageIdx = stageId === null ? -1 : stages.findIndex((s) => s && s.id === stageId);
+      const planGateIdx = stages.findIndex((s) => s.kind === 'approval' && s.gate === 'plan');
+      // Coverage completeness is enforced once the plan is confirmed (draft /
+      // write / render / verify …); stages before the plan gate (extract,
+      // corpus, plan) are still filling the ledger. Unknown/custom stages are
+      // treated as post-plan (fail-closed), and workflows without a plan gate
+      // always enforce it.
+      const postPlan = planGateIdx === -1 || stageIdx === -1 || stageIdx > planGateIdx;
+      if (postPlan) out.push('coverage-complete');
+    }
+  }
+  return out;
 }

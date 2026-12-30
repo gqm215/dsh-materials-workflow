@@ -8,6 +8,8 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { hashFile, pathExists, readJsonIfExists } from '../../fsx.js';
 import { normalizeHeading, normalizeText } from '../../run/util.js';
+import { computeKeyClaimIds } from '../../run/key-claims.js';
+import { effectiveAdapter as effectiveAdapterFromReq, adapterWriter as writerFor } from './adapter.js';
 
 export { normalizeText, normalizeHeading };
 
@@ -72,21 +74,11 @@ export function candidateRel(requirement) {
 }
 
 export function effectiveAdapter(ctx) {
-  const fmt = ctx.requirement?.deliverable?.format;
-  if (fmt === 'md') return 'builtin-md';
-  if (fmt === 'html') return 'builtin-html';
-  if (fmt === 'docx') return 'office-docx';
-  if (fmt === 'pptx') return 'office-pptx';
-  if (fmt === 'pdf') {
-    const wf = ctx.workflow ?? {};
-    if (wf.render?.pdf === 'latex' || wf.id === 'faithful-reconstruct') return 'latex-pdf';
-    return 'office-pdf';
-  }
-  return 'builtin-md';
+  return effectiveAdapterFromReq({ requirement: ctx.requirement, workflow: ctx.workflow ?? null, preset: ctx.preset ?? null });
 }
 
 export function adapterWriter(adapter) {
-  return ['builtin-md', 'builtin-html'].includes(adapter) ? 'engine' : 'agent';
+  return writerFor(adapter);
 }
 
 export async function candidateInfo(ctx) {
@@ -169,10 +161,12 @@ export async function claimsInfo(ctx) {
   return { rel, abs, ...result };
 }
 
-/** Key claims = claims with `key:true` (acceptance-referenced upgrade is PR-04). */
+/**
+ * Key claims (§6.3.1) = `key:true` ∪ claims referenced by acceptance rows of
+ * the traceability matrix. Shared with ledger/verify/evidence (BL-9).
+ */
 export async function keyClaimIds(ctx) {
-  const info = await claimsInfo(ctx);
-  return info.rows.filter((c) => c && c.key === true && typeof c.id === 'string').map((c) => c.id);
+  return computeKeyClaimIds({ runDir: ctx.runDir });
 }
 
 export async function gapsInfo(ctx) {

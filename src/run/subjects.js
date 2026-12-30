@@ -6,7 +6,8 @@
 import path from 'node:path';
 import { hashFile, readJsonIfExists } from '../fsx.js';
 import { hashCanonical, isPlainObject } from './util.js';
-import { readBoard } from './board-lite.js';
+import { readBoard, listVerifyTasks } from './board-lite.js';
+import { evaluateClean } from './clean-eval.js';
 
 async function shaOrNull(file) {
   try {
@@ -77,20 +78,37 @@ export async function planSubjects({ runDir, requirement, workflow, preset, stat
   };
 }
 
-/** Final gate subjects (§5.9.1): candidate + sidecar + traceability + final-map + report + gaps. */
-export async function finalSubjects({ runDir, requirement, state }) {
+/**
+ * Final gate subjects (§5.9.1 + BL-4): candidate + sidecar + traceability +
+ * final-map + report + gaps + the FRESH clean result (recomputed on current
+ * candidate/sidecar bytes) + the verification binding digest (board VT
+ * result reportSha256/verdict). The approval binds "the bytes that passed
+ * clean and verification", not just the candidate hash.
+ */
+export async function finalSubjects({ runDir, requirement, state, workflow = null, preset = null }) {
   const dir = path.resolve(runDir);
   const file = requirement.deliverable.file;
   const gaps = summarizeGaps(await gapsInfoFor(dir));
   const gapsDigest = await shaOrNull(path.join(dir, 'ledger', 'gaps.json')) ?? hashCanonical({ gaps: [] });
+  const clean = await evaluateClean({ runDir: dir, requirement, workflow, preset });
+  const board = await readBoard(dir, { runId: state?.runId });
+  const vts = listVerifyTasks(board)
+    .filter((t) => t.status === 'done')
+    .map((t) => ({ id: t.id, reportSha256: t.result?.reportSha256 ?? null, verdict: t.result?.verdict ?? null }))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const vtDigest = hashCanonical({ tasks: vts, verificationReportSha256: await shaOrNull(path.join(dir, '40_verify', 'report.json')) });
   const subjects = {
-    candidateSha256: await shaOrNull(path.join(dir, '50_final', 'candidate', file)),
+    candidateSha256: clean.candidateSha256 ?? await shaOrNull(path.join(dir, '50_final', 'candidate', file)),
     deliverableFile: file,
-    sidecarSha256: await shaOrNull(path.join(dir, '50_final', 'deliverable.txt')),
+    sidecarSha256: clean.sidecarSha256 ?? await shaOrNull(path.join(dir, '50_final', 'deliverable.txt')),
     traceabilityFinalSha256: await shaOrNull(path.join(dir, '50_final', 'traceability.json')),
     finalMapSha256: await shaOrNull(path.join(dir, '50_final', 'final-map.json')),
     verificationReportSha256: await shaOrNull(path.join(dir, '40_verify', 'report.json')),
     gapsDigest,
+    cleanDigest: clean.cleanDigest,
+    cleanOk: clean.ok,
+    vtDigest,
+    vtCount: vts.length,
   };
   if (gaps.acceptedGapIds.length > 0) subjects.acceptedGapIdsHash = hashCanonical(gaps.acceptedGapIds);
   return subjects;
@@ -116,7 +134,7 @@ export async function subjectsForGate({ gate, stageDef, runDir, requirement, wor
   let subjects;
   if (gate === 'requirement') subjects = await requirementSubjects({ layout: { requirementFile: layout?.requirementFile ?? requirementFileOf(runDir, requirement) } });
   else if (gate === 'plan') subjects = await planSubjects({ runDir, requirement, workflow, preset, state });
-  else if (gate === 'final') subjects = await finalSubjects({ runDir, requirement, state });
+  else if (gate === 'final') subjects = await finalSubjects({ runDir, requirement, state, workflow, preset });
   else if (gate === 'change') {
     const list = Array.isArray(affects) && affects.length > 0 ? affects : ['requirement', 'plan'];
     subjects = {};
@@ -124,7 +142,7 @@ export async function subjectsForGate({ gate, stageDef, runDir, requirement, wor
       subjects.requirement = await shaOrNull(path.join(path.resolve(runDir), '.workflow', 'requirement.json')) ?? await shaOrNull(requirementFileOf(runDir, requirement));
     }
     if (list.includes('plan')) Object.assign(subjects, await planSubjects({ runDir, requirement, workflow, preset, state }));
-    if (list.includes('final')) Object.assign(subjects, await finalSubjects({ runDir, requirement, state }));
+    if (list.includes('final')) Object.assign(subjects, await finalSubjects({ runDir, requirement, state, workflow, preset }));
     if (Object.keys(subjects).length === 0) subjects = await requirementSubjects({ layout: { requirementFile: requirementFileOf(runDir, requirement) } });
   } else {
     subjects = await customSubjects({ runDir, stageDef, requirement });

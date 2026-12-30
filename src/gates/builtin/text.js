@@ -2,13 +2,23 @@
  * Text / file built-in checks: min-chars, required-sections, file-min-bytes,
  * json-gate, forbidden-patterns, internal-markers-valid, clean-deliverable,
  * citation-policy, html-single-file (spec §6.4.1, §9.7).
+ *
+ * BL-9: clean-deliverable / citation-policy / html-single-file delegate to the
+ * committed strong validators in src/render/clean.js + src/render/html.js
+ * (via src/run/clean-eval.js), which scan real docx/pptx XML, raw HTML
+ * resources and both candidate + sidecar bytes. internal-markers-valid
+ * verifies source anchors against the extraction blocks (no silent skip when
+ * blocks are missing) and uses the key-claim set key:true ∪ acceptance refs.
  */
 
 import { stat } from 'node:fs/promises';
+import path from 'node:path';
 import { MaterialsError } from '../../errors.js';
 import { getPath, normalizeHeading, normalizeText } from '../../run/util.js';
+import { evaluateClean } from '../../run/clean-eval.js';
+import { computeKeyClaimIds } from '../../run/key-claims.js';
+import { htmlSingleFileCheck } from '../../render/html.js';
 import {
-  candidateInfo,
   candidateRel,
   claimsInfo,
   effectiveAdapter,
@@ -16,13 +26,12 @@ import {
   failure,
   finalMapInfo,
   headingsFromText,
-  keyClaimIds,
   ok,
   paramFile,
   readJsonSafe,
+  readJsonlSafe,
   readText,
   runRel,
-  sidecarInfo,
 } from './helpers.js';
 
 function configError(message, details) {
@@ -176,9 +185,14 @@ export async function jsonGate(ctx, params = {}) {
 export async function forbiddenPatterns(ctx, params = {}) {
   const rel = paramFile(ctx, params);
   if (!rel) throw configError('forbidden-patterns 缺少 file');
-  const patterns = Array.isArray(params.patterns) ? params.patterns : (ctx.requirement?.rules?.forbiddenPatterns ?? []);
-  if (!Array.isArray(patterns) || patterns.length === 0) {
+  const rawPatterns = Array.isArray(params.patterns) ? params.patterns : (ctx.requirement?.rules?.forbiddenPatterns ?? []);
+  const invalidEntries = (rawPatterns ?? []).filter((p) => typeof p !== 'string' || p.length === 0);
+  const patterns = (rawPatterns ?? []).filter((p) => typeof p === 'string' && p.length > 0);
+  if (patterns.length === 0) {
     return fail({ examined: 0, hits: 0, patterns: 0, file: rel }, [failure('PATTERNS_EMPTY', 'forbidden-patterns 的 patterns 为空（禁止空泛通过）')]);
+  }
+  if (invalidEntries.length > 0) {
+    return fail({ examined: patterns.length, hits: 0, patterns: patterns.length, file: rel, invalidPatterns: invalidEntries.length }, [failure('PATTERN_INVALID', `forbidden-patterns 的 patterns 含 ${invalidEntries.length} 个非字符串/空模式条目（配置错误）`)]);
   }
   const abs = runRel(ctx, rel);
   if (!abs) throw configError(`forbidden-patterns 的 file 路径非法：${rel}`);
@@ -187,7 +201,6 @@ export async function forbiddenPatterns(ctx, params = {}) {
   const lower = text.toLowerCase();
   const hits = [];
   for (const pattern of patterns) {
-    if (typeof pattern !== 'string' || pattern.length === 0) continue;
     const idx = lower.indexOf(pattern.toLowerCase());
     if (idx !== -1) hits.push({ pattern, where: `${rel}@${idx}`, sample: text.slice(Math.max(0, idx - 20), idx + pattern.length + 20) });
   }
@@ -198,8 +211,28 @@ export async function forbiddenPatterns(ctx, params = {}) {
   return ok(scope);
 }
 
+/* -------------------------------------------------------------------------- */
+/* internal-markers-valid                                                     */
+/* -------------------------------------------------------------------------- */
+
+async function anchorSetForSource(ctx, sourceId) {
+  const file = path.join(path.resolve(ctx.runDir), 'extraction', sourceId, 'blocks.jsonl');
+  const info = await readJsonlSafe(file);
+  if (!info.exists || info.error) return null;
+  const set = new Set();
+  for (const row of info.rows) {
+    if (!row || typeof row !== 'object') continue;
+    const a = row.anchor ?? row.id ?? row.anchorId;
+    if (typeof a === 'string') set.add(a);
+  }
+  return set;
+}
+
 export async function internalMarkersValid(ctx, params = {}) {
-  const rel = paramFile(ctx, params) ?? '30_draft/draft.md';
+  // BL-10: draft path comes from the workflow stage artifacts (faithful uses
+  // 30_draft/textbook.md), not a hard-coded 30_draft/draft.md.
+  const { resolveDraftRel } = await import('../../run/clean-eval.js');
+  const rel = paramFile(ctx, params) ?? resolveDraftRel({ workflow: ctx.workflow, requirement: ctx.requirement });
   const abs = runRel(ctx, rel);
   if (!abs) throw configError(`internal-markers-valid 的 file 路径非法：${rel}`);
   const text = await readText(abs);
@@ -209,31 +242,18 @@ export async function internalMarkersValid(ctx, params = {}) {
   const legacy = /\[S\d{3,}\s*·[^\]]*\]/g;
   let lm;
   while ((lm = legacy.exec(text))) failures.push(failure('LEGACY_ANCHOR', `发现旧式锚点：${lm[0].slice(0, 40)}`));
-  // Source manifest + claims for reference validation.
-  const manifestAbs = runRel(ctx, paramFile(ctx, { file: '00_intake/manifest.jsonl' }, '00_intake/manifest.jsonl'));
-  let sourceIds = null;
-  try {
-    const { readFile } = await import('node:fs/promises');
-    const raw = await readFile(manifestAbs, 'utf8');
-    sourceIds = new Set();
-    for (const line of raw.split('\n')) {
-      if (!line.trim()) continue;
-      try {
-        const e = JSON.parse(line);
-        if (e && typeof e.id === 'string') sourceIds.add(e.id);
-      } catch {
-        /* integrity gate reports malformed manifests */
-      }
-    }
-  } catch {
-    sourceIds = null;
-  }
-  let claimIds = null;
+  // Source ids from the frozen manifest.
+  const manifestAbs = path.join(path.resolve(ctx.runDir), '00_intake', 'manifest.jsonl');
+  const manifestInfo = await readJsonlSafe(manifestAbs);
+  const sourceIds = new Set(manifestInfo.rows.map((e) => e?.id).filter((x) => typeof x === 'string'));
+  // Claim ids from claims.jsonl; if the file is missing any claim marker is unknown.
   const claims = await claimsInfo(ctx);
-  if (claims.exists) claimIds = new Set(claims.rows.filter((c) => c && typeof c.id === 'string').map((c) => c.id));
+  const claimIds = new Set(claims.rows.filter((c) => c && typeof c.id === 'string').map((c) => c.id));
+  const keyIds = await computeKeyClaimIds({ runDir: ctx.runDir });
   let markers = 0;
   let srcRefs = 0;
   let claimRefs = 0;
+  const anchorCache = new Map();
   const markerRe = /\[\[mw:([^\]]*)\]\]/g;
   let m;
   while ((m = markerRe.exec(text))) {
@@ -243,233 +263,129 @@ export async function internalMarkersValid(ctx, params = {}) {
     const claim = /^claim\/(C\d{3,})$/.exec(body);
     if (src) {
       srcRefs += 1;
-      if (sourceIds && !sourceIds.has(src[1])) failures.push(failure('UNKNOWN_SOURCE_REF', `来源标记引用了不存在的来源：${body}`));
-      if (!src[2].trim()) failures.push(failure('EMPTY_ANCHOR', `来源标记缺少锚点：${body}`));
+      const [, sourceId, anchor] = src;
+      if (!sourceIds.has(sourceId)) {
+        failures.push(failure('UNKNOWN_SOURCE_REF', `来源标记引用了不在清单中的来源：${body}`));
+        continue;
+      }
+      if (!anchor.trim()) {
+        failures.push(failure('EMPTY_ANCHOR', `来源标记缺少锚点：${body}`));
+        continue;
+      }
+      if (!anchorCache.has(sourceId)) {
+        // eslint-disable-next-line no-await-in-loop -- bounded by distinct sources in a draft
+        anchorCache.set(sourceId, await anchorSetForSource(ctx, sourceId));
+      }
+      const anchors = anchorCache.get(sourceId);
+      if (anchors === null) {
+        // BL-9: missing extraction blocks is a failure, never a silent skip.
+        failures.push(failure('MARKER_ANCHOR_UNVERIFIED', `来源 ${sourceId} 缺少提取块 extraction/${sourceId}/blocks.jsonl，无法验证锚点 ${anchor}`));
+      } else if (!anchors.has(anchor)) {
+        failures.push(failure('MARKER_ANCHOR_UNKNOWN', `来源标记锚点不存在于提取块中：${sourceId}#${anchor}`));
+      }
     } else if (claim) {
       claimRefs += 1;
-      if (claimIds && !claimIds.has(claim[1])) failures.push(failure('UNKNOWN_CLAIM_REF', `主张标记引用了不存在的主张：${claim[1]}`));
+      if (!claimIds.has(claim[1])) failures.push(failure('UNKNOWN_CLAIM_REF', `主张标记引用了不存在的主张：${claim[1]}（claims.jsonl 缺失或未登记）`));
     } else {
       failures.push(failure('UNKNOWN_MARKER', `未知/未闭合的 [[mw:…]] 标记：${m[0].slice(0, 60)}`));
     }
   }
-  // Unclosed markers.
   if (/\[\[mw:[^\]]*$/.test(text.replace(/\n/g, ' '))) failures.push(failure('UNCLOSED_MARKER', '存在未闭合的 [[mw:…]] 标记'));
-  const keys = await keyClaimIds(ctx);
   const claimRefSet = new Set();
   for (const cm of text.matchAll(/\[\[mw:claim\/(C\d{3,})\]\]/g)) claimRefSet.add(cm[1]);
-  const marked = keys.filter((id) => claimRefSet.has(id));
-  if (keys.length > 0 && markers === 0) failures.push(failure('MARKERS_EMPTY', '草稿没有任何 [[mw:…]] 标记，但存在关键结论'));
-  for (const id of keys) {
+  const marked = keyIds.filter((id) => claimRefSet.has(id));
+  if (keyIds.length > 0 && markers === 0) failures.push(failure('MARKERS_EMPTY', '草稿没有任何 [[mw:…]] 标记，但存在关键结论'));
+  for (const id of keyIds) {
     if (!claimRefSet.has(id)) failures.push(failure('KEY_CLAIM_NOT_MARKED', `关键结论 ${id} 在草稿中没有 claim 标记`));
   }
   const scope = {
-    examined: markers + keys.length,
+    examined: markers + keyIds.length,
     markers,
     srcRefs,
     claimRefs,
-    keyClaims: keys.length,
+    keyClaims: keyIds.length,
     keyClaimsMarked: marked.length,
     file: rel,
   };
-  if (failures.length > 0) return fail(scope, failures);
+  if (failures.length > 0) return fail(scope, failures, { sample: failures.slice(0, 10) });
   if (scope.examined === 0) return fail(scope, [failure('VACUOUS_CHECK', '草稿既无标记也无可校验关键结论')]);
   return ok(scope);
 }
 
 /* -------------------------------------------------------------------------- */
-/* clean-deliverable / citation-policy / html-single-file                     */
+/* clean-deliverable / citation-policy / html-single-file (BL-9 delegation)   */
 /* -------------------------------------------------------------------------- */
 
-export const CLEAN_RULES = Object.freeze([
-  { id: 'internal-marker', re: /\[\[mw:[^\]]+\]\]/g },
-  { id: 'legacy-anchor', re: /\[S\d{3,}\s*·[^\]]*\]/g },
-  { id: 'claims-file', re: /claims?\.jsonl/gi },
-  { id: 'materials-tool', re: /material[s_](?:start|submit|approve|status|revise|resume|task|ledger|verify)/gi },
-  { id: 'internal-tag', re: /【(?:提取失败|质量不足|提取存疑|单源|未核实|存疑)】/g },
-  { id: 'internal-tag-paren', re: /[（(](?:提取失败|质量不足|提取存疑|单源|未核实)[)）]/g },
-  { id: 'status-label', re: /(?:来源等级|置信度|覆盖状态|提取状态)\s*[:：]/g },
-  { id: 'claim-label', re: /标签\s*[:：]?\s*(?:原文事实|跨源归纳|模型推断|外部补充)/g },
-  { id: 'claim-ref', re: /claim\s*[#:：]?\s*C\d{3,}/gi },
-  { id: 'pending-tag', re: /\[(?:待核实|未核实|存疑|单源)\]/g },
-]);
-
-function scanHits(text, rules, label) {
-  const hits = [];
-  let total = 0;
-  for (const rule of rules) {
-    rule.re.lastIndex = 0;
-    let m;
-    while ((m = rule.re.exec(text))) {
-      total += 1;
-      if (hits.length < 30) {
-        hits.push({ rule: rule.id, where: `${label}@${m.index}`, sample: text.slice(Math.max(0, m.index - 16), m.index + m[0].length + 16) });
-      }
-      if (m[0].length === 0) rule.re.lastIndex += 1;
-    }
-  }
-  return { hits, total };
-}
-
-async function cleanScan(ctx) {
-  const req = ctx.requirement;
-  const format = req.deliverable.format;
-  const adapter = effectiveAdapter(ctx);
-  const sidecar = await sidecarInfo(ctx);
-  const cand = await candidateInfo(ctx);
-  const texts = [];
-  if (sidecar.exists && sidecar.text.trim().length > 0) texts.push({ label: '50_final/deliverable.txt', text: sidecar.text });
-  else if (cand.exists && cand.text) texts.push({ label: cand.rel, text: cand.text });
-  // faithful-reconstruct additionally scans the .tex source when present.
-  if (adapter === 'latex-pdf') {
-    const tex = await readText(runRel(ctx, '50_final/build/textbook.tex'));
-    if (tex) texts.push({ label: '50_final/build/textbook.tex', text: tex });
-  }
-  const combined = texts.map((t) => t.text).join('\n');
-  let hits = [];
-  let rules = CLEAN_RULES.length;
-  const extLinks = ctx.preset?.externalLinks ?? ctx.workflow?.externalLinks ?? 'forbid';
-  const policy = req.deliverable.citationPolicy ?? 'references';
-  if (policy === 'none') {
-    const extra = [
-      { id: 'none-inline-citation', re: /\[\d{1,3}\]/g },
-      { id: 'none-reference-heading', re: /^#{1,6}\s*(?:参考文献|参考来源).*$/gm },
-      { id: 'none-source-id', re: /(?:\[S\d{3,}\]|(?<![A-Za-z0-9])S\d{3,}(?![A-Za-z0-9]))/g },
-    ];
-    if (extLinks === 'forbid') extra.push({ id: 'forbid-url', re: /https?:\/\/[^\s)>"']+/gi });
-    for (const t of texts) {
-      const scan = scanHits(t.text, [...CLEAN_RULES, ...extra], t.label);
-      hits = hits.concat(scan.hits);
-    }
-    rules += extra.length;
-  } else {
-    const extra = [];
-    if (extLinks === 'forbid') extra.push({ id: 'forbid-url', re: /https?:\/\/[^\s)>"']+/gi });
-    extra.push({ id: 'bare-source-id', re: /\[S\d{3,}\]/g });
-    for (const t of texts) {
-      const scan = scanHits(t.text, [...CLEAN_RULES, ...extra], t.label);
-      hits = hits.concat(scan.hits);
-    }
-    rules += extra.length;
-  }
-  return {
-    adapter,
-    policy,
-    extLinks,
-    texts,
-    text: combined,
-    chars: normalizeText(combined).length,
-    sidecarSource: sidecar.exists ? 'candidate-text' : (cand.exists ? 'candidate' : 'none'),
-    candidateSha256: cand.sha256,
-    sidecarSha256: sidecar.sha256,
-    hits,
-    rules,
-  };
-}
-
 export async function cleanDeliverable(ctx, params = {}) {
-  const scan = await cleanScan(ctx);
-  const scanned = scan.texts.length === 0 ? 'none'
-    : scan.adapter === 'builtin-md' ? 'md'
-      : scan.adapter === 'builtin-html' ? 'html'
-        : scan.adapter === 'latex-pdf' ? 'tex'
-          : scan.adapter === 'office-docx' ? 'docx-xml'
-            : scan.adapter === 'office-pptx' ? 'pptx-xml'
-              : 'pdf-sidecar';
+  const res = await evaluateClean({ runDir: ctx.runDir, requirement: ctx.requirement, workflow: ctx.workflow, preset: ctx.preset });
   const scope = {
-    examined: scan.chars,
-    scanned,
-    chars: scan.chars,
-    sidecarSource: scan.sidecarSource,
-    hits: scan.hits,
-    policy: scan.policy,
-    externalLinks: scan.extLinks,
-    adapter: scan.adapter,
-    rules: scan.rules,
+    examined: res.scope?.chars ?? res.scope?.hits?.length ?? 0,
+    scanned: res.scope?.scanned ?? ctx.requirement.deliverable.format,
+    chars: res.scope?.chars ?? 0,
+    hits: res.hits ?? [],
+    policy: res.policy,
+    externalLinks: res.externalLinks,
+    adapter: res.adapter,
+    candidateSha256: res.candidateSha256,
+    sidecarSha256: res.sidecarSha256,
+    cleanDigest: res.cleanDigest,
+    html: res.scope?.html ?? null,
   };
-  if (scan.texts.length === 0 || scan.chars === 0) {
-    return fail(scope, [failure('CLEAN_NO_TEXT', '无法取得候选/侧车文本，clean 检查失败（空文本不得通过）')]);
+  if (res.candidateSha256 === null) {
+    return fail({ ...scope, examined: 0 }, res.failures?.length ? res.failures.map((f) => failure(f.code ?? 'CLEAN_SCAN_EMPTY', f.detail ?? f.code ?? 'clean scan failed')) : [failure('CLEAN_SCAN_EMPTY', '候选不存在，clean 检查失败')]);
   }
-  const failures = scan.hits.map((h) => failure('CLEAN_HIT', `clean 命中 ${h.rule}（${h.where}）`, { rule: h.rule }));
-  if (failures.length > 0) {
-    return fail(scope, failures, { sample: scan.hits.slice(0, 10), evidence: { candidateSha256: scan.candidateSha256, sidecarSha256: scan.sidecarSha256 } });
+  if (!res.ok) {
+    const failures = (res.failures ?? []).map((f) => failure(f.code ?? 'CLEAN_VIOLATION', f.detail ?? `${f.rule ?? f.code ?? 'clean violation'}`, { rule: f.rule ?? null }));
+    return fail(scope, failures.length ? failures : [failure('CLEAN_VIOLATION', 'clean 扫描未通过')], { sample: (res.hits ?? []).slice(0, 10), evidence: { candidateSha256: res.candidateSha256, sidecarSha256: res.sidecarSha256, cleanDigest: res.cleanDigest } });
   }
-  return ok(scope, { candidateSha256: scan.candidateSha256, sidecarSha256: scan.sidecarSha256 });
+  return ok(scope, { candidateSha256: res.candidateSha256, sidecarSha256: res.sidecarSha256, cleanDigest: res.cleanDigest });
 }
 
 export async function citationPolicy(ctx, params = {}) {
-  const scan = await cleanScan(ctx);
-  const map = await finalMapInfo(ctx);
-  const policy = scan.policy;
-  const text = scan.text;
-  const cited = [...text.matchAll(/\[(\d{1,3})\]/g)].map((m) => Number(m[1]));
-  const citedSet = new Set(cited);
-  const refEntries = new Set();
-  for (const m of text.matchAll(/^\s*\[(\d{1,3})\]\s+\S+/gm)) refEntries.add(Number(m[1]));
-  const citations = Array.isArray(map.doc?.citations) ? map.doc.citations : [];
-  const mapNs = new Set(citations.map((c) => Number(c?.n)).filter((n) => Number.isInteger(n)));
-  const failures = [];
-  let scope;
-  if (policy === 'none') {
-    const bad = [];
-    if (cited.length > 0) bad.push(`残留 [n] 引用 ${cited.length} 处`);
-    if (/^#{1,6}\s*(?:参考文献|参考来源)/m.test(text)) bad.push('残留参考文献节');
-    if (/\[S\d{3,}\]/.test(text)) bad.push('残留 [S###] 来源锚点');
-    if (map.exists && citations.length > 0) bad.push('citationPolicy=none 但 final-map.citations 非空');
-    for (const b of bad) failures.push(failure('CITATION_POLICY_VIOLATION', b));
-    scope = { examined: scan.chars, policy, citations: citations.length, references: refEntries.size, dangling: bad.length };
-  } else {
-    if (map.exists) {
-      for (const n of citedSet) if (!mapNs.has(n)) failures.push(failure('CITATION_DANGLING', `正文 [${n}] 没有对应的 final-map.citations 映射`));
-      for (const n of mapNs) if (!citedSet.has(n)) failures.push(failure('CITATION_UNREFERENCED', `final-map.citations 的 [${n}] 在正文中未被引用`));
-      for (const n of mapNs) if (!refEntries.has(n)) failures.push(failure('REFERENCE_ENTRY_MISSING', `引用 [${n}] 缺少参考文献条目（[n] 行）`));
-    } else if (citedSet.size > 0) {
-      failures.push(failure('FINAL_MAP_MISSING', '正文含 [n] 引用但缺少 50_final/final-map.json 映射'));
-    }
-    scope = { examined: scan.chars, policy, citations: citations.length, references: refEntries.size, dangling: failures.length };
+  const res = await evaluateClean({ runDir: ctx.runDir, requirement: ctx.requirement, workflow: ctx.workflow, preset: ctx.preset });
+  const scope = {
+    examined: res.scope?.chars ?? 0,
+    policy: res.policy,
+    citations: res.citation?.scope?.citations ?? 0,
+    references: res.citation?.scope?.references ?? 0,
+    dangling: (res.citation?.failures ?? []).length,
+  };
+  if (!res.citation) {
+    return fail({ ...scope, examined: 0 }, [failure('CLEAN_SCAN_EMPTY', '侧车文本缺失/为空，citation-policy 检查失败')]);
   }
-  if (scope.examined === 0 || scan.texts.length === 0) {
-    return fail(scope, [failure('CLEAN_NO_TEXT', '无法取得候选/侧车文本，citation-policy 检查失败')]);
+  if (!res.citation.ok) {
+    // Preserve the strong validator's rule identity (CITATION_UNMAPPED,
+    // CITATION_INLINE, REFERENCE_EXTRA, …) as the check failure code so
+    // callers can tell *which* citation rule failed.
+    const failures = (res.citation.failures ?? []).map((f) => failure(f.code ?? 'CLEAN_VIOLATION', f.detail ?? `${f.rule ?? 'citation violation'}`, { rule: f.rule ?? null }));
+    return fail(scope, failures.length ? failures : [failure('CLEAN_VIOLATION', '引用策略未通过')], { sample: (res.citation.hits ?? []).slice(0, 10) });
   }
-  if (failures.length > 0) return fail(scope, failures);
-  return ok(scope, { finalMapSha256: map.sha256 });
+  return ok(scope, { policy: res.policy, citations: scope.citations });
 }
 
 export async function htmlSingleFile(ctx, params = {}) {
+  // BL-8: engine version always targets the current candidate HTML; a declared
+  // version may point at another file for diagnostics.
   const rel = paramFile(ctx, params) ?? candidateRel(ctx.requirement);
   const abs = runRel(ctx, rel);
   if (!abs) throw configError(`html-single-file 的 file 路径非法：${rel}`);
   const html = await readText(abs);
   if (html === null) return fail({ examined: 0, scanned: 'html', chars: 0 }, [failure('FILE_MISSING', `候选 HTML 不存在：${rel}`)]);
-  const chars = normalizeText(html).length;
-  const rules = [
-    { id: 'external-stylesheet', re: /<link\b[^>]*\brel\s*=\s*["']?stylesheet/gi },
-    { id: 'script-src', re: /<script\b[^>]*\bsrc\s*=/gi },
-    { id: 'inline-script', re: /<script\b/gi },
-    { id: 'external-img', re: /<img\b[^>]*\bsrc\s*=\s*["'](?!data:)/gi },
-    { id: 'css-import', re: /@import\b/gi },
-    { id: 'css-url-http', re: /url\(\s*["']?https?:/gi },
-    { id: 'iframe', re: /<iframe\b/gi },
-    { id: 'object', re: /<object\b/gi },
-    { id: 'embed', re: /<embed\b/gi },
-    { id: 'media', re: /<(?:video|audio|source)\b/gi },
-  ];
-  const { hits, total } = scanHits(html, rules, rel);
-  const externalLinks = [...html.matchAll(/<a\b[^>]*\bhref\s*=\s*["'](https?:\/\/[^"']+)["']/gi)].map((m) => m[1]);
-  const images = [...html.matchAll(/<img\b/gi)].length;
-  const scripts = [...html.matchAll(/<script\b/gi)].length;
+  const res = htmlSingleFileCheck(html);
   const scope = {
-    examined: chars,
+    examined: normalizeText(html).length,
     scanned: 'html',
-    chars,
-    externalRefs: hits.filter((h) => h.rule !== 'inline-script').length,
-    scripts,
-    images,
-    externalLinks: externalLinks.length,
-    hits,
+    chars: normalizeText(html).length,
+    externalRefs: res.scope.externalRefs,
+    scripts: res.scope.scripts,
+    images: res.scope.images,
+    externalLinks: res.scope.externalLinks,
+    file: rel,
   };
-  if (chars === 0) return fail(scope, [failure('HTML_EMPTY', '候选 HTML 为空')]);
-  if (total > 0) {
-    return fail(scope, hits.map((h) => failure('HTML_NOT_SINGLE_FILE', `html-single-file 命中 ${h.rule}（${h.where}）`)), { sample: hits.slice(0, 10) });
+  if (scope.chars === 0) return fail({ ...scope, examined: 0 }, [failure('HTML_EMPTY', '候选 HTML 为空')]);
+  if (!res.ok) {
+    const failures = (res.failures ?? []).map((f) => failure(f.code ?? 'HTML_SINGLE_FILE_VIOLATION', f.detail ?? 'html-single-file violation', { rule: f.rule ?? null }));
+    return fail(scope, failures, { sample: (res.violations ?? []).slice(0, 10), evidence: { externalRefs: res.violations ?? [] } });
   }
-  return ok(scope, { externalLinks: externalLinks.slice(0, 10) });
+  return ok(scope);
 }

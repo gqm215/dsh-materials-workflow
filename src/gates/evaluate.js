@@ -60,18 +60,22 @@ export function buildCheckPlan({ stage, stageDef, workflow, requirement }) {
   const items = [];
   items.push({ type: 'manifest-integrity', params: {}, implicit: true, engine: true });
   for (const check of declared) {
-    if (!isPlainObject(check) || typeof check.type !== 'string') continue;
+    if (!isPlainObject(check) || typeof check.type !== 'string' || check.type.length === 0) {
+      // fail-closed: malformed declared check entries are never silently skipped
+      items.push({ type: 'invalid-check-entry', params: {}, implicit: false, engine: false, invalid: true });
+      continue;
+    }
     items.push({ type: check.type, params: check, implicit: false, engine: false });
   }
   items.push({ type: 'required-artifacts', params: {}, implicit: true, engine: true });
-  const declaredTypes = new Set(declared.map((c) => c?.type));
-  const enforced = engineEnforcedTypesForStage(stage?.kind);
-  const format = requirement?.deliverable?.format;
-  const hasImageUnits = Array.isArray(workflow?.units) && workflow.units.some((u) => u?.type === 'image');
+  // BL-8: engine-enforced checks are ALWAYS appended with normalized targets
+  // (params: {} → candidate / canonical files / full context). A declared check
+  // of the same type is evaluated too, but can never replace or weaken these.
+  const enforced = engineEnforcedTypesForStage(stage?.kind, { workflow, requirement, stageId: stage?.id ?? null });
+  const seenEnforced = new Set();
   for (const type of enforced) {
-    if (declaredTypes.has(type)) continue;
-    if (type === 'html-single-file' && format !== 'html') continue;
-    if (type === 'image-placement' && !hasImageUnits) continue;
+    if (seenEnforced.has(type)) continue;
+    seenEnforced.add(type);
     items.push({ type, params: {}, implicit: false, engine: true });
   }
   return items;
@@ -148,7 +152,15 @@ export async function evaluateChecks({
     const fn = getCheck(item.type);
     let raw;
     let thrown = null;
-    if (typeof fn !== 'function') {
+    if (item.invalid) {
+      raw = {
+        ok: false,
+        code: 'CHECK_CONFIG_ERROR',
+        detail: 'stage.checks 中存在非对象或缺少 type 的非法声明条目（配置错误=fail-closed）',
+        scope: { examined: 0, emptyReason: 'invalid declared check entry' },
+        failures: [{ code: 'CHECK_CONFIG_ERROR', message: 'stage.checks 中存在非对象或缺少 type 的非法声明条目' }],
+      };
+    } else if (typeof fn !== 'function') {
       raw = {
         ok: false,
         code: 'CHECK_NOT_IMPLEMENTED',
@@ -195,6 +207,11 @@ export async function evaluateChecks({
       sample = raw.sample;
       if (raw.allowEmpty === true) allowEmpty = true;
       if (raw.code) failures = failures.length > 0 ? failures : [{ code: raw.code, message: raw.detail ?? raw.code }];
+      // A check returning failures while claiming ok:true is inconsistent → fail.
+      if (ok && failures.length > 0) {
+        ok = false;
+        if (!detail) detail = failures.map((f) => f.message).join('; ');
+      }
     }
     // Vacuous-check rule (§6.4.1): examined===0 fails unless allowEmpty:true AND emptyReason.
     if (ok && scope.examined === 0) {

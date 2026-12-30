@@ -404,6 +404,60 @@ function validateReconfirm(value, errors) {
   if (!isIso(value.createdAt)) errors.push({ path: 'reconfirm.createdAt', message: 'reconfirm.createdAt 必须是 ISO UTC' });
 }
 
+/**
+ * NB-R11: cross-reference consistency between confirmations, approval records
+ * and the completed outcome. A confirmation can only be `confirmed` when an
+ * approve record with the same id + subjectHash exists and actually confirmed
+ * that key; `humanApproval:'approved'` requires a human/userQuestions final
+ * approval; `none`/`waived` never hide a human final approval; a completed run
+ * never carries an invalidated final confirmation.
+ */
+function validateCrossReferences(state, errors) {
+  const records = Array.isArray(state.approvalRecords) ? state.approvalRecords : [];
+  const byId = new Map(records.filter((r) => r && typeof r.id === 'string').map((r) => [r.id, r]));
+  const confirmations = isObj(state.confirmations) ? state.confirmations : {};
+  const KEY_LABELS = { requirement: 'requirement', plan: 'plan', final: 'final' };
+  for (const key of ['requirement', 'plan', 'final']) {
+    const c = confirmations[key];
+    if (!isObj(c)) continue;
+    if (c.status === 'confirmed') {
+      const rec = typeof c.approvalId === 'string' ? byId.get(c.approvalId) : null;
+      if (!rec) {
+        errors.push({ path: `confirmations.${key}.approvalId`, message: `${key} 已确认但找不到对应批准记录（approvalId=${String(c.approvalId)}）` });
+        continue;
+      }
+      if (rec.decision !== 'approve') errors.push({ path: `confirmations.${key}.approvalId`, message: `${key} 确认引用的批准记录 ${rec.id} 不是 approve（decision=${String(rec.decision)}）` });
+      const recConfirms = Array.isArray(rec.confirms) ? rec.confirms : [];
+      const covers = key === 'final'
+        ? (rec.gate === 'final' || recConfirms.includes('final'))
+        : recConfirms.includes(key) || rec.gate === key;
+      if (!covers) errors.push({ path: `confirmations.${key}.approvalId`, message: `${key} 确认引用的批准记录 ${rec.id} 并未确认 ${KEY_LABELS[key]}（gate=${String(rec.gate)}, confirms=${JSON.stringify(recConfirms)}）` });
+      if (typeof c.subjectHash === 'string' && c.subjectHash !== rec.subjectHash) {
+        errors.push({ path: `confirmations.${key}.subjectHash`, message: `${key} 确认的 subjectHash 与批准记录 ${rec.id} 不一致` });
+      }
+    }
+    if (c.status === 'waived' && typeof c.approvalId === 'string' && !byId.has(c.approvalId)) {
+      errors.push({ path: `confirmations.${key}.approvalId`, message: `${key} 为 waived 但引用的批准记录不存在：${c.approvalId}` });
+    }
+  }
+  if (state.status === 'completed') {
+    const outcome = isObj(state.outcome) ? state.outcome : {};
+    const finalRecs = records.filter((r) => r && r.decision === 'approve' && (r.gate === 'final' || (Array.isArray(r.confirms) && r.confirms.includes('final'))));
+    const humanFinal = finalRecs.filter((r) => r.decidedBy === 'human' && r.actor?.via === 'userQuestions');
+    const policyFinal = finalRecs.filter((r) => r.decidedBy === 'policy');
+    if (outcome.humanApproval === 'approved') {
+      if (humanFinal.length === 0) errors.push({ path: 'outcome.humanApproval', message: "humanApproval:'approved' 必须有 decidedBy:human 且 actor.via:userQuestions 的最终批准记录" });
+      if (confirmations.final?.status !== 'confirmed') errors.push({ path: 'confirmations.final', message: "humanApproval:'approved' 要求 confirmations.final.status='confirmed'" });
+    } else if (outcome.humanApproval === 'waived') {
+      if (!(confirmations.final?.status === 'waived' || policyFinal.length > 0)) errors.push({ path: 'outcome.humanApproval', message: "humanApproval:'waived' 要求 confirmations.final.status='waived' 或存在 policy 最终批准记录" });
+      if (humanFinal.length > 0) errors.push({ path: 'outcome.humanApproval', message: "humanApproval:'waived' 与存在人工(userQuestions)最终批准记录矛盾" });
+    } else if (outcome.humanApproval === 'none') {
+      if (humanFinal.length > 0) errors.push({ path: 'outcome.humanApproval', message: "humanApproval:'none' 不得存在人工(userQuestions)最终批准记录（人工批准必须计为 approved）" });
+    }
+    if (confirmations.final?.status === 'invalidated') errors.push({ path: 'confirmations.final', message: 'completed 状态不得带 invalidated 的 final 确认（旧批准不得复用）' });
+  }
+}
+
 function validateOutcome(value, state, errors) {
   if (value === null) return;
   if (!isObj(value)) return errors.push({ path: 'outcome', message: 'outcome 必须是对象或 null' });
@@ -540,6 +594,7 @@ export function validateState(state, { mode = 'read' } = {}) {
   validateConfirmations(state.confirmations, errors);
   validateReconfirm(state.reconfirm ?? null, errors);
   validateOutcome(state.outcome ?? null, state, errors);
+  validateCrossReferences(state, errors);
   validateMisc(state, errors, { mode });
   if (mode === 'write') {
     for (const key of Object.keys(state)) {

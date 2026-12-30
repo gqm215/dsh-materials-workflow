@@ -66,8 +66,21 @@ export function advanceState(state, { now, workflow = null }) {
   nxt.status = 'current';
   nxt.completedAt = null;
   nxt.startedAt = nxt.startedAt ?? now;
+  const nxtDef = workflow ? (workflow.stages ?? []).find((s) => s.id === nxt.id) ?? null : null;
+  // NB-R1: re-entering a final-approval gate after a rollback/reopen requires a
+  // fresh human approval. An 'invalidated' final confirmation from the previous
+  // pass becomes 'pending' again so the gate is re-asked (old approval records
+  // stay immutable and are never reused).
+  if (
+    nxtDef
+    && nxtDef.kind === 'approval'
+    && (nxtDef.gate === 'final' || (Array.isArray(nxtDef.confirms) && nxtDef.confirms.includes('final')))
+    && next.confirmations?.final?.status === 'invalidated'
+  ) {
+    next.confirmations.final = { status: 'pending' };
+  }
   next.updatedAt = now;
-  return { state: next, entered: nxt.kind, nextStageId: nxt.id, nextStageDef: workflow ? (workflow.stages ?? []).find((s) => s.id === nxt.id) ?? null : null };
+  return { state: next, entered: nxt.kind, nextStageId: nxt.id, nextStageDef: nxtDef };
 }
 
 /**
@@ -95,22 +108,54 @@ export function reopenState(state, targetIdx, { now, workflow = null } = {}) {
   next.currentStageIndex = targetIdx;
   stages[targetIdx].status = 'current';
   stages[targetIdx].startedAt = now;
-  const stageId = (id) => stageIndexById(stages, id);
-  const planIdx = workflow ? stageIndexById(workflow.stages ?? [], (workflow.stages ?? []).find((s) => s.kind === 'approval' && s.gate === 'plan')?.id ?? '') : -1;
-  const reqIdx = workflow ? stageIndexById(workflow.stages ?? [], (workflow.stages ?? []).find((s) => s.kind === 'approval' && s.gate === 'requirement')?.id ?? '') : -1;
-  const verifyIdx = workflow ? stageIndexById(workflow.stages ?? [], (workflow.stages ?? []).find((s) => s.kind === 'verify')?.id ?? '') : -1;
-  // final confirmation always invalidated by a reopen; plan/requirement only
-  // when the reopened target is at or before their gate.
-  next.confirmations.final = { status: 'invalidated' };
-  if (planIdx === -1 || targetIdx <= planIdx) next.confirmations.plan = { status: 'invalidated' };
-  if (reqIdx === -1 || targetIdx <= reqIdx) next.confirmations.requirement = { status: 'invalidated' };
+  const wfStages = workflow?.stages ?? null;
+  const wfIdxOfStage = (stageId) => (wfStages ? stageIndexById(wfStages, stageId) : -1);
+  const gateIdxOf = (gate) => (wfStages ? wfStages.findIndex((s) => s && s.kind === 'approval' && (s.gate === gate || (Array.isArray(s.confirms) && s.confirms.includes(gate)))) : -1);
+  const verifyIdx = wfStages ? wfStages.findIndex((s) => s && s.kind === 'verify') : -1;
+  // NB-R2: invalidate a confirmation only when the reopened target is at or
+  // before the stage that PRODUCED it. The producer is the stage of the
+  // approval record referenced by `confirmation.approvalId` (which may be a
+  // merged/custom gate confirming requirement+plan), falling back to the
+  // stage whose gate/confirms matches the key. A key with no resolvable
+  // producer is left untouched (never cleared blindly).
+  const producerIdxOf = (key) => {
+    const conf = next.confirmations?.[key] ?? null;
+    const approvalId = typeof conf?.approvalId === 'string' ? conf.approvalId : null;
+    if (approvalId) {
+      const rec = (state.approvalRecords ?? []).find((r) => r && r.id === approvalId);
+      if (rec) {
+        const byStage = rec.stageId ? wfIdxOfStage(rec.stageId) : -1;
+        if (byStage !== -1) return byStage;
+        if (rec.gate) {
+          const byGate = gateIdxOf(rec.gate);
+          if (byGate !== -1) return byGate;
+        }
+      }
+    }
+    return gateIdxOf(key);
+  };
+  const invalidated = {};
+  for (const key of ['requirement', 'plan', 'final']) {
+    const conf = next.confirmations?.[key] ?? null;
+    const srcIdx = producerIdxOf(key);
+    // final confirmation is only meaningful when it was actually given (or a
+    // final gate exists in the workflow).
+    const effective = conf && ['confirmed', 'waived'].includes(conf.status);
+    const applicable = key === 'final' ? (wfStages === null ? effective : (gateIdxOf('final') !== -1 || effective)) : true;
+    if (applicable && srcIdx !== -1 && targetIdx <= srcIdx) {
+      next.confirmations[key] = { status: 'invalidated' };
+      invalidated[key] = true;
+    } else {
+      invalidated[key] = false;
+    }
+  }
   next.reconfirm = null;
   next.updatedAt = now;
   return {
     state: next,
     targetIdx,
     targetStageId: stages[targetIdx].id,
-    invalidated: { final: true, plan: targetIdx <= planIdx || planIdx === -1, requirement: targetIdx <= reqIdx || reqIdx === -1 },
+    invalidated,
     reopenedStages: stages.slice(targetIdx).map((s) => s.id),
     verifyReopen: verifyIdx !== -1 && targetIdx <= verifyIdx,
   };

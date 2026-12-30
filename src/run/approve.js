@@ -20,7 +20,7 @@
 import path from 'node:path';
 import { hashFile, readJsonIfExists } from '../fsx.js';
 import { withRunLock } from '../lock.js';
-import { commit, readState } from '../journal.js';
+import { commit, readState, writeState } from '../journal.js';
 import { MaterialsError, isMaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { RUN_PATHS } from '../constants.js';
@@ -29,13 +29,15 @@ import { loadRunForRead, resolveRunId } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
 import { evidenceHooks } from './evidence-hooks.js';
 import { currentStage, advanceState, resolveOnReject, reopenState, reopenTargetIndex, hasHumanFinalGate } from './stage-plan.js';
-import { assertActiveOwner, assertOwnerIdentity, assertLeaseOwned, throwStale, throwStageMismatch, requireExpectedRevision, nextApprovalId } from './guards.js';
+import { assertActiveOwner, assertOwnerIdentity, assertLeaseOwned, assertStateForCommit, throwStale, throwStageMismatch, requireExpectedRevision, nextApprovalId } from './guards.js';
 import { subjectsForGate } from './subjects.js';
 import { buildApprovalCard, appendApprovalCard, approvalOptions, approvalQuestionText, gateLabel } from './cards.js';
 import { buildStatusView } from './status.js';
 import { applyPolicyApprovals } from './policy.js';
-import { materializeVerifyTasks, reopenVerifyTasks } from './board-lite.js';
+import { materializeVerifyTasks, reopenVerifyTasks, readBoard, listVerifyTasks } from './board-lite.js';
 import { writeVerifyBriefings } from './verify.js';
+import { evaluateClean } from './clean-eval.js';
+import { verifyFreshness } from './verify-freshness.js';
 import { publishCommit, commitApproveOnly, publishStageIndex } from './publish.js';
 import {
   checkIdempotency,
@@ -50,20 +52,24 @@ function argError(message, details) {
   return new MaterialsError('INVALID_ARGUMENT', { message, ...(details ? { details } : {}) });
 }
 
-const APPROVE_WORDS = new Set(['approve', 'approved', '批准', '同意', '通过', '批准并继续', '批准并继续执行', '确认', 'confirm', 'yes']);
-const REJECT_WORDS = new Set(['reject', 'rejected', '驳回', '拒绝', '驳回并修改', '驳回并重做', '不批准', '不同意', 'no', '修改']);
-
 function normalizeOptionToken(value) {
-  return String(value ?? '').trim().toLowerCase().replace(/[\s。.!！]+$/g, '');
+  return String(value ?? '').trim().toLowerCase();
 }
 
-/** Match an exact option id/label (fixed mapping); anything else returns null. */
+/**
+ * BL-5: fixed option mapping ONLY.
+ *   ids:    `approve` | `reject`
+ *   labels: `批准并继续` | `驳回并修改` (the only options shown on the card)
+ * No keyword table: `同意` / `批准` / `通过` / `确认` / `yes` / … do NOT map
+ * to approve. Anything else returns null (callers treat free text as
+ * conservative reject with a note).
+ */
 export function matchOption(value) {
   const token = normalizeOptionToken(value);
   if (!token) return null;
   if (token === 'approve' || token === 'reject') return token;
-  if (APPROVE_WORDS.has(token)) return 'approve';
-  if (REJECT_WORDS.has(token)) return 'reject';
+  if (token === '批准并继续') return 'approve';
+  if (token === '驳回并修改') return 'reject';
   return null;
 }
 
@@ -229,6 +235,81 @@ async function approveReplayLookup({ runDir, requestId, args, state, workflow, p
   return { replayed: { ...existing.result, replayed: true } };
 }
 
+/**
+ * BL-4: before a final approval is asked/recorded, re-validate the CURRENT
+ * candidate bytes: every done VT must still be bound to them (report hash,
+ * session, verdict, subject), and clean-deliverable must pass on a fresh scan.
+ * Stale/tampered VTs are reopened (claim cleared, old report archived, attempts
+ * kept) so the owner can re-dispatch verification; the approval itself is not
+ * recorded and no revision is consumed.
+ */
+async function assertFinalGateFresh({ runDir, state, requirement, workflow, preset, now }) {
+  const problems = [];
+  const board = await readBoard(runDir, { runId: state.runId });
+  const vts = listVerifyTasks(board);
+  if (vts.length > 0) {
+    const fresh = await verifyFreshness({ runDir, state, requirement, board });
+    if (!fresh.ok) {
+      const reopenIds = [...new Set([...fresh.staleTaskIds, ...fresh.tamperedTaskIds])];
+      if (reopenIds.length > 0) {
+        // BL-4/NB-R1: the run must be able to re-verify. If the run is already
+        // at/after the verify stage (e.g. waiting at final approval), roll the
+        // stages from verify onward back so the reopened VT can be claimed again;
+        // the final confirmation (if any) is invalidated and must be re-obtained.
+        const nextState = deepClone(state);
+        const verifyDef = (workflow?.stages ?? []).find((s) => s && s.kind === 'verify');
+        let rolledBack = false;
+        if (verifyDef) {
+          const verifyIdx = nextState.stages.findIndex((s) => s.id === verifyDef.id);
+          if (verifyIdx !== -1 && state.currentStageIndex > verifyIdx) {
+            for (let j = verifyIdx; j < nextState.stages.length; j += 1) {
+              const s = nextState.stages[j];
+              s.status = 'pending';
+              s.artifacts = [];
+              s.lastChecks = [];
+              s.lastSummary = null;
+              s.lastOutcome = null;
+              s.completedAt = null;
+            }
+            nextState.currentStageIndex = verifyIdx;
+            nextState.stages[verifyIdx].status = 'current';
+            nextState.stages[verifyIdx].startedAt = now;
+            if (['confirmed', 'waived'].includes(nextState.confirmations?.final?.status)) nextState.confirmations.final = { status: 'invalidated' };
+            rolledBack = true;
+          }
+        }
+        const reopened = await reopenVerifyTasks({ runDir, runId: state.runId, ids: reopenIds, now });
+        if (reopened.changed || rolledBack) {
+          // Data write (RB-3): only dataRevisions.board moves; state.revision stays.
+          if (reopened.changed) nextState.dataRevisions = { ...state.dataRevisions, board: reopened.board.revision };
+          nextState.updatedAt = now;
+          assertStateForCommit(nextState);
+          await writeState(runDir, nextState);
+        }
+      }
+      const code = fresh.issues.some((i) => i.code === 'VERIFY_REPORT_TAMPERED') ? 'VERIFY_REPORT_TAMPERED'
+        : fresh.issues.some((i) => i.code === 'VERIFY_SESSION_MISMATCH') ? 'VERIFY_SESSION_MISMATCH'
+          : 'VERIFY_SUBJECT_STALE';
+      problems.push({ code, message: `验证结果与当前候选不再绑定：${fresh.issues.map((i) => i.message).join('；')}`, issues: fresh.issues, reopenedTaskIds: reopenIds });
+    }
+  }
+  const clean = await evaluateClean({ runDir, requirement, workflow, preset });
+  if (!clean.ok) {
+    problems.push({
+      code: 'CLEAN_DELIVERABLE_FAILED',
+      message: `当前候选/侧车 clean 复扫未通过：${(clean.failures ?? []).slice(0, 5).map((f) => f.detail ?? f.code ?? 'clean failure').join('；')}`,
+      hits: (clean.hits ?? []).map((h) => h.rule ?? h.ruleId ?? 'hit'),
+    });
+  }
+  if (problems.length > 0) {
+    const first = problems[0];
+    throw new MaterialsError(first.code, {
+      message: `${problems.map((p) => p.message).join('；')}。未记录批准、未推进；已重开的 VT 需重新派发验证`,
+      details: { problems },
+    });
+  }
+}
+
 function humanRejectCheck({ stageId, detail, approvalId, now }) {
   return {
     schemaVersion: 2,
@@ -292,6 +373,11 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
     }
     throwStale(state, expectedRevision);
     const target = await resolveTarget({ args, state, workflow: ctx.workflow, preset: ctx.preset, requirement: ctx.requirement, runDir, layout });
+    if (target.gate === 'final' || (target.confirms ?? []).includes('final')) {
+      // BL-4: do not even ask the human to approve bytes that no longer match
+      // the independent verification / clean result.
+      await assertFinalGateFresh({ runDir, state, requirement: ctx.requirement, workflow: ctx.workflow, preset: ctx.preset, now: nowIso(clock) });
+    }
     const subjectDigest = idempotencySubjectDigest({ gate: target.gate, stageId: target.stageId, subjectHash: target.subjectHash, subjects: target.subjects });
     const approvalId = nextApprovalId(state);
     const cardText = await buildApprovalCard({
@@ -366,8 +452,16 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
         details: { expectedSubjectHash: prepared.target.subjectHash, actualSubjectHash: target.subjectHash, subjects: target.subjects },
       });
     }
+    if (target.gate === 'final' || (target.confirms ?? []).includes('final')) {
+      await assertFinalGateFresh({ runDir, state, requirement: reqNow, workflow, preset, now });
+    }
     const approvalId = nextApprovalId(state);
-    const via = typeof askHuman.via === 'string' && ['userQuestions', 'policy', 'test-double'].includes(askHuman.via) ? askHuman.via : 'userQuestions';
+    // NB-R8: only an explicit host `via:'userQuestions'` counts as human
+    // approval. Missing/unknown via is recorded as test-double (never human)
+    // so it can never produce humanApproval:'approved'.
+    const viaExplicit = typeof askHuman.via === 'string' && ['userQuestions', 'policy', 'test-double'].includes(askHuman.via);
+    const via = viaExplicit ? askHuman.via : 'test-double';
+    const viaNote = viaExplicit ? '' : (parsed.note ? '；' : '') + 'askHuman 未声明 via（按 test-double 记，不计为人工批准）';
     const record = {
       id: approvalId,
       stageId: target.stageId,
@@ -379,7 +473,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
       question: prepared.question.question,
       rawAnswer: parsed.rawAnswer,
       ...(parsed.optionId ? { optionId: parsed.optionId } : {}),
-      note: parsed.note ?? '',
+      note: `${parsed.note ?? ''}${viaNote}`,
       at: now,
       subjectHash: target.subjectHash,
       subjects: target.subjects,
@@ -443,6 +537,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
       }
       const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'approve', stageId: target.stageId, subjectDigest: prepared.subjectDigest, result: resultMeta({ ok: false, decision: 'reject', code: 'HUMAN_REJECTED', reopen: reopenInfo }), at: now }) : null;
       await assertLeaseOwned(lease);
+      assertStateForCommit(next);
       await commit(runDir, {
         kind: 'approve', newState: next, events, clock,
         ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),
@@ -482,15 +577,64 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
       const previous = next.reconfirm;
       next.reconfirm = null;
       next.changeRecords.push({ at: now, kind: 'reconfirm', detail: `重确认通过（${approvalId}）：${previous?.reason ?? '变更'}`, detectedBy: 'engine', reconfirmRequired: false, revision: baseRevision });
-      next.revision = baseRevision;
-      next.updatedAt = now;
-      next.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+      // NB-R1: a reconfirmed change that touches the requirement invalidates the
+      // independent verification bound to the old acceptance/deliverable. VTs
+      // are reopened (claim cleared, old report archived, attempts kept) so the
+      // owner has an engine path to re-verify. If the run had already passed the
+      // verify stage (e.g. it was waiting at final approval), the stages from
+      // verify onward are rolled back and the run re-enters verify.
       const events = [
         { type: 'approval/approved', runId, revision: baseRevision, gate: 'change', approvalId, subjectHash: target.subjectHash },
         { type: 'reconfirm/confirmed', runId, revision: baseRevision, approvalId, affects: target.affects },
       ];
+      let verifyReopened = null;
+      let reopenedBoardRevision = null;
+      const affectsRequirement = Array.isArray(target.affects) && target.affects.includes('requirement');
+      const verifyStageDef = workflow?.stages ? (workflow.stages ?? []).find((s) => s && s.kind === 'verify') : null;
+      if (affectsRequirement && verifyStageDef) {
+        const verifyIdxNow = next.stages.findIndex((s) => s.id === verifyStageDef.id);
+        if (verifyIdxNow !== -1) {
+          const boardNow = await readBoard(runDir, { runId });
+          const vts = listVerifyTasks(boardNow);
+          if (vts.length > 0) {
+            if (state.currentStageIndex > verifyIdxNow) {
+              // Roll the stage records after verify back to pending and re-enter verify.
+              for (let j = verifyIdxNow; j < next.stages.length; j += 1) {
+                const s = next.stages[j];
+                s.status = 'pending';
+                s.artifacts = [];
+                s.lastChecks = [];
+                s.lastSummary = null;
+                s.lastOutcome = null;
+                s.completedAt = null;
+              }
+              next.currentStageIndex = verifyIdxNow;
+              next.stages[verifyIdxNow].status = 'current';
+              next.stages[verifyIdxNow].startedAt = now;
+              // NB-R1: rolling back from the final-approval gate to verify
+              // invalidates the final confirmation that was in progress (even
+              // 'pending'): the old final card must not be re-used after the
+              // requirement/acceptance changed. Re-entering the approval stage
+              // after re-verification resets it to 'pending' (advanceState).
+              next.confirmations.final = { status: 'invalidated' };
+              events.push({ type: 'stage/reopened', runId, revision: baseRevision, stageId: verifyStageDef.id, reason: 'reconfirm-requirement-changed', fromStageIndex: state.currentStageIndex });
+            }
+            const reopened = await reopenVerifyTasks({ runDir, runId, ids: vts.map((t) => t.id), now });
+            if (reopened.changed) {
+              reopenedBoardRevision = reopened.board.revision;
+              events.push({ type: 'verify/reopened', runId, revision: baseRevision, taskIds: vts.map((t) => t.id), reason: 'reconfirm-requirement-changed' });
+            }
+            verifyReopened = { taskIds: vts.map((t) => t.id), rolledBackToVerify: state.currentStageIndex > verifyIdxNow };
+          }
+        }
+      }
+      next.revision = baseRevision;
+      next.updatedAt = now;
+      next.dataRevisions = { ...state.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
+      if (reopenedBoardRevision !== null) next.dataRevisions = { ...next.dataRevisions, board: reopenedBoardRevision };
       const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'approve', stageId: target.stageId, subjectDigest: prepared.subjectDigest, result: resultMeta(), at: now }) : null;
       await assertLeaseOwned(lease);
+      assertStateForCommit(next);
       await commit(runDir, {
         kind: 'reconfirm', newState: next, events, clock,
         ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),
@@ -498,7 +642,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
         upsertIdempotency: hooks.upsertIdempotency,
       });
       const view = await buildStatusView({ workspace: ws, runDir, state: next, requirement: reqNow, workflow, preset, layout, clock });
-      const result = { ...resultMeta(), revision: next.revision, view, next: view.next, text: `重确认通过（${approvalId}）；reconfirm 已清除，确认已更新；revision=${next.revision}；下一阶段 ${view.currentStage?.id}` };
+      const result = { ...resultMeta(), revision: next.revision, ...(verifyReopened ? { verifyReopened } : {}), view, next: view.next, text: `重确认通过（${approvalId}）；reconfirm 已清除，确认已更新；revision=${next.revision}；下一阶段 ${view.currentStage?.id}${verifyReopened ? `；需求相关变更已重开验证任务（${verifyReopened.taskIds.join(', ')}）${verifyReopened.rolledBackToVerify ? '并回退到 verify 阶段' : ''}，需重新验证` : ''}` };
       await finalizeIdempotency(runDir, { requestId, kind: 'approve', stageId: target.stageId, subjectDigest: prepared.subjectDigest, result, at: now });
       return result;
     }
@@ -511,6 +655,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
       const pub = await publishCommit({
         workspace: ws, runDir, layout, state, requirement: reqNow, workflow,
         approvalRecord: record, existingApproval: null, waived: false, now, clock,
+        preset,
         lease,
         idempotency: requestId
           ? { requestId, kind: 'approve', stageId: target.stageId, subjectDigest: prepared.subjectDigest, result: resultMeta({ status: 'completed', revision: baseRevision }) }
@@ -612,6 +757,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
         workspace: ws, runDir, layout, state, requirement: reqNow, workflow,
         approvalRecord: record, existingApproval: null, waived: false, now, clock,
         preparedState,
+        preset,
         lease,
         idempotency: requestId
           ? { requestId, kind: 'approve', stageId: target.stageId, subjectDigest: prepared.subjectDigest, result: resultMeta({ status: 'completed', revision: baseRevision }) }
@@ -656,6 +802,7 @@ export async function approveStage(workspace, args = {}, askHuman, actor = {}, o
     working.dataRevisions = { ...working.dataRevisions, evidence: (state.dataRevisions?.evidence ?? 0) + 1 };
     const idemRecord = requestId ? makeIdempotencyRecord({ requestId, kind: 'approve', stageId: target.stageId, subjectDigest: prepared.subjectDigest, result: resultMeta(), at: now }) : null;
     await assertLeaseOwned(lease);
+    assertStateForCommit(working);
     await commit(runDir, {
       kind: 'approve', newState: working, events, clock,
       ...(idemRecord ? { idempotency: { record: idemRecord } } : {}),

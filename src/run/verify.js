@@ -23,13 +23,16 @@ import { MaterialsError } from '../errors.js';
 import { nowIso } from '../time.js';
 import { appendEventsIdempotent, readState, writeState } from '../journal.js';
 import { computeVerifySubject } from './verify-subject.js';
-import { computeScopeHash, listVerifyTasks, patchBoardTask, readBoard, verifyReportFile, verificationsDir, writeBoard } from './board-lite.js';
+import { computeScopeHash, listVerifyTasks, patchBoardTask, readBoard, reopenVerifyTasks, verifyReportFile, verificationsDir, writeBoard } from './board-lite.js';
+import { verifyFreshness } from './verify-freshness.js';
 import { currentStage } from './stage-plan.js';
-import { deepEqual, hashCanonical, isPlainObject } from './util.js';
+import { deepClone, deepEqual, hashCanonical, isPlainObject } from './util.js';
 import { findRunDir, loadRunForRead } from './resolve.js';
 import { recoverRunLocked } from './recover.js';
-import { assertLeaseOwned } from './guards.js';
+import { assertLeaseOwned, assertStateForCommit } from './guards.js';
 import { RUN_PATHS } from '../constants.js';
+import { computeKeyClaims } from '../ledger/claims.js';
+import { domainCounterSatisfied, domainCounterKeys, scopeCounterIssues } from '../board/verify-rules.js';
 
 export { computeVerifySubject };
 
@@ -109,7 +112,7 @@ export function validateReportShape(report, { task = null, runId = null, require
       if (positive.length === 0) push('VACUOUS_VERIFICATION', 'report.scope.checked 没有任何 >0 的检查计数');
       const domains = Array.isArray(report.domains) ? report.domains : [];
       for (const d of domains) {
-        if (!(Number(scope.checked[d]) > 0)) push('VACUOUS_VERIFICATION', `领域 ${d} 的 scope.checked 计数必须 >0（0 计数的领域不得通过）`, d);
+        if (!domainCounterSatisfied(scope.checked, d)) push('VACUOUS_VERIFICATION', `领域 ${d} 的 scope.checked 计数必须 >0（0 计数的领域不得通过；可用计数键：${domainCounterKeys(d).join('/')}）`, d);
       }
     }
     if (scope.notChecked !== undefined && !Array.isArray(scope.notChecked)) push('VERIFY_REPORT_INVALID', 'scope.notChecked 必须是数组');
@@ -173,6 +176,11 @@ export function validateReportShape(report, { task = null, runId = null, require
     for (const entry of acc.values()) {
       if (entry.verdict === 'unmet') push('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${entry.id} 为 unmet，verdict 不得为 pass（未达成项必须由人工审批披露）`, entry.id);
     }
+  }
+  // traceability/coverage scope counters must match the requirement/ledger
+  // when the corresponding domain is claimed (engine checks structure only).
+  if (isPlainObject(scope) && isPlainObject(scope.checked)) {
+    for (const issue of scopeCounterIssues({ scope, domains, requirement })) push(issue.code, issue.message, issue.ref);
   }
   if (report.rubric !== undefined && report.rubric !== null) {
     if (!isPlainObject(report.rubric)) push('VERIFY_REPORT_INVALID', 'report.rubric 必须是对象或 null');
@@ -251,7 +259,7 @@ export async function buildVerificationAggregate({ runDir, state, workflow, requ
   } catch {
     claimsRows = [];
   }
-  const keyClaims = claimsRows.filter((c) => c && c.key === true && typeof c.id === 'string').map((c) => c.id);
+  const keyClaims = await computeKeyClaims(runDir, { claims: claimsRows });
   for (const task of vt) {
     // eslint-disable-next-line no-await-in-loop
     const report = await readVerificationReport(runDir, task.id);
@@ -408,8 +416,65 @@ function verifyNextActions(state, board, actor) {
   return { ready, mine, done: tasks.filter((t) => t.status === 'done') };
 }
 
-async function doClaim({ runDir, state, actor, args, clock, now, lease = null }) {
+/**
+ * BL-4b: production bytes changed after verification passed. A verifier asking
+ * to claim while the run is waiting at final approval must be able to re-verify
+ * the current bytes (ADR-0009: modifying a product artifact invalidates old
+ * verification and requires re-verification). If the done VTs no longer bind
+ * to the current candidate/sidecar (or a VT is not done), roll the stages from
+ * verify onward back to verify (same shape as assertFinalGateFresh), invalidate
+ * the in-progress final confirmation, and reopen the stale/tampered VTs (claim
+ * cleared, old report archived, attempts kept). Nothing is rolled back when the
+ * verification still matches the current bytes.
+ */
+async function rollbackToVerifyForStaleClaim({ runDir, state, workflow, requirement, now, lease, clock }) {
+  if (currentIsVerify(state)) return state;
+  // A pending reconfirm is cleared only by materials_approve(gate=change),
+  // which itself performs the stage rollback + VT reopen (NB-R1). A verifier
+  // claim must not bypass that confirmation path.
+  if (state.reconfirm) return state;
+  const cur = currentStage(state);
+  const verifyDef = (workflow?.stages ?? []).find((s) => s && s.kind === 'verify');
+  if (!verifyDef || !cur || cur.kind !== 'approval') return state;
+  const verifyIdx = state.stages.findIndex((s) => s.id === verifyDef.id);
+  if (verifyIdx === -1 || state.currentStageIndex <= verifyIdx) return state;
+  const board = await readBoard(runDir, { runId: state.runId });
+  const vts = listVerifyTasks(board);
+  if (vts.length === 0) return state;
+  const fresh = await verifyFreshness({ runDir, state, requirement, board });
+  const hasPending = vts.some((t) => t.status !== 'done');
+  if (fresh.ok && !hasPending) return state;
+  const reopenIds = [...new Set([...fresh.staleTaskIds, ...fresh.tamperedTaskIds])];
+  const nextState = deepClone(state);
+  for (let j = verifyIdx; j < nextState.stages.length; j += 1) {
+    const s = nextState.stages[j];
+    s.status = 'pending';
+    s.artifacts = [];
+    s.lastChecks = [];
+    s.lastSummary = null;
+    s.lastOutcome = null;
+    s.completedAt = null;
+  }
+  nextState.currentStageIndex = verifyIdx;
+  nextState.stages[verifyIdx].status = 'current';
+  nextState.stages[verifyIdx].startedAt = now;
+  if (['confirmed', 'waived'].includes(nextState.confirmations?.final?.status)) nextState.confirmations.final = { status: 'invalidated' };
+  nextState.updatedAt = now;
+  const reopened = reopenIds.length > 0
+    ? await reopenVerifyTasks({ runDir, runId: state.runId, ids: reopenIds, now })
+    : { changed: false, board };
+  if (reopened.changed) nextState.dataRevisions = { ...state.dataRevisions, board: reopened.board.revision };
+  await assertLeaseOwned(lease);
+  assertStateForCommit(nextState);
+  await writeState(runDir, nextState);
+  await appendDataEvent(runDir, { type: 'stage/reopened', runId: state.runId, revision: state.revision, stageId: verifyDef.id, reason: 'claim-stale-verification', fromStageIndex: state.currentStageIndex }, clock);
+  if (reopened.changed) await appendDataEvent(runDir, { type: 'verify/reopened', runId: state.runId, revision: state.revision, taskIds: reopenIds, reason: 'claim-stale-verification' }, clock);
+  return nextState;
+}
+
+async function doClaim({ runDir, state, actor, args, clock, now, lease = null, nowMs = Date.now(), workflow = null, requirement = null }) {
   assertVerifierRole(state, actor);
+  state = await rollbackToVerifyForStaleClaim({ runDir, state, workflow, requirement, now, lease, clock });
   if (!currentIsVerify(state)) throw roleError('TASK_NOT_CLAIMABLE', `当前阶段不是 verify（当前 ${currentStage(state)?.id ?? '?'}），不能 claim VT`);
   let board = await readBoard(runDir, { runId: state.runId });
   let task;
@@ -426,7 +491,7 @@ async function doClaim({ runDir, state, actor, args, clock, now, lease = null })
   }
   const leaseMs = VERIFY_LEASE_MS;
   const existing = task.claim;
-  const expired = existing && typeof existing.leaseExpiresAt === 'string' ? Date.parse(existing.leaseExpiresAt) <= Date.now() : false;
+  const expired = existing && typeof existing.leaseExpiresAt === 'string' ? Date.parse(existing.leaseExpiresAt) <= nowMs : false;
   if (task.status === 'done') throw roleError('TASK_NOT_CLAIMABLE', `验证任务 ${task.id} 已完成`);
   if (task.status === 'claimed' && existing && existing.sessionId !== actor.sessionId && !expired) {
     throw roleError('TASK_ALREADY_CLAIMED', `验证任务 ${task.id} 已被 ${existing.sessionId} 认领`, { taskId: task.id, holder: existing.sessionId });
@@ -442,7 +507,7 @@ async function doClaim({ runDir, state, actor, args, clock, now, lease = null })
       agentKind: actor.agentKind ?? 'worker',
       claimedAt: now,
       heartbeatAt: now,
-      leaseExpiresAt: new Date(Date.now() + leaseMs).toISOString(),
+      leaseExpiresAt: new Date(nowMs + leaseMs).toISOString(),
       leaseMs,
       attempt: task.attempts,
       subject,
@@ -451,7 +516,7 @@ async function doClaim({ runDir, state, actor, args, clock, now, lease = null })
     board.history.push({ at: now, taskId: task.id, action: 'claim', actor: { sessionId: actor.sessionId }, detail: { attempt: task.attempts, takeover: Boolean(existing && existing.sessionId !== actor.sessionId) } });
   } else {
     existing.heartbeatAt = now;
-    existing.leaseExpiresAt = new Date(Date.now() + leaseMs).toISOString();
+    existing.leaseExpiresAt = new Date(nowMs + leaseMs).toISOString();
     task.subject = subject;
   }
   await assertLeaseOwned(lease);
@@ -477,7 +542,7 @@ async function doClaim({ runDir, state, actor, args, clock, now, lease = null })
   };
 }
 
-async function doSubmit({ runDir, state, actor, args, clock, now, workflow, requirement, lease = null }) {
+async function doSubmit({ runDir, state, actor, args, clock, now, workflow, requirement, lease = null, nowMs = Date.now() }) {
   assertVerifierRole(state, actor, { forSubmit: true });
   if (!currentIsVerify(state)) throw roleError('TASK_NOT_CLAIMABLE', `当前阶段不是 verify（当前 ${currentStage(state)?.id ?? '?'}），不能提交验证报告`);
   if (typeof args.taskId !== 'string' || args.taskId.length === 0) throw roleError('VERIFY_ACTION_REQUIRED', 'materials_verify submit 需要 taskId');
@@ -488,7 +553,7 @@ async function doSubmit({ runDir, state, actor, args, clock, now, workflow, requ
   if (!task.claim || task.claim.sessionId !== actor.sessionId) {
     throw roleError('TASK_NOT_CLAIMED', `验证任务 ${task.id} 未被会话 ${actor.sessionId} 认领（提交者必须等于 claim 会话）`);
   }
-  if (Date.parse(task.claim.leaseExpiresAt) <= Date.now()) throw roleError('TASK_LEASE_LOST', `验证任务 ${task.id} 的租约已过期，请重新 claim`);
+  if (Date.parse(task.claim.leaseExpiresAt) <= nowMs) throw roleError('TASK_LEASE_LOST', `验证任务 ${task.id} 的租约已过期，请重新 claim`);
   // Engine recomputes the subject; boardRevision is pinned to the claim-time
   // value so the claim's own board bump does not invalidate the verifier's copy.
   const subject = await computeVerifySubject({ runDir, requirement, state, board, boardRevisionOverride: task.claim.subject?.boardRevision ?? board.revision });
@@ -502,7 +567,7 @@ async function doSubmit({ runDir, state, actor, args, clock, now, workflow, requ
   } catch {
     claimsRows = [];
   }
-  const keyClaims = claimsRows.filter((c) => c && c.key === true && typeof c.id === 'string').map((c) => c.id);
+  const keyClaims = await computeKeyClaims(runDir, { claims: claimsRows });
   const shape = validateReportShape(args.report, { task, runId: state.runId, requirement, actorSessionId: actor.sessionId, keyClaims });
   if (!shape.ok) {
     throw roleError('VALIDATOR_REPORT_INVALID', `验证报告校验失败：${shape.errors.slice(0, 4).map((e) => e.message).join('; ')}`, { errors: shape.errors });
@@ -568,6 +633,7 @@ async function doSubmit({ runDir, state, actor, args, clock, now, workflow, requ
  */
 export async function verifyAction(workspace, args = {}, actor = {}, opts = {}) {
   const clock = opts.clock;
+  const nowMs = Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
   if (!actor || typeof actor.sessionId !== 'string' || actor.sessionId.length === 0) {
     throw new MaterialsError('ACTOR_UNAVAILABLE', { message: 'materials_verify 需要宿主注入的 actor.sessionId' });
   }
@@ -615,10 +681,10 @@ export async function verifyAction(workspace, args = {}, actor = {}, opts = {}) 
     const requirement = await readJsonIfExists(path.join(runDir, RUN_PATHS.requirementSnapshot)).catch(() => null);
     const workflow = await readJsonIfExists(path.join(runDir, RUN_PATHS.definitionSnapshot)).catch(() => null);
     if (action === 'claim') {
-      const res = await doClaim({ runDir, state, actor, args: { ...args, _workflow: workflow, _requirement: requirement }, clock, now, lease });
+      const res = await doClaim({ runDir, state, actor, args: { ...args, _workflow: workflow, _requirement: requirement }, clock, now, lease, nowMs, workflow, requirement });
       return res;
     }
-    const res = await doSubmit({ runDir, state, actor, args, clock, now, workflow, requirement, lease });
+    const res = await doSubmit({ runDir, state, actor, args, clock, now, workflow, requirement, lease, nowMs });
     return res;
   }, { purpose: 'verify', clock, ...(opts.lockOptions ?? {}) });
 }

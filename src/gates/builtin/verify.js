@@ -2,117 +2,138 @@
  * Verification / task-board gates (spec §6.4.1, §6.7.3, §6.2.1):
  *   verification-complete, tasks-complete, plan-board.
  *
- * `verification-complete` recomputes subjects and rubric thresholds; report
- * semantics stay model-attested, structure/coverage/hash binding are
- * engine-verified.
+ * verification-complete (BL-2/BL-3/BL-4/BL-9):
+ *   - every VT declared in workflow.verification.tasks must be materialized and done;
+ *   - report bytes are bound to the claim session's submitted record:
+ *     sha256(reportFile) === task.result.reportSha256,
+ *     report.verdict === task.result.verdict,
+ *     report.verifier.sessionId === task.result.by.sessionId; report.subjects
+ *     must equal the engine recomputation for the CURRENT candidate bytes;
+ *     anything else is tampered/stale and the VT is reopened by the caller;
+ *   - findings: status ∈ {open, resolved}; `accepted`/`closed` never hide a
+ *     blocking/major finding (strict open = status !== 'resolved');
+ *   - rubric: thresholds ONLY from the engine rubric snapshot (report-supplied
+ *     thresholds are rejected as RUBRIC_THRESHOLD_TAMPERED; weightedAverage is
+ *     recomputed and self-reported values are not trusted — see rubric-eval.js);
+ *   - key claims = key:true ∪ acceptance-evidence claims; acceptance verdicts
+ *     must agree with the final traceability matrix.
  */
 
 import path from 'node:path';
 import { readJsonIfExists } from '../../fsx.js';
 import { readBoard, listVerifyTasks } from '../../run/board-lite.js';
-import { computeVerifySubject } from '../../run/verify-subject.js';
+import { computeKeyClaimIds } from '../../run/key-claims.js';
 import {
-  openBlockingOrMajor,
-  readVerificationReport,
-  validateReportShape,
-  validateRubricReport,
-} from '../../run/verify.js';
-import { deepEqual } from '../../run/util.js';
+  verifyFreshness,
+  missingVerifyTasks,
+  openBlockingOrMajorStrict,
+  invalidFindingStatuses,
+} from '../../run/verify-freshness.js';
+import { validateReportShape } from '../../run/verify.js';
+import { loadRubricContext, evaluateRubric } from '../rubric-eval.js';
 import {
   claimsInfo,
   fail,
   failure,
-  keyClaimIds,
   ok,
   readJsonSafe,
   traceabilityFinalInfo,
 } from './helpers.js';
 
+async function readReport(runDir, taskId) {
+  return readJsonIfExists(path.join(path.resolve(runDir), '40_verify', 'verifications', `${taskId}.json`)).catch(() => null);
+}
+
 export async function verificationComplete(ctx, params = {}) {
-  const board = await readBoard(ctx.runDir, { runId: ctx.state.runId });
+  const runDir = path.resolve(ctx.runDir);
+  const board = await readBoard(runDir, { runId: ctx.state.runId });
   const vt = listVerifyTasks(board);
+  const failures = [];
+  const fail = (code, message, extra = {}) => failures.push(failure(code, message, extra));
   const scopeBase = {
-    examined: 0,
-    tasks: vt.length,
-    done: 0,
-    blocking: 0,
-    major: 0,
-    domainsCovered: [],
-    keyClaims: 0,
-    acceptance: 0,
-    rubric: null,
+    examined: 0, tasks: vt.length, expectedTasks: (ctx.workflow?.verification?.tasks ?? []).length,
+    done: 0, blocking: 0, major: 0, domainsCovered: [], keyClaims: 0, acceptance: 0, rubric: null,
   };
   if (vt.length === 0) {
-    return fail(scopeBase, [failure('NO_VERIFY_TASKS', 'verify 阶段没有物化任何 VT 任务，无法通过独立验证闸门')]);
+    return failCheck(scopeBase, [failure('NO_VERIFY_TASKS', 'verify 阶段没有物化任何 VT 任务，无法通过独立验证闸门')]);
   }
-  const failures = [];
+  // (1) every configured verification task must be materialized (no shrinking the board).
+  const missing = missingVerifyTasks({ workflow: ctx.workflow, board });
+  for (const m of missing.missing) fail('VERIFY_TASK_MISSING', m.message, { ref: m.taskDefId });
+
+  // (2) binding: report bytes / session / verdict / subject vs current candidate.
+  const freshness = await verifyFreshness({ runDir, state: ctx.state, requirement: ctx.requirement, board });
+  for (const issue of freshness.issues) fail(issue.code, issue.message, { ref: issue.taskId, taskId: issue.taskId });
+  const staleTaskIds = new Set([...freshness.staleTaskIds, ...freshness.tamperedTaskIds]);
+
+  const keyIds = await computeKeyClaimIds({ runDir });
   const reports = new Map();
   let done = 0;
   let openBlocking = 0;
   let openMajor = 0;
-  const staleTaskIds = [];
-  const keyIds = await keyClaimIds(ctx);
   for (const task of vt) {
     if (task.status !== 'done') {
-      failures.push(failure('TASK_NOT_DONE', `验证任务 ${task.id} 尚未完成（status=${task.status}）`, { ref: task.id }));
+      fail('TASK_NOT_DONE', `验证任务 ${task.id} 尚未完成（status=${task.status}）`, { ref: task.id });
       continue;
     }
     done += 1;
     // eslint-disable-next-line no-await-in-loop -- small fixed VT list
-    const report = await readVerificationReport(ctx.runDir, task.id);
+    const report = await readReport(runDir, task.id);
     if (!report || typeof report !== 'object') {
-      failures.push(failure('VERIFY_REPORT_MISSING', `验证任务 ${task.id} 标为 done 但没有可读报告（恢复应重开该任务）`, { ref: task.id }));
+      // freshness already reported VERIFY_REPORT_TAMPERED; keep a specific marker.
+      fail('VERIFY_REPORT_TAMPERED', `验证任务 ${task.id} 标为 done 但没有可读报告（恢复应重开该任务）`, { ref: task.id });
+      staleTaskIds.add(task.id);
       continue;
     }
     reports.set(task.id, report);
+    const boardSession = task.result?.by?.sessionId ?? null;
+    // shape: actor session comes from the BOARD claim record, never from the report itself
     const shape = validateReportShape(report, {
       task,
       runId: ctx.state.runId,
       requirement: ctx.requirement,
-      actorSessionId: report.verifier?.sessionId,
+      actorSessionId: boardSession,
       keyClaims: keyIds,
     });
-    for (const e of shape.errors) failures.push(failure(e.code ?? 'VERIFY_REPORT_INVALID', `${task.id}: ${e.message}`, e.ref ? { ref: e.ref } : undefined));
-    // subject binding: boardRevision pinned to claim-time value
-    const override = task.subject?.boardRevision ?? task.result?.subjects?.boardRevision ?? board.revision;
-    // eslint-disable-next-line no-await-in-loop
-    const current = await computeVerifySubject({ runDir: ctx.runDir, requirement: ctx.requirement, state: ctx.state, board, boardRevisionOverride: override });
-    if (!report.subjects || !deepEqual(report.subjects, current)) {
-      staleTaskIds.push(task.id);
-      failures.push(failure('VERIFY_SUBJECT_STALE', `验证任务 ${task.id} 的报告 subjects 与当前引擎重算值不一致（需重开并重新验证）`, { ref: task.id }));
+    for (const e of shape.errors) fail(e.code ?? 'VERIFY_REPORT_INVALID', `${task.id}: ${e.message}`, e.ref ? { ref: e.ref } : {});
+    // strict finding status enum (open|resolved only); accepted/closed never hide blocking/major
+    for (const bad of invalidFindingStatuses(report)) {
+      fail('VERIFY_FINDING_STATUS_INVALID', `验证任务 ${task.id} 的 finding ${String(bad.id ?? '?')} 状态非法：${String(bad.status)}（只允许 open|resolved；accepted/closed 不得隐藏发现）`, { ref: task.id });
     }
-    if (report.verdict !== 'pass') failures.push(failure('VERIFY_VERDICT_FAILED', `验证任务 ${task.id} verdict=${String(report.verdict)}（必须为 pass）`, { ref: task.id }));
-    for (const f of openBlockingOrMajor(report)) {
+    // board verdict must be pass and agree with the report (freshness checks the report hash/session/verdict binding)
+    if (report.verdict !== 'pass') fail('VERIFY_VERDICT_FAILED', `验证任务 ${task.id} verdict=${String(report.verdict)}（必须为 pass）`, { ref: task.id });
+    if (task.result?.verdict !== undefined && task.result.verdict !== 'pass') fail('VERIFY_VERDICT_FAILED', `验证任务 ${task.id} 提交时记录的 verdict=${String(task.result.verdict)}（必须为 pass）`, { ref: task.id });
+    for (const f of openBlockingOrMajorStrict(report)) {
       if (f.severity === 'blocking') openBlocking += 1;
       else openMajor += 1;
-      failures.push(failure('VERIFY_OPEN_FINDING', `验证任务 ${task.id} 存在 open ${f.severity} finding：${f.issue ?? f.id ?? ''}`, { ref: task.id }));
+      fail('VERIFY_OPEN_FINDING', `验证任务 ${task.id} 存在 open ${f.severity} finding：${f.issue ?? f.id ?? ''}`, { ref: task.id });
     }
   }
-  // Critical domains covered by a passing done task.
+  // (3) critical domains covered by a passing done task.
   const criticalDomains = ctx.workflow?.verification?.criticalDomains ?? [];
   const domainsCovered = [];
   for (const domain of criticalDomains) {
     const covering = vt.find((t) => t.status === 'done' && (t.covers ?? []).includes(domain) && reports.get(t.id)?.verdict === 'pass' && (reports.get(t.id)?.domains ?? []).includes(domain));
     if (covering) domainsCovered.push(domain);
-    else failures.push(failure('VERIFY_DOMAIN_UNCOVERED', `关键领域 ${domain} 未被任何通过的 done 验证任务覆盖`, { ref: domain }));
+    else fail('VERIFY_DOMAIN_UNCOVERED', `关键领域 ${domain} 未被任何通过的 done 验证任务覆盖`, { ref: domain });
   }
-  // Key claims: every key claim has a confirmed verdict somewhere.
+  // (4) key claims: key:true ∪ acceptance-referenced claims must each be confirmed.
   for (const id of keyIds) {
     const verdicts = [];
     for (const report of reports.values()) {
       for (const kc of report.keyClaims ?? []) if (kc && kc.claimId === id) verdicts.push(kc.verdict);
     }
-    if (verdicts.length === 0) failures.push(failure('VERIFY_KEY_CLAIM_UNCOVERED', `关键结论 ${id} 没有任何验证报告 verdict`, { ref: id }));
-    else if (verdicts.some((v) => v !== 'confirmed')) failures.push(failure('VERIFY_KEY_CLAIM_NOT_CONFIRMED', `关键结论 ${id} 存在非 confirmed 的 verdict：${verdicts.join(',')}`, { ref: id }));
+    if (verdicts.length === 0) fail('VERIFY_KEY_CLAIM_UNCOVERED', `关键结论 ${id} 没有任何验证报告 verdict`, { ref: id });
+    else if (verdicts.some((v) => v !== 'confirmed')) fail('VERIFY_KEY_CLAIM_NOT_CONFIRMED', `关键结论 ${id} 存在非 confirmed 的 verdict：${verdicts.join(',')}`, { ref: id });
   }
-  // Acceptance vs final traceability.
+  // (5) acceptance vs final traceability matrix.
   const trace = await traceabilityFinalInfo(ctx);
   const traceRows = new Map((trace.doc?.rows ?? []).filter((r) => r && typeof r.id === 'string').map((r) => [r.id, r]));
   const acceptanceIds = (ctx.requirement.acceptance ?? []).map((a) => a.id);
   for (const id of acceptanceIds) {
     const row = traceRows.get(id);
     if (!row) {
-      failures.push(failure('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 在 50_final/traceability.json 中没有对应行`, { ref: id }));
+      fail('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 在 50_final/traceability.json 中没有对应行`, { ref: id });
       continue;
     }
     const verdicts = [];
@@ -120,27 +141,33 @@ export async function verificationComplete(ctx, params = {}) {
       for (const a of report.acceptance ?? []) if (a && a.id === id) verdicts.push(a.verdict);
     }
     if (verdicts.length === 0) {
-      failures.push(failure('VERIFY_ACCEPTANCE_UNCOVERED', `验收项 ${id} 没有验证报告 verdict`, { ref: id }));
+      fail('VERIFY_ACCEPTANCE_UNCOVERED', `验收项 ${id} 没有验证报告 verdict`, { ref: id });
       continue;
     }
     const status = row.status;
-    if (status === 'met' && !verdicts.includes('met')) failures.push(failure('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵为 met，但验证结论为 ${verdicts.join(',')}`, { ref: id }));
-    if (status === 'partial' && !verdicts.includes('partial')) failures.push(failure('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵为 partial，但验证结论为 ${verdicts.join(',')}`, { ref: id }));
-    if (status === 'unmet' && !verdicts.includes('unmet')) failures.push(failure('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵为 unmet，但验证结论为 ${verdicts.join(',')}`, { ref: id }));
-    if (!['met', 'partial', 'unmet'].includes(status)) failures.push(failure('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵状态非法：${String(status)}`, { ref: id }));
+    if (status === 'met' && !verdicts.includes('met')) fail('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵为 met，但验证结论为 ${verdicts.join(',')}`, { ref: id });
+    if (status === 'partial' && !verdicts.includes('partial')) fail('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵为 partial，但验证结论为 ${verdicts.join(',')}`, { ref: id });
+    if (status === 'unmet' && !verdicts.includes('unmet')) fail('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵为 unmet，但验证结论为 ${verdicts.join(',')}`, { ref: id });
+    if (!['met', 'partial', 'unmet'].includes(status)) fail('ACCEPTANCE_STATUS_CONFLICT', `验收项 ${id} 追踪矩阵状态非法：${String(status)}`, { ref: id });
   }
-  // Rubric: only when the run snapshot has an effective rubric.
-  const rubric = await readJsonIfExists(path.join(ctx.runDir, '.workflow', 'rubric.json')).catch(() => null);
-  let rubricInfo = null;
-  if (rubric && typeof rubric === 'object') {
-    const rubricReport = [...reports.values()].find((r) => r.rubric && typeof r.rubric === 'object') ?? null;
-    const check = validateRubricReport(rubricReport, rubric, { openBlockingMajor: openBlocking + openMajor });
-    for (const issue of check.issues) failures.push(failure(issue.code ?? 'RUBRIC_THRESHOLD_FAILED', issue.message, issue.ref ? { ref: issue.ref } : undefined));
-    rubricInfo = check.computed;
+  // (6) rubric: engine snapshot thresholds only (BL-3); report thresholds rejected.
+  const rubricCtx = await loadRubricContext({ runDir, state: ctx.state, workflow: ctx.workflow, preset: ctx.preset });
+  for (const issue of rubricCtx.issues) fail(issue.code, issue.message);
+  let rubricComputed = null;
+  const rubricRelevant = rubricCtx.required || reports.size > 0 && [...reports.values()].some((r) => r.rubric && typeof r.rubric === 'object');
+  if (rubricRelevant && rubricCtx.rubric) {
+    const ev = evaluateRubric({ rubric: rubricCtx.rubric, reports: [...reports.values()], openBlockingMajor: openBlocking + openMajor, required: rubricCtx.required });
+    for (const issue of ev.issues) fail(issue.code, issue.message);
+    rubricComputed = ev.computed;
+  } else if (rubricCtx.required && !rubricCtx.rubric) {
+    // loadRubricContext already added RUBRIC_SNAPSHOT_MISSING
+    rubricComputed = null;
   }
+
   const scope = {
-    examined: Math.max(1, vt.length + keyIds.length + acceptanceIds.length + (rubric ? 1 : 0)),
+    examined: Math.max(1, vt.length + keyIds.length + acceptanceIds.length + (rubricRelevant ? 1 : 0)),
     tasks: vt.length,
+    expectedTasks: (ctx.workflow?.verification?.tasks ?? []).length,
     done,
     blocking: openBlocking,
     major: openMajor,
@@ -152,12 +179,24 @@ export async function verificationComplete(ctx, params = {}) {
       return vs.length > 0 && vs.every((v) => v === 'confirmed');
     }).length,
     acceptance: acceptanceIds.length,
-    rubric: rubricInfo,
-    staleTaskIds,
+    rubric: rubricComputed,
+    rubricApplied: Boolean(rubricRelevant && rubricCtx.rubric),
+    rubricSnapshotSha256: rubricCtx.rubricSha256 ?? null,
+    staleTaskIds: [...staleTaskIds],
+    tamperedTaskIds: freshness.tamperedTaskIds,
+    reportBinding: freshness.tasks,
     reports: [...reports.keys()],
   };
-  if (failures.length > 0) return fail(scope, failures, { sample: failures.slice(0, 10) });
-  return ok(scope, { reports: Object.fromEntries([...reports.entries()].map(([id, r]) => [id, r.verifier?.sessionId ?? null])), staleTaskIds: [] });
+  if (failures.length > 0) {
+    const failed = failCheck(scope, failures);
+    failed.scope.staleTaskIds = [...staleTaskIds];
+    return failed;
+  }
+  return ok(scope, { reports: Object.fromEntries([...reports.entries()].map(([id, r]) => [id, r.verifier?.sessionId ?? null])), staleTaskIds: [], rubric: rubricComputed });
+}
+
+function failCheck(scope, failures) {
+  return { ok: false, scope, failures, detail: failures.map((f) => f.message).join('; ') };
 }
 
 export async function tasksComplete(ctx, params = {}) {
@@ -196,20 +235,11 @@ export async function tasksComplete(ctx, params = {}) {
 
 export async function planBoard(ctx, params = {}) {
   const board = await readBoard(ctx.runDir, { runId: ctx.state.runId });
-  const curIdx = ctx.state.currentStageIndex;
   const stageOrder = (ctx.workflow?.stages ?? []).map((s) => s.id);
-  const curStageId = ctx.stage.id;
-  const curDefIdx = stageOrder.indexOf(curStageId);
+  const curDefIdx = stageOrder.indexOf(ctx.stage.id);
   const tasks = (board.tasks ?? []).filter((t) => t.kind !== 'verify');
-  const producerTasks = tasks.filter((t) => {
-    if (t.role !== 'producer') return false;
-    const idx = stageOrder.indexOf(t.stageId);
-    // "stageId 晚于当前阶段"
-    if (idx === -1) return false;
-    if (idx > curDefIdx) return true;
-    // A plan task may itself be bound to the current plan stage.
-    return t.stageId === curStageId && String(t.kind) === 'custom';
-  });
+  // §6.2.1: WBS tasks must target stages LATER than the plan stage (current).
+  const producerTasks = tasks.filter((t) => t.role === 'producer' && stageOrder.indexOf(t.stageId) > curDefIdx && stageOrder.indexOf(t.stageId) !== -1);
   const failures = [];
   if (producerTasks.length === 0) failures.push(failure('PLAN_BOARD_EMPTY', '计划阶段没有任何 role:producer 且 stageId 晚于当前阶段的任务（至少 1 个）'));
   const scopeHash = board.scopeHash || '';
@@ -219,6 +249,7 @@ export async function planBoard(ctx, params = {}) {
     if (!['pending', 'ready', 'claimed', 'done', 'failed'].includes(t.status)) failures.push(failure('PLAN_BOARD_INVALID_TASK', `任务 ${t.id} 状态非法：${String(t.status)}`, { ref: t.id }));
     if (!['extract', 'analyze', 'write', 'review', 'custom'].includes(t.kind)) failures.push(failure('PLAN_BOARD_INVALID_TASK', `任务 ${t.id} 类型非法：${String(t.kind)}`, { ref: t.id }));
     if (!stageOrder.includes(t.stageId)) failures.push(failure('PLAN_BOARD_INVALID_TASK', `任务 ${t.id} 指向未知阶段：${String(t.stageId)}`, { ref: t.id }));
+    else if (stageOrder.indexOf(t.stageId) <= curDefIdx) failures.push(failure('PLAN_BOARD_INVALID_TASK', `任务 ${t.id} 指向当前/已过去阶段 ${t.stageId}（必须晚于计划阶段）`, { ref: t.id }));
   }
   const scope = { examined: tasks.length, tasks: producerTasks.length, totalTasks: tasks.length, scopeHash };
   if (failures.length > 0) return fail(scope, failures, { sample: failures.slice(0, 10) });
